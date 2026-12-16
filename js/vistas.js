@@ -1,3 +1,4 @@
+import { marcaHumor } from "./humores.js";
 // Submenus e destaque. "#podcasts" mostra só aquela seção; "#c<id>" põe um item no destaque.
 const palco = document.getElementById("destaque"),
   topo = palco || document.querySelector(".capa");
@@ -89,7 +90,7 @@ function devolve() {
     r = f && rascunhos.get(f.elements.id.value);
   if (!r) return;
   f.elements.texto.value = r.texto;
-  for (const c of f.querySelectorAll("[name=humor]")) c.checked = r.humor.includes(c.value);
+  for (const h of r.humor) marcaHumor(f.querySelector("[data-humores]"), h);
 }
 palco?.addEventListener("input", (e) => {
   const f = formFala();

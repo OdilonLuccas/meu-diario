@@ -6,6 +6,8 @@ import { LETRAS, MODOS, TAMANHOS, TEMAS } from "../config/aparencia.js";
 import { SERVICOS } from "../config/ouvir.js";
 import { AUDIO, episodios, faixas, guardar, maisOuvidas } from "./buscar.js";
 import { agora, erro, gravar, gravarDados, guardarNaLixeira, lerDados, RAIZ } from "./comum.js";
+import { limparHumores } from "./humores.js";
+import { completarLink } from "./web.js";
 import { MOSTRAR, TEM_CAPA, TIPOS } from "./tipos.js";
 
 const CAPAS = path.join(RAIZ, "capas"),
@@ -47,8 +49,8 @@ export async function listar(tipo) {
 function conferir(tipo, form) {
   const item = {};
   for (const c of TIPOS[tipo].campos) {
-    if (c.tipo === "varios") {
-      item[c.id] = form.getAll(c.id).filter((v) => c.opcoes.includes(v));
+    if (c.tipo === "humor") {
+      item[c.id] = limparHumores(form.getAll(c.id));
       continue;
     }
     const v = (form.get(c.id) ?? (c.opcoes?.[0] || "")).replace(/\r\n/g, "\n").trim();
@@ -143,6 +145,7 @@ export async function salvar(tipo, form) {
   const itens = await lerItens(tipo),
     antigo = itens.find((i) => i.id === id);
   Object.assign(item, await escolherCapa(tipo, form, antigo));
+  if (tipo === "web") await completarLink(item, antigo, CAPAS);
   if (tipo === "musicas") await completarMusica(item, form, antigo);
   else for (const k of ["sentimentos", "nivel"]) if (antigo?.[k]) item[k] = antigo[k]; // o que é marcado na própria página
   if (antigo?.capa && antigo.capa !== item.capa)

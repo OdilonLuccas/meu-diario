@@ -1,0 +1,62 @@
+---
+layout: base.njk
+title: Web
+description: Vídeos, posts e páginas que guardei para ver.
+larga: true
+---
+{% from "pecas.njk" import escolha, coracao %}
+{% macro link(m, previa) -%}
+  {% set r = m.link | rede -%}
+  <div class="fundo" aria-hidden="true">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% endif %}</div>
+  <div class="largura palco naweb{{ " empe" if r.em == "pe" }}">
+  <div class="tela {{ r.em }}">
+  {%- if r.ver -%}
+    <button data-ver="{{ r.ver }}" data-titulo="{{ m.titulo }}">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% else %}<b aria-hidden="true">{{ r.nome }}</b>{% endif %}<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15L20 12z"/></svg>{{ "Ouvir aqui" if r.em == "som" else ("Ver o post aqui" if r.em == "post" else "Ver aqui") }}</span></button>
+  {%- else -%}
+    <a href="{{ m.link }}" target="_blank" rel="noopener noreferrer">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% else %}<b aria-hidden="true">{{ r.nome }}</b>{% endif %}<span>Abrir a página</span></a>
+  {%- endif -%}
+  </div>
+  <div class="dados"><p class="linha">{{ [r.nome, m.autor] | juntar }}</p><h2>{{ m.titulo }}</h2>
+  {{ escolha(m, "web", "situacao", ["ver depois", "visto"], m.situacao, "Em que lista fica", previa) }}
+  {% if m.opiniao %}<p class="motivo solto">{{ m.opiniao }}</p>{% endif %}
+  <div class="comandos"><a href="{{ m.link }}" target="_blank" rel="noopener noreferrer">Abrir no site</a>{{ escolha(m, "web", "nivel", ["favorito"], m.nivel, "Favorito", previa) }}{% if previa %}<a href="{{ PAINEL }}/web?editar={{ m.id }}">Editar</a>{% endif %}</div>
+  {% if m.resumo %}<details class="resumo"><summary>Do que se trata</summary><p class="solto">{{ m.resumo }}</p></details>{% endif %}
+  </div></div>
+{%- endmacro %}
+{% macro lista(itens, previa, soCapas) -%}
+  <ul class="grade links">
+  {%- for d in itens -%}
+    {% set r = d.link | rede -%}
+    <li><button class="peca" data-cena="c{{ d.id }}">{% if d.capa %}<img src="/capas/{{ d.capa }}" alt="" loading="lazy">{% else %}<span class="nomerede" aria-hidden="true">{{ r.nome }}</span>{% endif %}<span class="sr">Ver {{ d.titulo }}</span></button>
+    <h3>{{ d.titulo }}</h3><p>{{ [r.nome, "favorito" if d.nivel == "favorito"] | juntar }}</p>
+    {% if not soCapas %}<template id="c{{ d.id }}">{{ link(d, previa) }}</template>{% endif %}</li>
+  {%- endfor -%}
+  </ul>
+{%- endmacro %}
+{% set todos = web | reverse -%}
+{% set depois = todos | situacao("ver depois") -%}
+{% set vistos = todos | situacao("visto") -%}
+{% set favoritos = todos | favoritos -%}
+{% set videos = todos | videos %}
+<h1 class="sr">Web</h1>
+{% if previa -%}
+  <form class="colar" method="post" action="{{ PAINEL }}/web"><div class="largura"><label for="colar">Guardar um link</label><input type="hidden" name="situacao" value="ver depois"><input type="url" id="colar" name="link" required placeholder="Cole aqui um link do YouTube, Reddit, Instagram ou de qualquer site"><button>Guardar</button></div></form>
+{%- endif %}
+<section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
+{%- if todos.length -%}
+  {{ link(depois[0] or todos[0], previa) }}
+{%- else -%}
+  <div class="largura palco"><div class="dados"><h2>Nada guardado ainda</h2><p class="motivo">Os vídeos, posts e páginas que eu guardar aparecem aqui.</p></div></div>
+{%- endif -%}
+</section>
+<div class="largura acervo">
+{% for p in [["depois", "Ver depois", depois, "Nada na fila."], ["vistos", "Já vi", vistos, "Nada visto ainda."]] -%}
+  {% if p[2].length or previa -%}
+    <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2></div>{% if p[2].length %}{{ lista(p[2], previa) }}{% else %}<p class="nada">{{ p[3] }}</p>{% endif %}</section>
+  {%- endif %}
+{% endfor -%}
+<section id="videos" data-vista="so" hidden><div class="topico"><h2>Vídeos</h2></div>{% if videos.length %}{{ lista(videos, previa, true) }}{% else %}<p class="nada">Nenhum vídeo guardado.</p>{% endif %}</section>
+<section id="favoritos" data-vista="so" hidden><div class="topico"><h2>Favoritos</h2></div>{% if favoritos.length %}{{ lista(favoritos, previa, true) }}{% else %}<p class="nada">Marque algo como favorito e ele aparece aqui.</p>{% endif %}</section>
+</div>
+<link rel="stylesheet" href="/css/web.css">
+<script type="module" src="/js/web.js"></script>

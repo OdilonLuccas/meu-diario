@@ -19,7 +19,7 @@
     {%- if previa -%}
       <form method="post" action="{{ PAINEL }}/{{ tipo }}/sentir"><input type="hidden" name="id" value="{{ m.id }}">
       {% if pergunta -%}
-        <fieldset><legend>{{ pergunta }}</legend><div class="humores">{% for h in humores %}<label><input type="checkbox" name="humor" value="{{ h }}">{{ h }}</label>{% endfor %}</div></fieldset>
+        <fieldset><legend>{{ pergunta }}</legend><div class="humores" data-humores>{% for h in humores %}<label><input type="checkbox" name="humor" value="{{ h }}">{{ h }}</label>{% endfor %}<button type="button" class="maisop" data-mais aria-expanded="false">Mais opções</button><span class="outro"><input type="text" data-novo maxlength="24" placeholder="Escrever outro" aria-label="Escrever outro sentimento"><button type="button" data-juntar>Incluir</button></span></div></fieldset>
       {%- endif %}
       <label>Meu comentário<textarea name="texto" required rows="3"></textarea></label><button class="principal">Guardar comentário</button></form>
     {%- endif %}

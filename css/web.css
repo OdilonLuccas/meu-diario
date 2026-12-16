@@ -1,0 +1,167 @@
+/* Página Web: links guardados */
+.colar {
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+  font:
+    500 1rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.colar .largura {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 72rem;
+  padding-block: 1rem;
+}
+.colar label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.colar input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--fundo);
+  border: 1px solid var(--suave);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+}
+.colar input::placeholder {
+  color: var(--suave);
+  opacity: 1;
+}
+.palco.naweb {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 2rem 3.5rem;
+}
+.palco.empe {
+  grid-template-columns: 22rem minmax(0, 1fr);
+}
+.naweb .dados h2 {
+  font-size: calc(clamp(1.5rem, 2.6vw, 2.25rem) * var(--escala));
+  overflow-wrap: anywhere;
+}
+.tela {
+  aspect-ratio: 16/9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a0b0e;
+  box-shadow: 0 1.5rem 3rem #0006;
+}
+.tela.pe {
+  aspect-ratio: 9/16;
+  max-height: 80vh;
+}
+.tela.post:has(iframe) {
+  aspect-ratio: auto;
+  height: min(44rem, 80vh);
+  background: #fff;
+}
+.tela.som:has(iframe) {
+  aspect-ratio: auto;
+  height: 22rem;
+}
+.tela iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.tela > button,
+.tela > a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tela img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tela :has(> b) {
+  align-content: center;
+  gap: 1.5rem;
+  background: #2a2d36;
+}
+.tela b {
+  padding-inline: 1rem;
+  font:
+    700 clamp(1.5rem, 4vw, 2.5rem) / 1.1 Bricolage,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.tela span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 99px;
+  background: #fff;
+  color: #101115;
+  font:
+    700 1.05rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.tela svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: currentColor;
+}
+.links {
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+.links .peca {
+  aspect-ratio: 16/9;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+}
+.links .nomerede {
+  font:
+    700 1.35rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+  color: var(--link);
+  overflow-wrap: anywhere;
+}
+.links h3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 60rem) {
+  .palco.naweb,
+  .palco.empe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .palco.empe .tela {
+    max-width: 22rem;
+  }
+}
+@media (max-width: 44rem) {
+  .links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .colar .largura {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .colar label {
+    flex-basis: 100%;
+  }
+}

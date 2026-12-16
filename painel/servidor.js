@@ -3,7 +3,6 @@
 import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
-import MarkdownIt from "markdown-it";
 import { ENDERECO, NOME, PORTA } from "../config/endereco.js";
 import { baixar, buscar } from "./buscar.js";
 import * as celular from "./celular.js";
@@ -14,6 +13,8 @@ import { restaurar } from "./lixeira.js";
 import { montar, naFila, PREVIA } from "./montar.js";
 import { naPagina } from "./na-pagina.js";
 import { paginaAparencia } from "./tela-aparencia.js";
+import { paginaEscrever } from "./tela-escrever.js";
+import { imagemDoManual, paginaManual } from "./tela-manual.js";
 import { casca, pagina, paginaLista, telaEntrar } from "./telas.js";
 import { paginaCelular, paginaCopia, paginaLixeira, paginaProcurar } from "./telas-extras.js";
 import { NA_PAGINA, TEM_CAPA, TIPOS } from "./tipos.js";
@@ -24,6 +25,9 @@ const SCRIPTS = {
   "aparencia.js": "config/aparencia.js",
   "aparencia-ao-vivo.js": "painel/navegador/aparencia-ao-vivo.js",
   "editor.js": "painel/navegador/editor.js",
+  "escrever.js": "painel/navegador/escrever.js",
+  "imagem.js": "painel/navegador/imagem.js",
+  "turndown.js": "node_modules/turndown/lib/turndown.browser.es.js",
 };
 const TELAS = {
   aparencia: paginaAparencia,
@@ -31,8 +35,8 @@ const TELAS = {
   lixeira: paginaLixeira,
   copia: paginaCopia,
   celular: paginaCelular,
+  manual: paginaManual,
 };
-const md = new MarkdownIt({ html: true, breaks: true });
 const MIME = {
   ".js": "text/javascript; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -143,14 +147,10 @@ const responde = (noCelular) => async (req, res) => {
       if (destino) return vai(destino);
       if (
         !cara &&
-        (area !== "painel" ||
-          !Object.hasOwn(TIPOS, tipo) ||
-          (acao && acao !== "apagar" && !leitura && !fala && !(tipo === "diario" && acao === "previa")))
+        (area !== "painel" || !Object.hasOwn(TIPOS, tipo) || (acao && acao !== "apagar" && !leitura && !fala))
       )
         throw erro(404, "Página não encontrada.");
       const form = await lerCorpo(req);
-      if (tipo === "diario" && acao === "previa")
-        return html(200, md.render(form.get("texto") || "").replaceAll('src="/fotos/', 'src="/blog/fotos/'));
       const feito = await naFila(async () => {
         const r = await (fala
           ? naPagina(tipo, form, acao)
@@ -186,6 +186,10 @@ const responde = (noCelular) => async (req, res) => {
           .writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" })
           .end(JSON.stringify(r));
       }
+      if (tipo === "manual" && acao) {
+        const imagem = await imagemDoManual(acao);
+        return res.writeHead(200, { "Content-Type": MIME[".png"] }).end(imagem);
+      }
       if (tipo === "imagem") {
         const i = await baixar(url.searchParams.get("u") || "").catch(() => {
           throw erro(404, "Imagem não encontrada.");
@@ -198,7 +202,7 @@ const responde = (noCelular) => async (req, res) => {
           .end(await fs.readFile(path.join(RAIZ, SCRIPTS[tipo])));
       if (Object.hasOwn(TIPOS, tipo) && acao === "lista") return html(200, await paginaLista(tipo, url.searchParams));
       if (!Object.hasOwn(TIPOS, tipo) || acao) throw erro(404, "Página não encontrada.");
-      return html(200, await pagina(tipo, url.searchParams));
+      return html(200, await (tipo === "diario" ? paginaEscrever(url.searchParams) : pagina(tipo, url.searchParams)));
     }
     if (area !== "blog") throw erro(404, "Página não encontrada.");
     await primeira;

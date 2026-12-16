@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { episodios } from "./buscar.js";
 import { agora, erro, guardarNaLixeira } from "./comum.js";
 import { gravarItens, lerItens } from "./dados.js";
-import { HUMORES, NIVEIS, TIPOS } from "./tipos.js";
+import { limparHumores } from "./humores.js";
+import { NIVEIS, TIPOS } from "./tipos.js";
 
 const hoje = () => agora().slice(0, 10);
 
@@ -67,7 +68,7 @@ const ACOES = {
     (item.sentimentos ??= []).push({
       id: randomUUID(),
       data: agora().slice(0, 16),
-      humor: form.getAll("humor").filter((h) => HUMORES.includes(h)),
+      humor: limparHumores(form.getAll("humor")),
       texto,
     });
   },

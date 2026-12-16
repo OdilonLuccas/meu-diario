@@ -86,12 +86,27 @@ const ITENS = [
     ],
     somar: [["metas", "Adicionar meta"]],
   },
+  {
+    url: "/web/",
+    nome: "Web",
+    tipo: "web",
+    d: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18",
+    subs: [
+      ["", "Tudo"],
+      ["depois", "Ver depois"],
+      ["videos", "Vídeos"],
+      ["favoritos", "Favoritos"],
+      ["vistos", "Já vi"],
+    ],
+    somar: [["web", "Adicionar link"]],
+  },
 ];
 const AJUSTES = [
   ["aparencia", "Aparência"],
   ["lixeira", "Lixeira"],
   ["copia", "Cópia de segurança"],
   ["celular", "Usar no celular"],
+  ["manual", "Manual"],
 ];
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export function menu(site, atual, edicao, base = "") {

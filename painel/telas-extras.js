@@ -6,7 +6,14 @@ import { listarLixeira } from "./lixeira.js";
 import { procurar } from "./procurar.js";
 import { casca } from "./telas.js";
 
-const ONDE = { diario: "Diário", livros: "Biblioteca", filmes: "Locadora", musicas: "Discoteca", metas: "Metas" };
+const ONDE = {
+  diario: "Diário",
+  livros: "Biblioteca",
+  filmes: "Locadora",
+  musicas: "Discoteca",
+  metas: "Metas",
+  web: "Web",
+};
 const diaHora = (t) => `${t.slice(0, 10).split("-").reverse().join("/")}, às ${t.slice(11, 16)}`;
 const mini = (capa) => (capa ? `<img src="/blog/capas/${esc(capa)}" alt="">` : "");
 const avisos = (q, textos) => (textos[q.get("ok")] ? `<p class="aviso" role="status">${textos[q.get("ok")]}</p>` : "");

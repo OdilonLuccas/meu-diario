@@ -14,7 +14,7 @@ layout: base.njk
   <form class="rapido" id="rapido" method="post" action="{{ PAINEL }}/diario/rapido">
   <label for="hoje">Como foi hoje?</label>
   <textarea id="hoje" name="texto" rows="2" required placeholder="Uma frase já basta."></textarea>
-  <fieldset><legend class="sr">Como me senti</legend>{% for h in humores %}<label><input type="checkbox" name="humor" value="{{ h }}">{{ h }}</label>{% endfor %}</fieldset>
+  <fieldset><legend class="sr">Como me senti</legend><div class="humor" data-humores>{% for h in humores %}<label><input type="checkbox" name="humor" value="{{ h }}">{{ h }}</label>{% endfor %}<button type="button" class="maisop" data-mais aria-expanded="false">Mais opções</button><span class="outro"><input type="text" data-novo maxlength="24" placeholder="Escrever outro" aria-label="Escrever outro sentimento"><button type="button" data-juntar>Incluir</button></span></div></fieldset>
   <p><button>Guardar</button><a href="{{ PAINEL }}/diario">Escrever um texto maior</a></p>
   </form>
 {%- endif %}

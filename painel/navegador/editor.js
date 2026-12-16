@@ -1,5 +1,6 @@
 // Roda no navegador, dentro do painel: busca, prévia ao vivo e cuidados ao sair ou apagar.
 import { lombada } from "/painel/aparencia.js";
+import { diminui } from "/painel/imagem.js";
 
 for (const b of document.querySelectorAll("[data-apagar]"))
   b.addEventListener("click", (e) => {
@@ -29,8 +30,7 @@ function iniciar() {
     espelho = document.getElementById("espelho"),
     campo = (n) => f.elements[n]?.value?.trim() || "";
   let capa = f.dataset.capa,
-    mudou = false,
-    espera;
+    mudou = false;
   const extra = f.autor || f.artista || f.ano;
 
   /* sair sem salvar */
@@ -74,11 +74,6 @@ function iniciar() {
         f[n].parentElement.hidden = !s || campo("situacao") === "quero assistir";
       document.querySelector("h1").textContent = (novo ? "Adicionar " : "Editar ") + (s ? "série" : "filme");
     }
-    if (tipo === "diario") {
-      clearTimeout(espera);
-      espera = setTimeout(textoPronto, 250);
-      return;
-    }
     const titulo = campo("titulo") || "Título",
       comCapa = capa && !f.semCapa?.checked;
     const cores = lombada(
@@ -88,7 +83,7 @@ function iniciar() {
     const partes = [];
     if (tipo !== "musicas") {
       const filme = tipo === "filmes",
-        meta = tipo === "metas",
+        meta = ["metas", "web"].includes(tipo),
         nota = +campo("nota"),
         feito = ["lido", "já vi"].includes(campo("situacao"));
       const frente = comCapa ? imagem() : el("span", "semarte", titulo);
@@ -113,7 +108,15 @@ function iniciar() {
                 "p",
                 "linha",
                 [
-                  meta ? "Meta" : campo("formato") === "série" ? "Série" : filme ? "Filme" : "Livro",
+                  tipo === "web"
+                    ? "Link"
+                    : meta
+                      ? "Meta"
+                      : campo("formato") === "série"
+                        ? "Série"
+                        : filme
+                          ? "Filme"
+                          : "Livro",
                   campo("ano"),
                   campo("prazo") && "até " + dataBR(campo("prazo")),
                   campo("formato") === "série" &&
@@ -206,91 +209,6 @@ function iniciar() {
     }
     espelho.replaceChildren(...partes);
   }
-  async function textoPronto() {
-    const d = new Date(campo("data") + "T12:00"),
-      p = (o) => (isNaN(d) ? "" : new Intl.DateTimeFormat("pt-BR", o).format(d));
-    const texto = el("div", "texto");
-    try {
-      texto.innerHTML = await (
-        await fetch("/painel/diario/previa", { method: "POST", body: new URLSearchParams({ texto: f.texto.value }) })
-      ).text();
-    } catch {
-      texto.textContent = f.texto.value;
-    }
-    if (!f.texto.value.trim()) texto.textContent = "O texto aparece aqui enquanto você escreve.";
-    espelho.replaceChildren(
-      el(
-        "div",
-        "folha",
-        el(
-          "div",
-          "dia",
-          el("span", "num", p({ day: "numeric" })),
-          el("span", "", p({ weekday: "long" }), el("br"), p({ month: "long", year: "numeric" })),
-        ),
-        campo("titulo") ? el("h2", "", campo("titulo")) : "",
-        texto,
-      ),
-    );
-  }
-
-  /* foto no meio do texto: diminui, envia e coloca onde está o cursor */
-  const escolhe = document.getElementById("foto"),
-    dizfoto = document.getElementById("dizfoto");
-  document.getElementById("porfoto")?.addEventListener("click", () => escolhe.click());
-  escolhe?.addEventListener("change", async () => {
-    const a = escolhe.files[0],
-      t = f.texto,
-      onde = t.selectionEnd;
-    escolhe.value = "";
-    if (!a) return;
-    dizfoto.hidden = false;
-    dizfoto.textContent = "Colocando a foto…";
-    try {
-      const c = await diminui(a, 1600);
-      const r = await fetch("/painel/diario/foto", {
-        method: "POST",
-        body: new URLSearchParams({ foto: c.toDataURL("image/jpeg", 0.85) }),
-      });
-      if (!r.ok) throw 0;
-      const antes = onde && !t.value.slice(0, onde).endsWith("\n\n") ? "\n\n" : "";
-      t.setRangeText(`${antes}![Foto](/fotos/${await r.text()})\n\n`, onde, onde, "end");
-      dizfoto.textContent = "Foto colocada. Ela aparece na prévia.";
-      t.focus();
-      mudou = true;
-      atualiza();
-    } catch {
-      dizfoto.textContent = "Não consegui usar essa foto. Tente um arquivo JPG ou PNG.";
-    }
-  });
-
-  /* botões de formatação do texto */
-  document.getElementById("ferramentas")?.addEventListener("click", (e) => {
-    const b = e.target.closest("button"),
-      t = f.texto;
-    if (!b || b.id) return;
-    let { selectionStart: i, selectionEnd: j, value: v } = t;
-    if (b.dataset.linha) {
-      i = v.lastIndexOf("\n", i - 1) + 1;
-      t.setRangeText(
-        v
-          .slice(i, j)
-          .split("\n")
-          .map((l) => b.dataset.linha + l)
-          .join("\n"),
-        i,
-        j,
-        "end",
-      );
-    } else {
-      t.setRangeText(b.dataset.a + v.slice(i, j) + b.dataset.z, i, j, "end");
-      if (i === j) t.selectionEnd = t.selectionStart = i + b.dataset.a.length;
-    }
-    t.focus();
-    mudou = true;
-    atualiza();
-  });
-
   /* busca */
   const caixa = document.getElementById("achadas"),
     diz = document.getElementById("dizcapa"),
@@ -409,19 +327,6 @@ function iniciar() {
     }
   });
   atualiza();
-}
-
-async function diminui(arquivo, lado) {
-  const m = await createImageBitmap(arquivo),
-    k = Math.min(1, lado / Math.max(m.width, m.height)),
-    c = el("canvas");
-  c.width = m.width * k;
-  c.height = m.height * k;
-  const x = c.getContext("2d");
-  x.fillStyle = "#fff"; // fundo das imagens transparentes
-  x.fillRect(0, 0, c.width, c.height);
-  x.drawImage(m, 0, 0, c.width, c.height);
-  return c;
 }
 
 function tom(img) {

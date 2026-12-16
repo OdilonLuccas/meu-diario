@@ -1,0 +1,61 @@
+// A tela de escrever no diário: uma folha em que o texto já aparece como vai ficar.
+import { agora, erro, esc } from "./comum.js";
+import { listar } from "./dados.js";
+import { opcoesDeHumor } from "./humores.js";
+import { casca } from "./telas.js";
+import { paraFolha } from "./texto.js";
+
+const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const p = (d) => ic(`<path d="${d}"/>`);
+// Grupos da barra: [ação, nome, ícone, atalho]. As ações ficam em navegador/escrever.js.
+const BARRA = [
+  [
+    ["negrito", "Negrito", p("M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"), "Ctrl+B"],
+    ["italico", "Itálico", p("M10.5 5H18M6 19h7.5M14.5 5l-5 14"), "Ctrl+I"],
+  ],
+  [
+    ["subtitulo", "Subtítulo", p("M6 5v14M18 5v14M6 12h12")],
+    ["lista", "Lista", p("M9.5 6H20M9.5 12H20M9.5 18H20M4.5 6v.01M4.5 12v.01M4.5 18v.01")],
+    [
+      "numeros",
+      "Lista numerada",
+      p("M10.5 6H20M10.5 12H20M10.5 18H20M4 5l1.5-1v5M4 15.6c.2-1.8 3-1.7 3 0C7 17 4 18 4 19.5h3"),
+    ],
+    ["citacao", "Citação", p("M4 7h6v6l-2 4H5.5l1.5-4H4zM14 7h6v6l-2 4h-2.5l1.5-4h-3z")],
+  ],
+  [
+    ["desfazer", "Desfazer", p("M8.5 13.5L4 9l4.5-4.5M4 9h10.5a5.2 5.2 0 0 1 0 10.5H11"), "Ctrl+Z"],
+    ["refazer", "Refazer", p("M15.5 13.5L20 9l-4.5-4.5M20 9H9.5a5.2 5.2 0 0 0 0 10.5H13"), "Ctrl+Shift+Z"],
+  ],
+];
+const botao = ([acao, nome, icone, atalho]) =>
+  `<button type="button" data-acao="${acao}" aria-label="${nome}" title="${nome}${atalho ? ` (${atalho})` : ""}">${icone}</button>`;
+
+export async function paginaEscrever(q) {
+  const id = q.get("editar"),
+    edita = id && (await listar("diario")).find((i) => i.id === id);
+  if (id && !edita) throw erro(404, "Esse texto não existe mais.");
+  const v = edita || { data: agora().slice(0, 10), rascunho: true, humor: [] };
+  return casca(
+    edita ? "Editar texto" : "Escrever no diário",
+    `<h1 class="sr">${edita ? "Editar texto" : "Escrever no diário"}</h1>
+<form class="escrever" id="escrever" method="post" action="/painel/diario">
+<input type="hidden" name="id" value="${esc(edita?.id)}"><textarea name="texto" hidden>\n${esc(v.texto)}</textarea>
+<div class="papel">
+<div class="formatar"><div class="grupos" role="toolbar" aria-label="Formatar o texto">${BARRA.map((g) => `<div>${g.map(botao).join("")}</div>`).join("")}<div><button type="button" data-acao="foto" class="comnome">${ic('<path d="M4 5h16v14H4zM4 16l4.5-4.5 4 4 3-3L20 17"/><circle cx="15.5" cy="9" r="1.3"/>')}Foto</button></div></div><button class="salvar">Salvar</button></div>
+<div class="pagina"><p class="dia" id="dia"></p>
+<textarea name="titulo" rows="1" maxlength="200" placeholder="Título" aria-label="Título (opcional)">\n${esc(v.titulo)}</textarea>
+<div class="texto" id="folha" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto" data-vazio="Comece a escrever…">${paraFolha(v.texto)}</div></div>
+<p class="rodinha"><span id="conta"></span><span id="diz" role="status"></span></p></div>
+<aside class="detalhes" aria-label="Detalhes do texto">
+<fieldset><legend>Como foi o dia</legend><div class="humor" data-humores>${(await opcoesDeHumor()).map((h) => `<label><input type="checkbox" name="humor" value="${esc(h)}"${v.humor.includes(h) ? " checked" : ""}>${esc(h)}</label>`).join("")}<button type="button" class="maisop" data-mais aria-expanded="false">Mais opções</button><span class="outro"><input type="text" data-novo maxlength="24" placeholder="Escrever outro" aria-label="Escrever outro sentimento"><button type="button" data-juntar>Incluir</button></span></div></fieldset>
+<label class="data">Data<input type="date" name="data" required value="${esc(v.data)}"></label>
+<label class="chave"><input type="checkbox" name="rascunho" value="sim" role="switch"${v.rascunho ? " checked" : ""}><span>Rascunho<small>Fica de fora se o blog for para a internet.</small></span></label>
+<p class="saidas"><a href="/blog/">Cancelar</a>${edita ? '<button class="leve" form="apagar">Apagar texto</button>' : ""}</p>
+</aside></form>
+<input type="file" id="foto" accept="image/*" multiple hidden>
+${edita ? `<form id="apagar" method="post" action="/painel/diario/apagar"><input type="hidden" name="id" value="${esc(edita.id)}"></form>` : ""}
+<script type="module" src="/painel/escrever.js"></script>`,
+    "/",
+  );
+}

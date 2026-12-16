@@ -40,6 +40,7 @@ export async function procurar(q) {
         i.ano,
         i.texto,
         i.opiniao,
+        i.link,
         i.porque,
         i.detalhes,
         ...(i.sentimentos || []).map((c) => c.texto),

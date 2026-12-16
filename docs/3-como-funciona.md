@@ -31,7 +31,9 @@ config/
   endereco.js     endereço e porta
   menu.js         menu de cima e submenus, usados no blog e no painel
   aparencia.js    paletas, letras, tamanhos e o cálculo das cores
+  humores.js      sentimentos que aparecem para marcar
   retrospectiva.js junta o que aconteceu em cada mês e ano
+  redes.js        sites que abrem dentro do blog, na página Web
   ouvir.js        Apple Music, Spotify e YouTube Music
 
 paginas/          uma página por arquivo
@@ -45,10 +47,13 @@ css/
   estilo.css      base, menu, formulários e diário
   ambientes.css   estante, prateleiras e destaque de livros, filmes e metas
   musica.css      discoteca e a base do destaque
+  web.css         página Web
 
 js/
   vistas.js       abas, troca do destaque e salvar sem recarregar
+  humores.js      "Mais opções" nos sentimentos
   tocador.js      o som e a barra de baixo, que continuam ao mudar de página
+  web.js          abre o vídeo ou post depois do clique
   discoteca.js    botões de ouvir e visor da Discoteca
 
 painel/
@@ -57,7 +62,12 @@ painel/
   dados.js        lê, confere, salva e apaga
   na-pagina.js    o que se muda direto na página (nota, favorito, comentário, episódio)
   telas.js        formulários e listas
+  tela-escrever.js a folha do diário (o que roda nela está em navegador/escrever.js)
+  texto.js        mostra na folha o texto guardado
+  humores.js      sentimentos mais usados primeiro, com os que você escreveu
   tela-aparencia.js
+  web.js          título e imagem de um link
+  tela-manual.js  mostra a pasta docs dentro do blog
   telas-extras.js busca, lixeira, cópia e celular
   procurar.js     a busca geral
   lixeira.js      lista e restaura o que foi apagado
@@ -107,6 +117,6 @@ também o endereço do texto, por isso não muda quando o título muda.
 
 ## Internet
 
-A cópia de segurança envia as anotações para o GitHub. Fora isso, o blog só consulta a internet ao clicar em procurar ou atualizar, ao baixar uma capa e ao tocar uma
-música ou podcast. A busca envia só o nome (e o autor ou artista). As fontes são Apple, Open Library,
+A cópia de segurança envia as anotações para o GitHub. Fora isso, o blog só consulta a internet ao clicar em
+procurar ou atualizar, ao baixar uma capa, ao guardar ou abrir um link da Web e ao tocar uma música ou podcast. A busca envia só o nome (e o autor ou artista). As fontes são Apple, Open Library,
 Deezer, Wikipédia e TVmaze. As capas pertencem aos seus donos: pense nisso antes de publicar o blog.

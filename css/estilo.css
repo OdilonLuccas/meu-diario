@@ -385,10 +385,6 @@ button.leve {
   min-height: 8rem;
   resize: vertical;
 }
-.ficha textarea.grande {
-  min-height: 24rem;
-  border-radius: 0 0 8px 8px;
-}
 .ficha input[type="file"] {
   font:
     500 1rem Bricolage,
@@ -492,25 +488,6 @@ button.leve {
 }
 .espelho .folha {
   margin: 0;
-}
-.ferramentas {
-  display: flex;
-  flex-wrap: wrap;
-  background: var(--fundo);
-  border: 1px solid var(--suave);
-  border-bottom: 0;
-  border-radius: 8px 8px 0 0;
-}
-.ferramentas button {
-  background: none;
-  color: var(--tinta);
-  border-radius: 0;
-  padding: 0.7rem 1rem;
-  font-weight: 500;
-}
-.ferramentas button:hover {
-  background: var(--linha);
-  filter: none;
 }
 .voltar {
   display: inline-block;
@@ -1104,14 +1081,63 @@ main section {
   opacity: 1;
 }
 .rapido fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   border: 0;
   padding: 0;
   margin: 0.9rem 0 0;
 }
-.rapido fieldset label {
+.humor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* só as 8 primeiras e as marcadas; o resto aparece em "Mais opções" */
+[data-humores]:not(.aberto) label:nth-of-type(n + 9):not(:has(:checked)),
+[data-humores]:not(.aberto) .outro {
+  display: none;
+}
+[data-humores] .maisop {
+  padding: 0.35rem 0.25rem;
+  background: none;
+  color: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+[data-humores] .outro {
+  min-width: 0;
+  display: flex;
+  flex: 1 1 100%;
+  gap: 0.5rem;
+  max-width: 24rem;
+  margin-top: 0.25rem;
+}
+[data-humores] .outro input {
+  position: static;
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  opacity: 1;
+  cursor: text;
+  padding: 0.5rem 0.75rem;
+  font:
+    500 1rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+  color: inherit;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+[data-humores] .outro input::placeholder {
+  color: inherit;
+  opacity: 0.75;
+}
+[data-humores] .outro button {
+  padding: 0.5rem 0.9rem;
+}
+.humor label {
   position: relative;
   padding: 0.35rem 0.9rem;
   border: 1px solid var(--suave);
@@ -1122,7 +1148,7 @@ main section {
     system-ui,
     sans-serif;
 }
-.rapido fieldset input {
+.humor label input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1131,12 +1157,12 @@ main section {
   opacity: 0;
   cursor: pointer;
 }
-.rapido fieldset label:has(:checked) {
+.humor label:has(:checked) {
   background: var(--acao);
   border-color: var(--acao);
   color: var(--sobre-acao);
 }
-.rapido fieldset label:has(:focus-visible) {
+.humor label:has(:focus-visible) {
   outline: 3px solid var(--link);
   outline-offset: 2px;
 }
@@ -1313,5 +1339,407 @@ main section {
   }
   .ferramentaria {
     gap: 1rem;
+  }
+}
+
+/* Escrever no diário */
+.escrever {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 3rem;
+  align-items: start;
+}
+.papel {
+  background: var(--papel);
+  border-radius: 12px;
+}
+.formatar {
+  position: sticky;
+  top: calc(7.5rem + 2px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+  border-radius: 12px 12px 0 0;
+}
+.grupos {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.grupos > div {
+  display: flex;
+  gap: 2px;
+}
+.grupos > div + div {
+  margin-left: 0.5rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--linha);
+}
+.grupos button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--suave);
+  font-weight: 500;
+}
+.grupos .comnome {
+  padding-inline: 0.7rem;
+}
+.grupos button:hover {
+  background: var(--fundo);
+  color: var(--tinta);
+  filter: none;
+}
+.grupos button:focus-visible {
+  outline-offset: -3px;
+}
+.grupos [aria-pressed="true"],
+.grupos [aria-pressed="true"]:hover {
+  background: var(--acao);
+  color: var(--sobre-acao);
+}
+.grupos svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.formatar .salvar {
+  padding: 0.6rem 1.35rem;
+}
+.pagina {
+  padding: clamp(1.5rem, 5vw, 3rem) clamp(1.25rem, 6vw, 3.75rem) 0;
+}
+.pagina .dia {
+  margin: 0;
+}
+.pagina textarea {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 1.5rem 0 0.75rem;
+  padding: 0;
+  overflow: hidden;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: 700 calc(clamp(1.7rem, 4vw, 2.25rem) * var(--escala)) / 1.2 var(--titulo);
+}
+.pagina textarea::placeholder,
+.pagina .vazia::before {
+  color: var(--suave);
+  opacity: 0.75;
+}
+.pagina .texto {
+  position: relative;
+  max-width: none;
+  min-height: 45vh;
+  outline: 0;
+  overflow-wrap: break-word;
+  caret-color: var(--link);
+}
+.pagina .texto > :first-child {
+  margin-top: 0;
+}
+.pagina .vazia::before {
+  content: attr(data-vazio);
+  position: absolute;
+  pointer-events: none;
+}
+.rodinha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 1rem clamp(1.25rem, 6vw, 3.75rem) 1.25rem;
+  color: var(--suave);
+  font:
+    500 0.95rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+#diz {
+  color: var(--tinta);
+  font-weight: 600;
+}
+.detalhes {
+  position: sticky;
+  top: 8.5rem;
+  max-height: calc(100vh - 9.5rem);
+  margin: -0.25rem -0.75rem -0.25rem -0.25rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: grid;
+  gap: 2rem;
+  font:
+    500 1rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.detalhes fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.detalhes legend,
+.data {
+  font-weight: 700;
+}
+.detalhes legend {
+  padding: 0;
+  margin-bottom: 0.75rem;
+}
+.data {
+  display: grid;
+  gap: 0.6rem;
+}
+.data input {
+  width: 100%;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  background: var(--papel);
+  border: 1px solid var(--suave);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+.chave {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.8rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.chave small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--suave);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.chave input {
+  appearance: none;
+  width: 2.6rem;
+  height: 1.5rem;
+  margin: 0;
+  border-radius: 99px;
+  background: var(--suave);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.chave input::before {
+  content: "";
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.2rem;
+  border-radius: 50%;
+  background: var(--papel);
+  transition: translate 0.15s;
+}
+.chave input:checked {
+  background: var(--acao);
+}
+.chave input:checked::before {
+  translate: 1.1rem 0;
+}
+.saidas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+.saidas .leve {
+  padding: 0;
+  background: none;
+  color: var(--suave);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 62rem) {
+  .formatar {
+    top: calc(3.5rem + 1px);
+  }
+}
+@media (max-width: 52rem) {
+  .escrever {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .detalhes {
+    position: static;
+    max-height: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chave input,
+  .chave input::before {
+    transition: none;
+  }
+}
+/* No celular, a barra cabe inteira e o Salvar fica à mão, no canto */
+@media (max-width: 36rem) {
+  .grupos {
+    justify-content: space-between;
+  }
+  .grupos > div:has([data-acao="desfazer"]) {
+    display: none;
+  }
+  .grupos button {
+    min-width: 2.3rem;
+  }
+  .grupos .comnome {
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .formatar .salvar {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    padding: 0.85rem 1.75rem;
+    box-shadow: 0 0.5rem 1.5rem #0005;
+  }
+  .saidas {
+    padding-bottom: 4rem;
+  }
+}
+
+/* Manual dentro do blog */
+.partes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 2.5rem;
+  font:
+    500 1rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.partes a {
+  padding: 0.6rem 1rem;
+  border-radius: 99px;
+  color: var(--suave);
+  text-decoration: none;
+}
+.partes a:hover {
+  background: var(--papel);
+  color: var(--tinta);
+}
+.partes [aria-current] {
+  background: var(--acao);
+  color: var(--sobre-acao);
+}
+.manual {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 3.5rem;
+  align-items: start;
+}
+.indice {
+  position: sticky;
+  top: 6rem;
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: grid;
+  gap: 0.75rem;
+  font:
+    500 1rem/1.35 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.indice a {
+  color: var(--suave);
+  text-decoration: none;
+}
+.indice a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+.manual .texto {
+  max-width: 44rem;
+}
+.manual h2 {
+  margin: 3.5rem 0 1rem;
+  font-size: calc(1.9rem * var(--escala));
+}
+.manual h3 {
+  margin: 2rem 0 0.6rem;
+}
+.manual :is(h1, h2, h3) {
+  scroll-margin-top: 5.5rem;
+}
+.manual img {
+  display: block;
+  margin-block: 1.25rem;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+}
+.manual li {
+  margin-block: 0.4rem;
+}
+.manual table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.manual :is(th, td) {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.manual pre {
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--papel);
+  font-size: 0.9em;
+}
+.manual kbd {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--suave);
+  border-radius: 5px;
+  font:
+    600 0.9em Bricolage,
+    system-ui,
+    sans-serif;
+}
+@media (max-width: 62rem) {
+  .manual :is(h1, h2, h3) {
+    scroll-margin-top: 1rem;
+  }
+}
+@media (max-width: 52rem) {
+  .manual {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .indice {
+    position: static;
+    max-height: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

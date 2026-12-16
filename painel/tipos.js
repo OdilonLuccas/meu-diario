@@ -4,7 +4,7 @@
 // Cada campo aceita:
 //   id           nome usado no arquivo de dados (sem espaço nem acento)
 //   rotulo       o que aparece escrito na tela
-//   tipo         "texto" (várias linhas), "grande" (o do diário), "date", "number", "url" ou "marca" (caixinha)
+//   tipo         "texto" (várias linhas), "grande" (o do diário), "humor", "date", "number", "url" ou "marca" (caixinha)
 //   opcoes       lista de botões para escolher um; o primeiro é o padrão
 //   obrigatorio  true se não puder ficar vazio
 //   so           só aparece quando a situação for esta
@@ -12,7 +12,6 @@
 import { lerDados } from "./comum.js";
 
 export const NIVEIS = await lerDados("niveis");
-export const HUMORES = await lerDados("humores");
 export const NOTAS = ["", "1", "2", "3", "4", "5"];
 
 export const TIPOS = {
@@ -25,7 +24,7 @@ export const TIPOS = {
     campos: [
       { id: "titulo", rotulo: "Título (opcional)" },
       { id: "texto", rotulo: "Texto", tipo: "grande", obrigatorio: true },
-      { id: "humor", rotulo: "Como foi o dia", tipo: "varios", opcoes: HUMORES },
+      { id: "humor", rotulo: "Como foi o dia", tipo: "humor" },
       { id: "data", rotulo: "Data", tipo: "date", obrigatorio: true },
       { id: "rascunho", rotulo: "Rascunho: não mostrar se o blog for para a internet", tipo: "marca" },
     ],
@@ -95,6 +94,19 @@ export const TIPOS = {
       { id: "detalhes", rotulo: "Como está andando", tipo: "texto" },
     ],
   },
+  web: {
+    nome: "Links",
+    pagina: "a página Web",
+    novo: "Adicionar link",
+    muda: "Editar link",
+    ver: "/blog/web/",
+    campos: [
+      { id: "link", rotulo: "Link", tipo: "url", obrigatorio: true },
+      { id: "titulo", rotulo: "Título (se deixar vazio, eu procuro)" },
+      { id: "situacao", rotulo: "Em que lista fica", opcoes: ["ver depois", "visto"] },
+      { id: "opiniao", rotulo: "Por que guardei, ou o que achei", tipo: "texto" },
+    ],
+  },
 };
 export const TEM_CAPA = ["livros", "filmes", "musicas"];
 // O que dá para mudar direto na página, sem abrir a edição.
@@ -103,6 +115,7 @@ export const NA_PAGINA = {
   livros: ["sentir", "esquecer", "nivel", "nota", "situacao"],
   filmes: ["sentir", "esquecer", "nivel", "nota", "situacao", "andar"],
   metas: ["sentir", "esquecer", "situacao"],
+  web: ["nivel", "situacao"],
 };
 
 // Os cartões do topo do diário que podem ser ligados e desligados em Aparência.

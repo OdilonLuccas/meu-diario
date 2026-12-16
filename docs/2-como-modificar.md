@@ -33,13 +33,16 @@ Cuidados ao editar: mantenha as aspas e as vírgulas como estão, e não mude o 
 | As paletas de cores e os tamanhos de letra | `config/aparencia.js` |
 | Os serviços de "onde ouvir" | `config/ouvir.js` |
 | Os campos dos formulários | `painel/tipos.js` |
-| Os sentimentos dos comentários | `_data/humores.json` |
+| Os sentimentos | `config/humores.js` |
 | Os níveis da Discoteca | `_data/niveis.json` |
 | Os textos de uma página | `paginas/`, o arquivo com o nome dela |
 | O topo do diário | `_includes/base.njk` |
 | O destaque grande de livros e filmes | `_includes/pecas.njk` |
 | O visual da estante e das prateleiras | `css/ambientes.css` |
 | O visual da Discoteca | `css/musica.css` |
+| Os sites que abrem na página Web | `config/redes.js` |
+| O visual da página Web | `css/web.css` |
+| Este manual | `docs/` |
 | O visual do resto | `css/estilo.css` |
 
 ## Exemplos
@@ -64,13 +67,14 @@ chegar no terceiro, todos viram de lado:
 
 ### Acrescentar um sentimento
 
-Em `_data/humores.json`, acrescente uma palavra entre aspas, com vírgula antes:
+Não precisa mexer no código: escreva em **Mais opções**, e ele fica na lista enquanto estiver em uso. Para deixar fixo,
+acrescente a palavra em `config/humores.js`, com vírgula antes e sem espaço:
 
-```json
-["Calma", "Alegria", "Saudade", "Coragem"]
+```js
+..."Calma,Alegria,Saudade,Coragem".split(","),
 ```
 
-Em `_data/niveis.json` é igual, mas mantenha `"favorito"`: a aba Favoritos depende dele.
+Em `_data/niveis.json` as palavras ficam entre aspas. Mantenha `"favorito"`: a aba Favoritos depende dele.
 
 ### Criar uma paleta de cores
 
@@ -126,10 +130,9 @@ e `--tabua` é a grossura da tábua.
 ## Mexer nos dados à mão
 
 As anotações ficam em `_data`: `livros.json`, `filmes.json`, `musicas.json`, `objetivos.json` (metas),
-`metas.json` (meta de leitura) e `site.json` (aparência). É mais seguro mudar pelo blog.
+`metas.json` (meta de leitura), `web.json` (links), `ouvidas.json` (tempo ouvido) e `site.json` (aparência). É mais seguro mudar pelo blog.
 
-Para recuperar um item da `lixeira`: abra o arquivo dele, copie tudo e cole no fim da lista da categoria,
-antes do último `]`. Ponha uma vírgula depois do item anterior. Depois, siga a receita a partir do passo 3.
+Para recuperar algo apagado, use **Ajustes** e **Lixeira**.
 
 ## Se algo quebrar
 
@@ -146,7 +149,7 @@ Para desfazer a mudança em **um** arquivo de código, voltando à última cópi
 git restore config/menu.js
 ```
 
-> **Atenção:** não use esse comando em `_data`, `posts` ou `capas`. Ele apagaria o que você escreveu
+> **Atenção:** não use esse comando em `_data`, `posts`, `capas` ou `fotos`. Ele apagaria o que você escreveu
 > desde a última cópia guardada.
 
 Se o blog não ligar, `./abrir.sh --religar` mostra o motivo.

@@ -2,6 +2,7 @@ import { HtmlBasePlugin } from "@11ty/eleventy";
 import { estilo, lombada } from "./config/aparencia.js";
 import { menu } from "./config/menu.js";
 import { ENDERECO } from "./config/endereco.js";
+import { rede } from "./config/redes.js";
 import { retrospectiva } from "./config/retrospectiva.js";
 import { ondeOuvir } from "./config/ouvir.js";
 
@@ -35,6 +36,8 @@ export default function (cfg) {
   cfg.addFilter("menu", menu);
   cfg.addNunjucksGlobal("PAINEL", ENDERECO + "/painel"); // usado nos botões de edição
   if (process.env.BLOG_PREVIA !== "1") cfg.addPassthroughCopy("fotos/*.jpg"); // aqui o painel mostra direto da pasta
+  cfg.addFilter("rede", rede);
+  cfg.addFilter("videos", (l) => l.filter((i) => ["video", "pe"].includes(rede(i.link).em)));
   cfg.addFilter("retrospectiva", (posts, livros, filmes, musicas, objetivos, ouvidas) =>
     retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvidas }),
   );

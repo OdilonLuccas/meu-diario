@@ -13,14 +13,10 @@ function campo(c, v) {
     return `<label class="marca"><input type="checkbox" ${at} value="sim"${v ? " checked" : ""}>${c.rotulo}</label>`;
   if (c.opcoes === NOTAS)
     return `<fieldset${so}><legend>${c.rotulo}</legend><div class="notas">${NOTAS.map((n) => `<label${n ? "" : ' class="zero"'}><input type="radio" name="${c.id}" value="${n}" aria-label="${n ? `Nota ${n} de 5` : "Sem nota"}"${String(v || "") === n ? " checked" : ""}>${n ? "<i></i>" : "Sem nota"}</label>`).join("")}</div></fieldset>`;
-  if (c.tipo === "varios")
-    return `<fieldset><legend>${c.rotulo}</legend><div class="pilulas">${c.opcoes.map((o) => `<label><input type="checkbox" name="${c.id}" value="${o}"${v?.includes(o) ? " checked" : ""}>${o}</label>`).join("")}</div></fieldset>`;
   if (c.opcoes) {
     const atual = c.opcoes.includes(v) ? v : c.opcoes[0];
     return `<fieldset><legend>${c.rotulo}</legend><div class="pilulas">${c.opcoes.map((o) => `<label><input type="radio" name="${c.id}" value="${o}"${o === atual ? " checked" : ""}>${o === "lido" ? "Já li" : o[0].toUpperCase() + o.slice(1)}</label>`).join("")}</div></fieldset>`;
   }
-  if (c.tipo === "grande")
-    return `<div><label for="texto" style="margin-bottom:.4rem">${c.rotulo}</label><div class="ferramentas" id="ferramentas"><button type="button" data-a="**" data-z="**">Negrito</button><button type="button" data-a="*" data-z="*">Itálico</button><button type="button" data-linha="## ">Subtítulo</button><button type="button" data-linha="- ">Lista</button><button type="button" data-linha="&gt; ">Citação</button><button type="button" id="porfoto">Foto</button><input type="file" id="foto" accept="image/*" hidden></div><p class="dica" id="dizfoto" role="status" hidden></p><textarea id="texto" ${at} class="grande">\n${esc(v)}</textarea></div>`;
   const h =
     c.tipo === "texto"
       ? `<textarea ${at}>\n${esc(v)}</textarea>`
