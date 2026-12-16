@@ -1,0 +1,9 @@
+---
+layout: base.njk
+title: Páginas do diário
+permalink: /caderno/
+---
+{% set paginas = collections.posts | paginas %}
+{% if paginas.length %}{% set aberta = paginas[0] %}{% include "caderno.njk" %}{% else %}
+<section class="vazio"><h1>O diário está em branco</h1><p>Cada texto que você escrever como página aparece aqui, do mais novo para o mais antigo.</p>{% if previa %}<p><a class="botao" href="{{ PAINEL }}/diario">Escrever a primeira página</a></p>{% endif %}</section>
+{% endif %}

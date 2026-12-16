@@ -1,9 +1,11 @@
 ---
 layout: base.njk
 ---
+{% set aberta = collections.posts | pagina(page.url) %}
+{% if aberta and aberta | onde == "pagina" %}{% include "caderno.njk" %}{% else %}
 <article class="folha">
 {% set quando = page.date -%}
-{% include "dia.njk" %}{% if rascunho %}<strong class="selo">Rascunho</strong>{% endif %}
+{% include "dia.njk" %}{% if aberta and aberta | onde == "rascunho" %}<strong class="selo">Rascunho</strong>{% endif %}
 {% if title %}<h1>{{ title }}</h1>{% endif %}
 {% if humor and humor.length %}<p class="humordia">{{ humor | juntar }}</p>{% endif %}
 <div class="texto">{{ content | safe }}</div>
@@ -12,3 +14,4 @@ layout: base.njk
 {%- endif %}
 </article>
 <p><a href="/">Voltar ao diário</a></p>
+{% endif %}

@@ -33,6 +33,7 @@ config/
   aparencia.js    paletas, letras, tamanhos e o cálculo das cores
   humores.js      sentimentos que aparecem para marcar
   retrospectiva.js junta o que aconteceu em cada mês e ano
+  diario.js       separa páginas, rascunhos e frases do dia
   redes.js        sites que abrem dentro do blog, na página Web
   ouvir.js        Apple Music, Spotify e YouTube Music
 
@@ -67,6 +68,8 @@ painel/
   humores.js      sentimentos mais usados primeiro, com os que você escreveu
   tela-aparencia.js
   web.js          título e imagem de um link
+  pendente.js     guarda o texto que ainda não foi salvo
+  lembrete.js     o aviso diário para escrever
   tela-manual.js  mostra a pasta docs dentro do blog
   telas-extras.js busca, lixeira, cópia e celular
   procurar.js     a busca geral

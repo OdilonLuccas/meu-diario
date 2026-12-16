@@ -165,3 +165,54 @@
     flex-basis: 100%;
   }
 }
+
+/* Filtro por fonte */
+.fontes {
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+  font:
+    500 1rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.fontes .largura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 72rem;
+  padding-block: 0.75rem;
+}
+.fontes span {
+  margin-right: 0.5rem;
+  font-weight: 700;
+}
+.fontes button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--suave);
+  border-radius: 99px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+}
+.fontes button:not([aria-pressed="true"]):hover {
+  background: var(--fundo);
+}
+.fontes small {
+  margin-left: 0.2rem;
+  font-size: 0.9rem;
+}
+.fontes [aria-pressed="true"] {
+  background: var(--acao);
+  border-color: var(--acao);
+  color: var(--sobre-acao);
+}
+.semfonte {
+  display: none;
+}
+@media (max-width: 52rem) {
+  .fontes span {
+    flex-basis: 100%;
+  }
+}

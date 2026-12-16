@@ -4,27 +4,30 @@ layout: base.njk
 {% macro linhas(lista, previa) -%}
   <ul class="linhas">
   {%- for p in lista -%}
-    <li><a href="{{ p.url }}"><time datetime="{{ p.date | dataISO }}">{{ p.date | parte("day") }} de {{ p.date | parte("month") }}</time><span>{{ p.data.title or (p.content | striptags | truncate(70)) }}</span>{% if p.data.rascunho %}<strong class="selo">Rascunho</strong>{% endif %}</a></li>
+    <li><a href="{{ p.url }}"><time datetime="{{ p.date | dataISO }}">{{ p.date | parte("day") }} de {{ p.date | parte("month") }}</time><span>{{ p.data.title or (p.content | striptags | truncate(70)) }}</span>{% if p | onde == "rascunho" %}<strong class="selo">Rascunho</strong>{% endif %}</a></li>
   {%- endfor -%}
   </ul>
 {%- endmacro %}
 <div class="diario">
-<section id="textos" data-vista aria-label="Últimos textos">
+<section id="textos" data-vista aria-label="Dia a dia">
 {% if previa -%}
   <form class="rapido" id="rapido" method="post" action="{{ PAINEL }}/diario/rapido">
   <label for="hoje">Como foi hoje?</label>
   <textarea id="hoje" name="texto" rows="2" required placeholder="Uma frase já basta."></textarea>
   <fieldset><legend class="sr">Como me senti</legend><div class="humor" data-humores>{% for h in humores %}<label><input type="checkbox" name="humor" value="{{ h }}">{{ h }}</label>{% endfor %}<button type="button" class="maisop" data-mais aria-expanded="false">Mais opções</button><span class="outro"><input type="text" data-novo maxlength="24" placeholder="Escrever outro" aria-label="Escrever outro sentimento"><button type="button" data-juntar>Incluir</button></span></div></fieldset>
-  <p><button>Guardar</button><a href="{{ PAINEL }}/diario">Escrever um texto maior</a></p>
+  <p><button>Guardar</button><a href="{{ PAINEL }}/diario">Escrever uma página</a></p>
   </form>
 {%- endif %}
-{% for p in collections.posts -%}
+{% if previa %}{% set lembrancas = collections.posts | nesteDia %}{% if lembrancas.length -%}
+  <aside class="nestedia" aria-label="Neste dia"><h2>Neste dia</h2><ul>{% for l in lembrancas %}<li><a href="{{ l.p.url }}"><strong>{{ l.ha }}</strong><span>{{ l.p | nomeDaPagina }}</span></a></li>{% endfor %}</ul></aside>
+{%- endif %}{% endif %}
+{% for p in collections.posts | foraRascunhos -%}
   <article class="folha">
   {% set quando = p.date -%}
-  <a class="dialink" href="{{ p.url }}">{% include "dia.njk" %}</a>{% if p.data.rascunho %}<strong class="selo">Rascunho</strong>{% endif %}
+  <a class="dialink" href="{{ p.url }}">{% include "dia.njk" %}</a>
   {% if p.data.title %}<h2><a href="{{ p.url }}">{{ p.data.title }}</a></h2>{% endif %}
   {% if p.data.humor and p.data.humor.length %}<p class="humordia">{{ p.data.humor | juntar }}</p>{% endif %}
-  <div class="texto">{{ p.content | safe }}</div>
+  {% if p | onde == "pagina" %}<p class="texto">{{ p | resumo(220) }}</p><p><a class="ler" href="{{ p.url }}">Abrir a página</a></p>{% else %}<div class="texto">{{ p.content | safe }}</div>{% endif %}
   {% if previa -%}
     <p class="rodape"><a class="editar" href="{{ PAINEL }}/diario?editar={{ p.inputPath | arquivo | urlencode }}">Editar</a></p>
   {%- endif %}
@@ -42,6 +45,6 @@ layout: base.njk
 </section>
 {% if previa -%}
   {% set ras = collections.posts | rascunhos -%}
-  <section id="rascunhos" data-vista="so" hidden><h2>Rascunhos</h2>{% if ras.length %}{{ linhas(ras, previa) }}{% else %}<p class="nada">Nenhum rascunho.</p>{% endif %}</section>
+  <section id="rascunhos" data-vista="so" hidden><h2>Rascunhos</h2>{% if ras.length %}{{ linhas(ras, previa) }}{% else %}<p class="nada">Nenhum rascunho. Ao escrever, escolha Rascunho para terminar depois.</p>{% endif %}</section>
 {%- endif %}
 </div>

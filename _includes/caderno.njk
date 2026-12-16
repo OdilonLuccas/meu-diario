@@ -1,0 +1,15 @@
+{# O diário aberto numa página. Recebe: aberta (o texto que está aberto). #}
+{%- set paginas = collections.posts | paginas -%}
+{%- set viz = paginas | vizinhas(aberta.url) -%}
+<div class="caderno">
+<nav class="sumario" aria-label="Páginas do diário"><h2>Páginas</h2><p>{{ paginas.length }} {{ "página" if paginas.length == 1 else "páginas" }}</p>
+<div>{% for g in paginas | porMes %}<h3>{{ g[0] }}</h3><ul>{% for p in g[1] %}<li><a href="{{ p.url }}"{% if p.url == aberta.url %} aria-current="page"{% endif %}><span>{{ p.date | parte("day") }}</span>{{ p | nomeDaPagina }}</a></li>{% endfor %}</ul>{% endfor %}</div></nav>
+<div class="aberto"><article class="folio">
+<header>{% set quando = aberta.date %}{% include "dia.njk" %}</header>
+{% if aberta.data.title %}<h1>{{ aberta.data.title }}</h1>{% endif %}
+{% if aberta.data.humor and aberta.data.humor.length %}<p class="humordia">{{ aberta.data.humor | juntar }}</p>{% endif %}
+<div class="texto">{{ aberta.content | safe }}</div>
+<footer>{% if previa %}<a class="editar" href="{{ PAINEL }}/diario?editar={{ aberta.inputPath | arquivo | urlencode }}">Editar</a>{% endif %}<span>Página {{ viz.numero }}</span></footer>
+</article>
+<nav class="virar" aria-label="Virar a página">{% if viz.antes %}<a rel="prev" href="{{ viz.antes.url }}"><small>Página anterior</small>{{ viz.antes | nomeDaPagina }}</a>{% endif %}{% if viz.depois %}<a rel="next" href="{{ viz.depois.url }}"><small>Próxima página</small>{{ viz.depois | nomeDaPagina }}</a>{% endif %}</nav></div>
+</div>

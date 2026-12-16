@@ -40,6 +40,7 @@ Cuidados ao editar: mantenha as aspas e as vírgulas como estão, e não mude o 
 | O destaque grande de livros e filmes | `_includes/pecas.njk` |
 | O visual da estante e das prateleiras | `css/ambientes.css` |
 | O visual da Discoteca | `css/musica.css` |
+| Como os textos antigos são separados no diário | `config/diario.js` |
 | Os sites que abrem na página Web | `config/redes.js` |
 | O visual da página Web | `css/web.css` |
 | Este manual | `docs/` |

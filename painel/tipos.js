@@ -26,7 +26,8 @@ export const TIPOS = {
       { id: "texto", rotulo: "Texto", tipo: "grande", obrigatorio: true },
       { id: "humor", rotulo: "Como foi o dia", tipo: "humor" },
       { id: "data", rotulo: "Data", tipo: "date", obrigatorio: true },
-      { id: "rascunho", rotulo: "Rascunho: não mostrar se o blog for para a internet", tipo: "marca" },
+      { id: "onde", rotulo: "Guardar como", opcoes: ["pagina", "rascunho", "dia"] },
+      { id: "privado", rotulo: "Só para mim", tipo: "marca" },
     ],
   },
   livros: {

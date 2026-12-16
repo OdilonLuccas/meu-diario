@@ -233,7 +233,44 @@ function comeca() {
 
 /* ---------- salvar e sair ---------- */
 let enviando = false;
-f.addEventListener("input", () => (mudou = true));
+f.addEventListener("input", () => {
+  mudou = true;
+  clearTimeout(espera);
+  espera = setTimeout(reserva, Math.max(0, Math.min(1500, ultima + 10_000 - Date.now())));
+});
+
+// Guarda sozinho o que ainda não foi salvo, para não perder nada se o navegador fechar ou faltar energia.
+const avisoGuardado = document.getElementById("guardado");
+let espera,
+  ultima = Date.now(),
+  pedido; // o envio em andamento
+async function reserva(saindo) {
+  clearTimeout(espera);
+  if (!mudou || enviando) return;
+  guarda();
+  mudou = false;
+  ultima = Date.now();
+  pedido?.abort();
+  const este = (pedido = new AbortController()),
+    corpo = new URLSearchParams(new FormData(f));
+  try {
+    const r = await fetch("/painel/diario/guardar", {
+      method: "POST",
+      body: corpo,
+      signal: este.signal,
+      keepalive: saindo === true && corpo.toString().length < 60_000,
+    });
+    if (!r.ok) throw new Error();
+    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    avisoGuardado.textContent = f.elements.texto.value ? `Guardado às ${hora}, falta salvar` : "";
+  } catch {
+    if (este !== pedido || enviando) return; // já há um envio mais novo
+    mudou = true;
+    avisoGuardado.textContent = "O blog não respondeu. Este texto ainda não está guardado.";
+    espera = setTimeout(reserva, 5000);
+  }
+}
+document.addEventListener("visibilitychange", () => document.hidden && reserva(true));
 f.addEventListener("submit", (e) => {
   guarda();
   if (enviando || !f.elements.texto.value.trim()) {
@@ -244,6 +281,8 @@ f.addEventListener("submit", (e) => {
     return;
   }
   enviando = true;
+  clearTimeout(espera);
+  pedido?.abort();
   f.querySelector(".salvar").textContent = "Salvando…";
 });
 addEventListener("pageshow", (e) => {
@@ -259,20 +298,28 @@ document.addEventListener("keydown", (e) => {
 addEventListener("beforeunload", (e) => {
   if (mudou && !enviando) e.preventDefault();
 });
-document.getElementById("apagar")?.addEventListener("submit", (e) => {
-  const b = e.submitter;
-  if (b?.dataset.certeza) {
-    enviando = true;
-    return;
-  }
-  e.preventDefault();
-  b.dataset.certeza = "1";
-  b.textContent = "Clique de novo para apagar";
-  setTimeout(() => {
-    delete b.dataset.certeza;
-    b.textContent = "Apagar texto";
-  }, 4000);
-});
+confirma("apagar");
+confirma("descartar");
+// Apagar ou descartar pede um segundo clique.
+function confirma(id) {
+  document.getElementById(id)?.addEventListener("submit", (e) => {
+    const b = e.submitter;
+    if (b?.dataset.certeza) {
+      enviando = true;
+      clearTimeout(espera);
+      pedido?.abort();
+      return;
+    }
+    e.preventDefault();
+    const nome = b.textContent;
+    b.dataset.certeza = "1";
+    b.textContent = id === "apagar" ? "Clique de novo para apagar" : "Clique de novo para descartar";
+    setTimeout(() => {
+      delete b.dataset.certeza;
+      b.textContent = nome;
+    }, 4000);
+  });
+}
 
 if (!folha.firstElementChild) comeca();
 mostraDia();

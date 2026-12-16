@@ -1,0 +1,80 @@
+// O lembrete para escrever: um aviso por dia, no horário escolhido, só se o dia ainda não tiver nada escrito.
+// Quem chama este arquivo na hora certa é o systemd do Linux.
+import { execFile, spawn } from "node:child_process";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import { agora, erro, gravar, RAIZ } from "./comum.js";
+import { listar } from "./dados.js";
+
+const ESTADO = path.join(RAIZ, ".estado"),
+  ESCOLHA = path.join(ESTADO, "lembrete.json"),
+  UNIDADES = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "systemd/user"),
+  TIMER = "meudiario-lembrete.timer";
+const roda = promisify(execFile);
+const systemctl = (...a) =>
+  roda("systemctl", ["--user", ...a]).catch((e) => {
+    console.error(e.stderr || e.message);
+    throw erro(500, "Não consegui mudar o lembrete neste computador.");
+  });
+
+export async function lerLembrete() {
+  const { hora = "20:00" } = JSON.parse(await fs.readFile(ESCOLHA, "utf8").catch(() => "{}"));
+  const ligado = await roda("systemctl", ["--user", "is-active", TIMER]).then(
+    () => true,
+    () => false,
+  );
+  return { hora, ligado };
+}
+
+export async function ligarLembrete(hora) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) throw erro(400, "Escolha um horário.");
+  await fs.mkdir(ESTADO, { recursive: true, mode: 0o700 });
+  await fs.mkdir(UNIDADES, { recursive: true });
+  await gravar(
+    path.join(UNIDADES, "meudiario-lembrete.service"),
+    // KillMode: o blog aberto pelo aviso continua ligado depois que o aviso termina
+    `[Unit]\nDescription=Lembrete do Meu Diário\n\n[Service]\nType=oneshot\nKillMode=process\nWorkingDirectory=${RAIZ}\nExecStart="${process.execPath}" painel/lembrete.js\n`,
+  );
+  await gravar(
+    path.join(UNIDADES, TIMER),
+    `[Unit]\nDescription=Horário do lembrete do Meu Diário\n\n[Timer]\nOnCalendar=*-*-* ${hora}\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n`,
+  );
+  await systemctl("daemon-reload");
+  await systemctl("enable", TIMER);
+  await systemctl("restart", TIMER);
+  await gravar(ESCOLHA, JSON.stringify({ hora }));
+}
+export const desligarLembrete = () => systemctl("disable", "--now", TIMER);
+
+// Mostra o aviso e espera o clique, por até 3 horas.
+export async function avisar() {
+  const aviso = await roda(
+    "notify-send",
+    [
+      "--app-name=Meu Diário",
+      "--icon=accessories-text-editor",
+      "--expire-time=0",
+      "--action=default=Escrever agora",
+      "Como foi hoje?",
+      "Uma frase já basta.",
+    ],
+    { timeout: 3 * 60 * 60_000 },
+  ).catch((e) => {
+    if (e.killed) return { stdout: "" };
+    throw e;
+  });
+  if (aviso.stdout.trim() === "default")
+    spawn(path.join(RAIZ, "abrir.sh"), { detached: true, stdio: "ignore" }).unref();
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
+  const { hora } = await lerLembrete(),
+    [hoje, relogio] = agora().split(" ");
+  // Se o computador ligou só no dia seguinte, o aviso de ontem não interessa mais.
+  if (relogio.slice(0, 5) < hora) console.log("Ainda não é hora.");
+  else if ((await listar("diario")).some((t) => t.data === hoje)) console.log("Hoje já tem algo escrito.");
+  else await avisar();
+}

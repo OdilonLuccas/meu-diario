@@ -27,7 +27,7 @@ larga: true
   <ul class="grade links">
   {%- for d in itens -%}
     {% set r = d.link | rede -%}
-    <li><button class="peca" data-cena="c{{ d.id }}">{% if d.capa %}<img src="/capas/{{ d.capa }}" alt="" loading="lazy">{% else %}<span class="nomerede" aria-hidden="true">{{ r.nome }}</span>{% endif %}<span class="sr">Ver {{ d.titulo }}</span></button>
+    <li data-fonte="{{ r.fonte }}"><button class="peca" data-cena="c{{ d.id }}">{% if d.capa %}<img src="/capas/{{ d.capa }}" alt="" loading="lazy">{% else %}<span class="nomerede" aria-hidden="true">{{ r.nome }}</span>{% endif %}<span class="sr">Ver {{ d.titulo }}</span></button>
     <h3>{{ d.titulo }}</h3><p>{{ [r.nome, "favorito" if d.nivel == "favorito"] | juntar }}</p>
     {% if not soCapas %}<template id="c{{ d.id }}">{{ link(d, previa) }}</template>{% endif %}</li>
   {%- endfor -%}
@@ -42,6 +42,9 @@ larga: true
 {% if previa -%}
   <form class="colar" method="post" action="{{ PAINEL }}/web"><div class="largura"><label for="colar">Guardar um link</label><input type="hidden" name="situacao" value="ver depois"><input type="url" id="colar" name="link" required placeholder="Cole aqui um link do YouTube, Reddit, Instagram ou de qualquer site"><button>Guardar</button></div></form>
 {%- endif %}
+{% if todos.length -%}
+  <div class="fontes"><div class="largura" role="group" aria-label="De onde veio"><span>De onde veio</span><button type="button" data-fonte="" aria-pressed="true">Todas <small>{{ todos.length }}</small></button>{% for f in todos | fontes %}<button type="button" data-fonte="{{ f[0] }}" aria-pressed="false">{{ f[0] }} <small>{{ f[1] }}</small></button>{% endfor %}</div></div>
+{%- endif %}
 <section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
 {%- if todos.length -%}
   {{ link(depois[0] or todos[0], previa) }}
@@ -50,6 +53,7 @@ larga: true
 {%- endif -%}
 </section>
 <div class="largura acervo">
+<p class="nada semfonte">Nada dessa fonte nesta lista.</p>
 {% for p in [["depois", "Ver depois", depois, "Nada na fila."], ["vistos", "Já vi", vistos, "Nada visto ainda."]] -%}
   {% if p[2].length or previa -%}
     <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2></div>{% if p[2].length %}{{ lista(p[2], previa) }}{% else %}<p class="nada">{{ p[3] }}</p>{% endif %}</section>

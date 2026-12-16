@@ -6,17 +6,19 @@ import path from "node:path";
 import { ENDERECO, NOME, PORTA } from "../config/endereco.js";
 import { baixar, buscar } from "./buscar.js";
 import * as celular from "./celular.js";
-import { erro, esc, RAIZ } from "./comum.js";
+import { agora, erro, esc, RAIZ } from "./comum.js";
 import { copiar } from "./copia.js";
 import { apagar, salvar, salvarAparencia, salvarFoto, salvarLeitura, salvarRapido, somarOuvido } from "./dados.js";
 import { restaurar } from "./lixeira.js";
+import { avisar, desligarLembrete, ligarLembrete } from "./lembrete.js";
 import { montar, naFila, PREVIA } from "./montar.js";
 import { naPagina } from "./na-pagina.js";
+import { guardarPendente, tirarPendente } from "./pendente.js";
 import { paginaAparencia } from "./tela-aparencia.js";
 import { paginaEscrever } from "./tela-escrever.js";
 import { imagemDoManual, paginaManual } from "./tela-manual.js";
 import { casca, pagina, paginaLista, telaEntrar } from "./telas.js";
-import { paginaCelular, paginaCopia, paginaLixeira, paginaProcurar } from "./telas-extras.js";
+import { paginaCelular, paginaCopia, paginaLembrete, paginaLixeira, paginaProcurar } from "./telas-extras.js";
 import { NA_PAGINA, TEM_CAPA, TIPOS } from "./tipos.js";
 
 const HOSTS = [`${NOME}:${PORTA}`, `localhost:${PORTA}`, `127.0.0.1:${PORTA}`];
@@ -35,6 +37,7 @@ const TELAS = {
   lixeira: paginaLixeira,
   copia: paginaCopia,
   celular: paginaCelular,
+  lembrete: paginaLembrete,
   manual: paginaManual,
 };
 const MIME = {
@@ -57,6 +60,7 @@ async function lerCorpo(req, limite = 2e6) {
   return new URLSearchParams(Buffer.concat(partes).toString("utf8"));
 }
 
+let montadoEm = agora().slice(0, 10);
 const primeira = naFila(montar).catch((e) => console.error(e));
 let desatualizada = false; // há tempo ouvido que a Retrospectiva ainda não mostra
 
@@ -84,6 +88,20 @@ async function outrosPedidos(caminho, req) {
       });
       return "/blog/?ok=salvo";
     }
+    case "/painel/diario/descartar": {
+      const id = (await form()).get("id");
+      await naFila(() => tirarPendente(id));
+      return `/painel/diario${id ? `?editar=${encodeURIComponent(id)}` : ""}`;
+    }
+    case "/painel/lembrete/ligar":
+      await ligarLembrete((await form()).get("hora") || "");
+      return "/painel/lembrete?ok=ligado";
+    case "/painel/lembrete/desligar":
+      await desligarLembrete();
+      return "/painel/lembrete?ok=desligado";
+    case "/painel/lembrete/testar":
+      avisar().catch((e) => console.error(e.message));
+      return "/painel/lembrete?ok=teste";
     case "/painel/celular/senha": {
       const f = await form();
       await celular.criarSenha(f.get("senha") || "", f.get("repetida") || "");
@@ -131,12 +149,17 @@ const responde = (noCelular) => async (req, res) => {
     const cara = area === "painel" && tipo === "aparencia" && !acao;
     if (req.method === "POST") {
       if (!daqui) throw erro(403, "Origem não permitida.");
-      if (noCelular && tipo === "celular") throw erro(403, "Isso só muda no computador.");
+      if (noCelular && ["celular", "lembrete"].includes(tipo)) throw erro(403, "Isso só muda no computador.");
       if (url.pathname === "/painel/ouvir") {
         const form = await lerCorpo(req, 2000);
         await naFila(async () => {
           if (await somarOuvido(form)) desatualizada = true;
         });
+        return texto(204);
+      }
+      if (url.pathname === "/painel/diario/guardar") {
+        const form = await lerCorpo(req);
+        await naFila(() => guardarPendente(form));
         return texto(204);
       }
       if (url.pathname === "/painel/diario/foto") {
@@ -161,13 +184,16 @@ const responde = (noCelular) => async (req, res) => {
               : acao
                 ? apagar(tipo, form.get("id"))
                 : salvar(tipo, form));
+        if (tipo === "diario") await tirarPendente(form.get("id")); // já está salvo
         await montar();
         return r;
       });
       return vai(
         acao === "apagar"
           ? `/painel/${tipo}/lista?ok=apagado`
-          : `${cara ? "/blog/" : TIPOS[tipo].ver}?ok=salvo${leitura ? "#cleitura" : feito && !cara ? `#c${feito}` : ""}`,
+          : tipo === "diario" && feito
+            ? `/blog/posts/${encodeURIComponent(feito.replace(/\.md$/, ""))}/?ok=salvo`
+            : `${cara ? "/blog/" : TIPOS[tipo].ver}?ok=salvo${leitura ? "#cleitura" : feito && !cara ? `#c${feito}` : ""}`,
       );
     }
     if (url.pathname === "/") return vai("/blog/");
@@ -206,8 +232,10 @@ const responde = (noCelular) => async (req, res) => {
     }
     if (area !== "blog") throw erro(404, "Página não encontrada.");
     await primeira;
-    if (tipo === "retrospectiva" && desatualizada) {
+    const virou = !tipo && montadoEm !== agora().slice(0, 10); // dia novo: o "Neste dia" muda
+    if ((tipo === "retrospectiva" && desatualizada) || virou) {
       desatualizada = false;
+      montadoEm = agora().slice(0, 10);
       await naFila(montar);
     }
     let alvo = path.join(PREVIA, decodeURIComponent(url.pathname).replace(/^\/blog\/?/, "/"));

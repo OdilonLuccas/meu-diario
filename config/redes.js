@@ -72,13 +72,24 @@ const REDES = [
   },
 ];
 
+const OUTROS = "Outros sites";
+// As fontes que existem na lista, da mais usada para a menos usada: [["YouTube", 3], ...]
+export function fontes(lista) {
+  const n = new Map();
+  for (const i of lista) {
+    const { fonte } = rede(i.link);
+    n.set(fonte, (n.get(fonte) || 0) + 1);
+  }
+  return [...n].sort((a, b) => (a[0] === OUTROS) - (b[0] === OUTROS) || b[1] - a[1]);
+}
+
 export function rede(link) {
   let u;
   try {
     u = new URL(link);
   } catch {
-    return { nome: "Link", em: "" };
+    return { nome: "Link", fonte: OUTROS, em: "" };
   }
   const r = REDES.find((x) => x.site.test(u.hostname));
-  return { nome: r?.nome || u.hostname.replace(/^www\./, ""), em: "", ...r?.achar(u) };
+  return { nome: r?.nome || u.hostname.replace(/^www\./, ""), fonte: r?.nome || OUTROS, em: "", ...r?.achar(u) };
 }

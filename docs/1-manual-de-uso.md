@@ -41,10 +41,24 @@ Clique em **Escrever no diário**. O texto já aparece na folha como vai ficar.
 - **Fotos:** também dá para arrastar ou colar a imagem na folha. Ela é diminuída, e a localização gravada pelo celular é
   retirada.
 - **Data:** mude ao lado, se quiser escrever sobre outro dia.
-- **Rascunho:** o texto fica de fora se um dia o blog for para a internet. Aqui, você sempre vê todos.
-- **Salvar:** clique no botão ou aperte `Ctrl` + `S`. Se tentar sair sem salvar, o navegador avisa.
+- **Guardar como:** **Página do diário** é o texto pronto. **Rascunho** é para terminar depois, e fica na lista
+  **Rascunhos** até você editar e trocar para página.
+- **Só para mim:** o texto fica de fora se um dia o blog for para a internet. Já vem ligado.
+- **Salvar:** clique no botão ou aperte `Ctrl` + `S`. O botão é o que põe o texto no diário.
+- **Se fechar sem salvar:** o blog guarda o que você escreve a cada poucos segundos. Ao voltar, o texto está lá, e você
+  continua ou descarta.
 
 Para mudar um texto, clique em **Editar** embaixo dele.
+
+## Ler o diário
+
+- **Dia a dia:** as frases rápidas e o começo de cada página.
+- **Páginas do diário:** os textos completos, um por vez, como num caderno. Escolha a página na lista ao lado ou vire com
+  **Página anterior** e **Próxima página**.
+- **Rascunhos:** o que ainda não está pronto.
+- **Neste dia:** aparece no Dia a dia quando você escreveu algo há um mês, há 6 meses ou nesta data em outros anos.
+
+![Páginas do diário](manual-paginas.png)
 
 ## Retrospectiva
 
@@ -121,6 +135,9 @@ Guarda vídeos, posts e páginas para ver depois.
 YouTube, Instagram, Reddit, TikTok, X, Vimeo e Spotify abrem dentro do blog. Os outros sites abrem em outra aba. O site só
 é carregado depois do clique, e posts de contas privadas ou apagados não aparecem.
 
+Em **De onde veio**, escolha uma fonte, como YouTube ou Reddit, para ver só os links dela. Funciona junto com as listas:
+**Favoritos** e **YouTube**, por exemplo, mostra só os vídeos favoritos de lá. **Todas** volta ao normal.
+
 ## Buscar
 
 Clique em **Buscar** e escreva uma ou mais palavras, com ou sem acento. A busca olha textos, livros, filmes, músicas,
@@ -142,6 +159,12 @@ computador.
 
 Em **Ajustes**, **Cópia de segurança** mostra quando foi a última e faz uma na hora. Antes, é preciso ligar a pasta ao GitHub: veja
 [Cópia de segurança](4-copia-de-seguranca.md).
+
+## Lembrete
+
+Em **Ajustes**, **Lembrete** liga um aviso por dia na tela do computador, no horário que você escolher. Ele só aparece se
+você ainda não escreveu nada naquele dia, e clicar nele abre o blog. **Testar agora** mostra como é. Só funciona no
+Linux.
 
 ## Usar no celular
 

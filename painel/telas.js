@@ -57,7 +57,7 @@ ${
           (
             i,
           ) => `<li>${i.capa ? `<img src="/blog/capas/${esc(i.capa)}" alt="">` : ""}<div><h3>${esc(i.titulo || i.texto?.slice(0, 60))}</h3>
-<p class="autor">${esc([i.autor || i.artista || i.ano, i.situacao === "lido" ? "já li" : i.situacao, i.data?.split("-").reverse().join("/"), i.rascunho && "rascunho", !i.capa && TEM_CAPA.includes(tipo) && "sem capa"].filter(Boolean).join(", "))}</p></div>
+<p class="autor">${esc([i.autor || i.artista || i.ano, i.situacao === "lido" ? "já li" : i.situacao, i.data?.split("-").reverse().join("/"), i.onde === "rascunho" && "rascunho", !i.capa && TEM_CAPA.includes(tipo) && "sem capa"].filter(Boolean).join(", "))}</p></div>
 <div class="acoes"><a href="/painel/${tipo}?editar=${encodeURIComponent(i.id)}">Editar</a>${botaoApagar(tipo, i.id)}</div></li>`,
         )
         .join("")}</ul>`
@@ -74,7 +74,6 @@ export async function pagina(tipo, q) {
   if (q.get("editar") && !edita) throw erro(404, "Esse item não existe mais.");
   const v = edita || {
       data: agora().slice(0, 10),
-      rascunho: true,
       situacao: q.get("situacao"),
       formato: q.get("formato"),
     },

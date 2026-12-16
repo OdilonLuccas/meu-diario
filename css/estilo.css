@@ -1743,3 +1743,256 @@ main section {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Páginas do diário */
+.caderno {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+.sumario {
+  position: sticky;
+  top: 9.5rem;
+  max-height: calc(100vh - 11rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  font:
+    500 1rem/1.35 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.sumario h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.sumario p {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--suave);
+}
+.sumario h3 {
+  margin: 1.5rem 0 0.5rem;
+  color: var(--suave);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.sumario h3::first-letter {
+  text-transform: uppercase;
+}
+.sumario ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sumario a {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  color: var(--tinta);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.sumario a span {
+  color: var(--link);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sumario a:hover {
+  background: var(--papel);
+}
+.sumario [aria-current] {
+  background: var(--papel);
+  font-weight: 700;
+}
+.aberto {
+  max-width: 48rem;
+}
+.folio {
+  --passo: calc(2.1rem * var(--escala));
+  min-height: 34rem;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background: var(--papel);
+  border-radius: 4px 14px 14px 4px;
+  box-shadow:
+    inset 14px 0 18px -14px rgb(0 0 0 / 0.28),
+    0 1px 2px rgb(0 0 0 / 0.1),
+    0 14px 34px -18px rgb(0 0 0 / 0.35);
+}
+.folio h1 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: calc(clamp(1.9rem, 4.5vw, 2.8rem) * var(--escala));
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.folio .texto {
+  flex: 1;
+  margin-top: 1rem;
+  font-size: calc(1.2rem * var(--escala));
+  line-height: var(--passo);
+  overflow-wrap: anywhere;
+}
+.folio .texto img {
+  border-radius: 8px;
+}
+.folio footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3rem;
+  color: var(--suave);
+  font:
+    500 1rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.folio footer .editar {
+  margin-left: 0;
+  padding-left: 0;
+}
+.folio footer span {
+  margin-left: auto;
+}
+.virar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+.virar a {
+  max-width: 48%;
+  padding: 0.75rem 0;
+  color: var(--tinta);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  font:
+    600 1.05rem/1.35 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.virar a:hover {
+  text-decoration: underline;
+}
+.virar [rel="next"] {
+  margin-left: auto;
+  text-align: right;
+}
+.virar small {
+  display: block;
+  color: var(--suave);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.vazio {
+  max-width: 36rem;
+  margin: 3rem auto;
+}
+@media (max-width: 62rem) {
+  .caderno {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .aberto {
+    order: -1;
+    max-width: none;
+  }
+  .sumario {
+    position: static;
+    max-height: none;
+  }
+  .folio {
+    min-height: 0;
+  }
+}
+
+/* Escolha entre página e rascunho, na tela de escrever */
+.onde div {
+  display: grid;
+  gap: 0.5rem;
+}
+.onde div {
+  width: 100%;
+}
+.onde label {
+  display: block;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--suave);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.onde small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.onde input {
+  position: absolute;
+  opacity: 0;
+}
+.onde label:has(:checked) {
+  background: var(--acao);
+  border-color: var(--acao);
+  color: var(--sobre-acao);
+}
+.onde label:has(:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Texto recuperado, na tela de escrever */
+.recuperado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  max-width: 66rem;
+  margin: 0 auto 1.5rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--link);
+  border-radius: 10px;
+  background: var(--papel);
+}
+.recuperado p {
+  margin: 0;
+}
+
+/* Neste dia, no Dia a dia */
+.nestedia {
+  margin-bottom: 2.5rem;
+  font:
+    500 1rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.nestedia h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+.nestedia ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nestedia li + li {
+  border-top: 1px solid var(--linha);
+}
+.nestedia a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0.85rem 0;
+  color: var(--tinta);
+  text-decoration: none;
+}
+.nestedia strong {
+  min-width: 7rem;
+  color: var(--link);
+}
+.nestedia a:hover span {
+  text-decoration: underline;
+}

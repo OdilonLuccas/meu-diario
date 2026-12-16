@@ -11,7 +11,8 @@ const ITENS = [
     tipo: "diario",
     d: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6",
     subs: [
-      ["", "Últimos textos"],
+      ["", "Dia a dia"],
+      ["/caderno/", "Páginas do diário"],
       ["arquivo", "Todos por mês"],
       ["rascunhos", "Rascunhos", true],
       ["/retrospectiva/", "Retrospectiva", true], // começa com barra: é uma página, não uma seção
@@ -105,6 +106,7 @@ const AJUSTES = [
   ["aparencia", "Aparência"],
   ["lixeira", "Lixeira"],
   ["copia", "Cópia de segurança"],
+  ["lembrete", "Lembrete"],
   ["celular", "Usar no celular"],
   ["manual", "Manual"],
 ];
@@ -118,7 +120,9 @@ export function menu(site, atual, edicao, base = "") {
           ? `<a href="${base}${h}"${atual === h ? ' aria-current="true"' : ""}>${n}</a>`
           : `<a href="${base}${i.url}${h && "#" + h}" data-vai="${h}">${n}</a>`,
       );
-  const aqui = ITENS.find((i) => i.url === atual || (i.url === "/" && /^\/(posts|retrospectiva)\//.test(atual)));
+  const aqui = ITENS.find(
+    (i) => i.url === atual || (i.url === "/" && /^\/(posts|retrospectiva|caderno)\//.test(atual)),
+  );
   const somar =
     !aqui || !edicao
       ? ""

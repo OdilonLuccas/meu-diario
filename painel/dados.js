@@ -1,4 +1,5 @@
 // Lê, confere, grava e apaga as anotações (pastas _data, posts e capas).
+import { ondeFica } from "../config/diario.js";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -25,13 +26,15 @@ export function lerTexto(nome, bruto) {
   let titulo = pega("title") || "";
   if (titulo.startsWith('"')) titulo = JSON.parse(titulo);
   const humor = pega("humor");
+  const texto = (m ? m[2] : bruto).trim();
   return {
     id: nome,
     titulo,
     humor: humor?.startsWith("[") ? JSON.parse(humor) : [],
     data: pega("date") || nome.slice(0, 10),
-    rascunho: pega("rascunho") === "true",
-    texto: (m ? m[2] : bruto).trim(),
+    onde: ondeFica({ onde: pega("onde"), title: titulo }, texto),
+    privado: [pega("privado"), pega("rascunho")].includes("true"),
+    texto,
   };
 }
 
@@ -130,9 +133,11 @@ async function salvarTexto(id, item) {
     item.titulo && `title: ${JSON.stringify(item.titulo)}`,
     `date: ${item.data}`,
     item.humor?.length && `humor: ${JSON.stringify(item.humor)}`,
-    item.rascunho && "rascunho: true",
+    `onde: ${item.onde}`,
+    item.privado && "privado: true",
   ].filter(Boolean);
   await gravar(path.join(POSTS, nome), `---\n${topo.join("\n")}\n---\n\n${item.texto}\n`);
+  return nome;
 }
 
 // Cria um item novo ou, se vier com id, muda o que já existe.
@@ -162,7 +167,7 @@ export async function salvar(tipo, form) {
 export function salvarRapido(form) {
   form.set("data", agora().slice(0, 10));
   const item = conferir("diario", form);
-  return salvarTexto("", { ...item, titulo: "", rascunho: "sim" });
+  return salvarTexto("", { ...item, titulo: "", onde: "dia", privado: "sim" });
 }
 
 // Foto para usar dentro de um texto. Chega já diminuída pelo navegador.

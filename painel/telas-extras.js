@@ -2,6 +2,7 @@
 import { situacao } from "./celular.js";
 import { esc } from "./comum.js";
 import { copiaAutomatica, ultimaCopia } from "./copia.js";
+import { lerLembrete } from "./lembrete.js";
 import { listarLixeira } from "./lixeira.js";
 import { procurar } from "./procurar.js";
 import { casca } from "./telas.js";
@@ -63,6 +64,26 @@ export async function paginaCopia() {
     `<h1>Cópia de segurança</h1><p>Suas anotações, capas e fotos vão para o seu repositório privado no GitHub.</p>${estado}
 <p>${sozinha ? "A cópia é feita sozinha, uma vez por dia. Se o computador estiver desligado na hora, ela acontece quando ele ligar." : "A cópia automática está desligada. Para ligar, rode <code>./copia-automatica.sh ligar</code> na pasta do blog."}</p>
 <form method="post" action="/painel/copia"><button>Fazer uma cópia agora</button></form>`,
+    "ajustes",
+  );
+}
+
+export async function paginaLembrete(q, noCelular) {
+  const { hora, ligado } = await lerLembrete();
+  const ok = {
+    ligado: `Pronto. O aviso aparece às ${hora}.`,
+    desligado: "Lembrete desligado.",
+    teste: "Enviei um aviso de teste. Ele aparece na tela do computador.",
+  }[q.get("ok")];
+  return casca(
+    "Lembrete",
+    `<h1>Lembrete</h1><p>Um aviso por dia na tela do computador, só se você ainda não tiver escrito nada. Clicar nele abre o blog em "Como foi hoje?".</p>
+${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}${
+      noCelular
+        ? "<p>O horário só muda no computador.</p>"
+        : `<form class="ficha cartao" method="post" action="/painel/lembrete/ligar"><label>Horário do aviso<input type="time" name="hora" required value="${hora}"></label>
+<div class="acoes"><button>${ligado ? "Mudar o horário" : "Ligar o lembrete"}</button>${ligado ? '<button class="leve" formaction="/painel/lembrete/desligar">Desligar</button>' : ""}<button class="leve" formaction="/painel/lembrete/testar">Testar agora</button></div></form>`
+    }`,
     "ajustes",
   );
 }

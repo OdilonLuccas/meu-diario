@@ -2,6 +2,7 @@
 import { agora, erro, esc } from "./comum.js";
 import { listar } from "./dados.js";
 import { opcoesDeHumor } from "./humores.js";
+import { lerPendente } from "./pendente.js";
 import { casca } from "./telas.js";
 import { paraFolha } from "./texto.js";
 
@@ -31,14 +32,28 @@ const BARRA = [
 const botao = ([acao, nome, icone, atalho]) =>
   `<button type="button" data-acao="${acao}" aria-label="${nome}" title="${nome}${atalho ? ` (${atalho})` : ""}">${icone}</button>`;
 
+// Onde o texto fica. "Frase do dia" só aparece ao editar uma frase do Dia a dia.
+const ONDE = [
+  ["dia", "Frase do dia", "Fica só no Dia a dia."],
+  ["pagina", "Página do diário", "Pronta, entra no diário."],
+  ["rascunho", "Rascunho", "Para terminar depois."],
+];
+
 export async function paginaEscrever(q) {
   const id = q.get("editar"),
     edita = id && (await listar("diario")).find((i) => i.id === id);
   if (id && !edita) throw erro(404, "Esse texto não existe mais.");
-  const v = edita || { data: agora().slice(0, 10), rascunho: true, humor: [] };
+  const salvo = edita || { data: agora().slice(0, 10), onde: "pagina", privado: true, humor: [] };
+  const volta = await lerPendente(id); // o que ficou sem salvar da última vez
+  const v = { ...salvo, ...volta };
   return casca(
     edita ? "Editar texto" : "Escrever no diário",
     `<h1 class="sr">${edita ? "Editar texto" : "Escrever no diário"}</h1>
+${
+  volta
+    ? `<form class="recuperado" id="descartar" method="post" action="/painel/diario/descartar"><input type="hidden" name="id" value="${esc(edita?.id)}"><p role="status">Este texto não foi salvo. Guardei em ${esc(volta.quando.slice(0, 10).split("-").reverse().join("/"))}, às ${esc(volta.quando.slice(11))}.</p><button class="leve">${edita ? "Voltar ao texto salvo" : "Começar outro do zero"}</button></form>`
+    : ""
+}
 <form class="escrever" id="escrever" method="post" action="/painel/diario">
 <input type="hidden" name="id" value="${esc(edita?.id)}"><textarea name="texto" hidden>\n${esc(v.texto)}</textarea>
 <div class="papel">
@@ -46,11 +61,17 @@ export async function paginaEscrever(q) {
 <div class="pagina"><p class="dia" id="dia"></p>
 <textarea name="titulo" rows="1" maxlength="200" placeholder="Título" aria-label="Título (opcional)">\n${esc(v.titulo)}</textarea>
 <div class="texto" id="folha" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto" data-vazio="Comece a escrever…">${paraFolha(v.texto)}</div></div>
-<p class="rodinha"><span id="conta"></span><span id="diz" role="status"></span></p></div>
+<p class="rodinha"><span id="conta"></span><span id="guardado"></span><span id="diz" role="status"></span></p></div>
 <aside class="detalhes" aria-label="Detalhes do texto">
+<fieldset class="onde"><legend>Guardar como</legend><div>${ONDE.filter(([o]) => o !== "dia" || v.onde === "dia")
+      .map(
+        ([o, nome, diz]) =>
+          `<label><input type="radio" name="onde" value="${o}"${v.onde === o ? " checked" : ""}>${nome}<small>${diz}</small></label>`,
+      )
+      .join("")}</div></fieldset>
 <fieldset><legend>Como foi o dia</legend><div class="humor" data-humores>${(await opcoesDeHumor()).map((h) => `<label><input type="checkbox" name="humor" value="${esc(h)}"${v.humor.includes(h) ? " checked" : ""}>${esc(h)}</label>`).join("")}<button type="button" class="maisop" data-mais aria-expanded="false">Mais opções</button><span class="outro"><input type="text" data-novo maxlength="24" placeholder="Escrever outro" aria-label="Escrever outro sentimento"><button type="button" data-juntar>Incluir</button></span></div></fieldset>
 <label class="data">Data<input type="date" name="data" required value="${esc(v.data)}"></label>
-<label class="chave"><input type="checkbox" name="rascunho" value="sim" role="switch"${v.rascunho ? " checked" : ""}><span>Rascunho<small>Fica de fora se o blog for para a internet.</small></span></label>
+<label class="chave"><input type="checkbox" name="privado" value="sim" role="switch"${v.privado ? " checked" : ""}><span>Só para mim<small>Fica de fora se o blog for para a internet.</small></span></label>
 <p class="saidas"><a href="/blog/">Cancelar</a>${edita ? '<button class="leve" form="apagar">Apagar texto</button>' : ""}</p>
 </aside></form>
 <input type="file" id="foto" accept="image/*" multiple hidden>
