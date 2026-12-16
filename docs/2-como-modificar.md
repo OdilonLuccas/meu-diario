@@ -1,0 +1,152 @@
+# Como modificar
+
+Antes de mexer no código, veja se a mudança já não existe na tela **Aparência**.
+
+## A receita, sempre a mesma
+
+1. Guarde uma cópia do que está funcionando:
+   ```bash
+   cd meu-diario
+   git add -A
+   git commit -m "Antes de mudar"
+   ```
+   Se aparecer "nothing to commit", tudo já estava guardado. Pode seguir.
+2. Abra o arquivo no VS Code, mude **uma coisa só** e salve.
+3. Confira:
+   ```bash
+   npm run conferir
+   ```
+   Deve aparecer "Tudo certo.". Se não, ele diz em qual arquivo está o problema.
+4. Ligue o blog de novo para ver o resultado:
+   ```bash
+   ./abrir.sh --religar
+   ```
+
+Cuidados ao editar: mantenha as aspas e as vírgulas como estão, e não mude o que vem antes dos dois-pontos.
+
+## Onde fica cada coisa
+
+| Quero mudar | Arquivo |
+| --- | --- |
+| O endereço `meudiario` | `config/endereco.js` |
+| Os nomes do menu e dos submenus | `config/menu.js` |
+| As paletas de cores e os tamanhos de letra | `config/aparencia.js` |
+| Os serviços de "onde ouvir" | `config/ouvir.js` |
+| Os campos dos formulários | `painel/tipos.js` |
+| Os sentimentos dos comentários | `_data/humores.json` |
+| Os níveis da Discoteca | `_data/niveis.json` |
+| Os textos de uma página | `paginas/`, o arquivo com o nome dela |
+| O topo do diário | `_includes/base.njk` |
+| O destaque grande de livros e filmes | `_includes/pecas.njk` |
+| O visual da estante e das prateleiras | `css/ambientes.css` |
+| O visual da Discoteca | `css/musica.css` |
+| O visual do resto | `css/estilo.css` |
+
+## Exemplos
+
+### Trocar o endereço
+
+Em `config/endereco.js`, troque só o começo do nome. Use letras minúsculas, sem espaço nem acento, e
+mantenha `.localhost`:
+
+```js
+export const NOME = "meudiario.localhost";
+```
+
+### Mudar quantos livros ficam de frente na estante
+
+Em `paginas/biblioteca.njk`, procure `deFrente`. Com 3, a estante mostra até 2 livros de frente; ao
+chegar no terceiro, todos viram de lado:
+
+```njk
+{%- set deFrente = 3 -%}
+```
+
+### Acrescentar um sentimento
+
+Em `_data/humores.json`, acrescente uma palavra entre aspas, com vírgula antes:
+
+```json
+["Calma", "Alegria", "Saudade", "Coragem"]
+```
+
+Em `_data/niveis.json` é igual, mas mantenha `"favorito"`: a aba Favoritos depende dele.
+
+### Criar uma paleta de cores
+
+Em `config/aparencia.js`, dentro de `TEMAS`, copie uma paleta inteira, cole logo abaixo e troque o nome
+e as cores. Ela aparece sozinha na tela Aparência:
+
+```js
+  entardecer: {
+    nome: "Entardecer",
+    claro: true,
+    cor: "#ffd3b8",
+    cor2: "#f3cfe4",
+    ar: "#ffd2ba",
+    forte: "#a3402a",
+    livros: ["#fbb691", "#f3b7d3", "#a9d5c3", "#f6da8e"],
+  },
+```
+
+`cor` e `cor2` formam o topo, `ar` é o tom do fundo e `forte` é a cor dos botões e links: escolha uma cor
+escura para dar para ler. Os códigos como `#ffd3b8` podem ser copiados de qualquer "seletor de cores".
+
+### Mudar um nome do menu
+
+Em `config/menu.js`, mude só o texto que aparece na tela, que é o segundo de cada par:
+
+```js
+["quero", "Quero ler"]
+```
+
+O primeiro (`"quero"`) é o endereço da lista. Se ele mudar, o botão deixa de funcionar.
+
+### Acrescentar um campo ao formulário
+
+Em `painel/tipos.js`, acrescente uma linha na lista `campos` da categoria. O começo do arquivo explica as
+opções. Por exemplo, em `livros`:
+
+```js
+{ id: "editora", rotulo: "Editora" },
+```
+
+O campo já aparece no formulário e já é salvo. Para ele também aparecer na página, é preciso mostrá-lo em
+`_includes/pecas.njk`, dentro de `obra`, onde o item se chama `m`:
+
+```njk
+{% if m.editora %}<p>{{ m.editora }}</p>{% endif %}
+```
+
+### Mudar o tamanho de algo na estante
+
+Em `css/ambientes.css`, procure `.movel`. As primeiras linhas são as medidas: `--alt` é a altura dos livros
+e `--tabua` é a grossura da tábua.
+
+## Mexer nos dados à mão
+
+As anotações ficam em `_data`: `livros.json`, `filmes.json`, `musicas.json`, `objetivos.json` (metas),
+`metas.json` (meta de leitura) e `site.json` (aparência). É mais seguro mudar pelo blog.
+
+Para recuperar um item da `lixeira`: abra o arquivo dele, copie tudo e cole no fim da lista da categoria,
+antes do último `]`. Ponha uma vírgula depois do item anterior. Depois, siga a receita a partir do passo 3.
+
+## Se algo quebrar
+
+Para ver o que mudou desde a última cópia guardada:
+
+```bash
+git status
+git diff
+```
+
+Para desfazer a mudança em **um** arquivo de código, voltando à última cópia guardada:
+
+```bash
+git restore config/menu.js
+```
+
+> **Atenção:** não use esse comando em `_data`, `posts` ou `capas`. Ele apagaria o que você escreveu
+> desde a última cópia guardada.
+
+Se o blog não ligar, `./abrir.sh --religar` mostra o motivo.

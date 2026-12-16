@@ -1,0 +1,38 @@
+---
+layout: base.njk
+---
+{% macro linhas(lista, previa) -%}
+  <ul class="linhas">
+  {%- for p in lista -%}
+    <li><a href="{{ p.url }}"><time datetime="{{ p.date | dataISO }}">{{ p.date | parte("day") }} de {{ p.date | parte("month") }}</time><span>{{ p.data.title or (p.content | striptags | truncate(70)) }}</span>{% if p.data.rascunho %}<strong class="selo">Rascunho</strong>{% endif %}</a></li>
+  {%- endfor -%}
+  </ul>
+{%- endmacro %}
+<div class="diario">
+<section id="textos" data-vista aria-label="Últimos textos">
+{% for p in collections.posts -%}
+  <article class="folha">
+  {% set quando = p.date -%}
+  <a class="dialink" href="{{ p.url }}">{% include "dia.njk" %}</a>{% if p.data.rascunho %}<strong class="selo">Rascunho</strong>{% endif %}
+  {% if p.data.title %}<h2><a href="{{ p.url }}">{{ p.data.title }}</a></h2>{% endif %}
+  <div class="texto">{{ p.content | safe }}</div>
+  {% if previa -%}
+    <p class="rodape"><a class="editar" href="{{ PAINEL }}/diario?editar={{ p.inputPath | arquivo | urlencode }}">Editar</a></p>
+  {%- endif %}
+  </article>
+{% else -%}
+  <p>Ainda não escrevi nada por aqui.</p>
+{%- endfor %}
+</section>
+<section id="arquivo" data-vista="so" hidden><h2>Todos por mês</h2>
+{%- for g in collections.posts | porMes -%}
+  <h3>{{ g[0] }}</h3>{{ linhas(g[1], previa) }}
+{%- else -%}
+  <p class="nada">Ainda não escrevi nada por aqui.</p>
+{%- endfor -%}
+</section>
+{% if previa -%}
+  {% set ras = collections.posts | rascunhos -%}
+  <section id="rascunhos" data-vista="so" hidden><h2>Rascunhos</h2>{% if ras.length %}{{ linhas(ras, previa) }}{% else %}<p class="nada">Nenhum rascunho.</p>{% endif %}</section>
+{%- endif %}
+</div>

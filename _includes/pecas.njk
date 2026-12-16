@@ -1,0 +1,123 @@
+{% macro coracao() -%}
+  <svg class="cor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.3 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6-8.5 11.2-8.5 11.2z"/></svg>
+{%- endmacro %}
+{% macro escolha(m, tipo, acao, opcoes, atual, rotulo, previa) -%}
+  {% if previa -%}
+    <form class="niveis" method="post" action="{{ PAINEL }}/{{ tipo }}/{{ acao }}" aria-label="{{ rotulo }}"><input type="hidden" name="id" value="{{ m.id }}">
+    {%- for n in opcoes -%}
+      <button name="{{ acao }}" value="{{ n }}" aria-pressed="{{ 'true' if atual == n else 'false' }}">{% if n == "favorito" %}{{ coracao() }}{% endif %}{{ n | nivel(m.formato or tipo) }}</button>
+    {%- endfor -%}
+    </form>
+  {%- elif atual in opcoes -%}
+    <p class="niveis"><span>{% if atual == "favorito" %}{{ coracao() }}{% endif %}{{ atual | nivel(m.formato or tipo) }}</span></p>
+  {%- endif -%}
+{% endmacro %}
+{% macro comentarios(m, tipo, previa, titulo, pergunta, humores, vazia) -%}
+  {% if previa or (m.sentimentos and m.sentimentos.length) -%}
+    <section class="sentir"><h3>{{ titulo }}</h3>
+    <div class="{{ 'doislados' if previa }}">
+    {%- if previa -%}
+      <form method="post" action="{{ PAINEL }}/{{ tipo }}/sentir"><input type="hidden" name="id" value="{{ m.id }}">
+      {% if pergunta -%}
+        <fieldset><legend>{{ pergunta }}</legend><div class="humores">{% for h in humores %}<label><input type="checkbox" name="humor" value="{{ h }}">{{ h }}</label>{% endfor %}</div></fieldset>
+      {%- endif %}
+      <label>Meu comentário<textarea name="texto" required rows="3"></textarea></label><button class="principal">Guardar comentário</button></form>
+    {%- endif %}
+    {% if m.sentimentos and m.sentimentos.length -%}
+      <ol class="historico">
+      {%- for c in m.sentimentos | reverse -%}
+        <li><p class="quando"><time datetime="{{ c.data | replace(' ', 'T') }}">{{ c.data.slice(0, 10) | textoData }}, {{ c.data.slice(11, 16) }}</time>{% if c.humor.length %} <strong>{{ c.humor | juntar }}</strong>{% endif %}</p><p class="solto">{{ c.texto }}</p>
+        {% if previa -%}
+          <form method="post" action="{{ PAINEL }}/{{ tipo }}/esquecer"><input type="hidden" name="id" value="{{ m.id }}"><input type="hidden" name="comentario" value="{{ c.id }}"><button class="leve" data-apagar>Apagar</button></form>
+        {%- endif -%}
+        </li>
+      {%- endfor -%}
+      </ol>
+    {%- else -%}
+      <p class="vazia">{{ vazia or "Nenhum comentário ainda. Cada novo comentário fica guardado com a data, e os antigos continuam aqui." }}</p>
+    {%- endif -%}
+    </div></section>
+  {%- endif -%}
+{% endmacro %}
+{% macro obra(m, tipo, previa, site, humores) -%}
+  {% set filme = tipo == "filmes" -%}
+  {% set serie = m.formato == "série" -%}
+  {% set pronto = m.situacao == "lido" or m.situacao == "já vi" -%}
+  {% set fim = m.terminado or m.visto %}
+  <div class="fundo" style="{{ m | lombada(site) }}" aria-hidden="true">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% endif %}</div>
+  <div class="largura palco obra">
+  <div class="arte {{ 'cartaz' if filme else 'livro' }}" style="{{ m | lombada(site) }}">
+  {%- if m.capa -%}
+    <img class="frente" src="/capas/{{ m.capa }}" alt="Capa de {{ m.titulo }}">
+  {%- else -%}
+    <span class="frente semarte">{{ m.titulo }}</span>
+  {%- endif -%}
+  </div>
+  <div class="dados"><p class="linha">{{ [("Série" if serie else ("Filme" if filme else "Livro")), m.ano, (("assisti em " if filme and not serie else "terminei em ") + (fim | textoData)) if pronto and fim] | juntar }}</p>
+  <h2>{{ m.titulo }}</h2>{% if m.autor %}<p class="quem">{{ m.autor }}</p>{% endif %}
+  {{ escolha(m, tipo, "situacao", (["quero assistir", "assistindo", "já vi"] if serie or m.situacao == "assistindo" else ["quero assistir", "já vi"]) if filme else ["quero ler", "lendo", "lido"], m.situacao, "Em que lista fica", previa) }}
+  {% if serie and m.situacao == "assistindo" and (previa or m.episodio) -%}
+    <div class="ponto"><p><strong>{{ ("Temporada " + (m.temporada or 1) + ", episódio " + m.episodio) if m.episodio else "Ainda não comecei" }}</strong></p>
+    {%- if previa -%}
+      <form class="niveis" method="post" action="{{ PAINEL }}/filmes/andar" aria-label="Em que episódio estou"><input type="hidden" name="id" value="{{ m.id }}"><button name="andar" value="episódio">{{ "Próximo episódio" if m.episodio else "Comecei" }}</button>
+      {%- if m.episodio -%}
+        <button name="andar" value="temporada">Próxima temporada</button>{% if m.episodio > 1 %}<button name="andar" value="voltar">Voltar um</button>{% endif %}
+      {%- endif -%}
+      </form>
+    {%- endif -%}
+    </div>
+  {%- endif %}
+  {% if pronto and (previa or m.nota) -%}
+    {% if previa -%}
+      <form class="estrelas" method="post" action="{{ PAINEL }}/{{ tipo }}/nota" aria-label="Minha nota"><input type="hidden" name="id" value="{{ m.id }}">
+      {%- for n in [1,2,3,4,5] -%}
+        <button name="nota" value="{{ n }}" aria-label="Nota {{ n }} de 5" aria-pressed="{{ 'true' if m.nota == n else 'false' }}">{{ "★" if n <= (m.nota or 0) else "☆" }}</button>
+      {%- endfor -%}
+      <span>{{ "Minha nota" if m.nota else "Dê sua nota" }}</span></form>
+    {%- else -%}
+      <p class="estrelas"><span aria-hidden="true">{{ m.nota | estrelas }}</span> <span>{{ m.nota }} de 5</span></p>
+    {%- endif -%}
+  {% endif %}
+  {% if m.opiniao %}<p class="motivo solto">{{ m.opiniao }}</p>{% endif %}
+  <div class="comandos">
+  {%- if filme -%}
+    <a class="principal" href="https://www.youtube.com/results?search_query={{ (m.titulo + " " + (m.ano or "") + " trailer") | urlencode }}" target="_blank" rel="noopener">Ver trailer</a>
+  {%- endif -%}
+  {{ escolha(m, tipo, "nivel", ["favorito"], m.nivel, "Favorito", previa) }}{% if previa %}<a href="{{ PAINEL }}/{{ tipo }}?editar={{ m.id }}">Editar</a>{% endif %}</div>
+  {% if m.resumo -%}
+    <details class="resumo"><summary>Do que se trata</summary><p class="solto">{{ m.resumo }}</p></details>
+  {%- endif -%}
+  </div>
+  {{ comentarios(m, tipo, previa, "O que eu senti ao assistir" if filme else "O que estou achando", "Essa série me trouxe" if serie else ("Esse filme me trouxe" if filme else "Hoje a leitura me trouxe"), humores) }}
+  </div>
+{%- endmacro %}
+{% macro cartazes(itens, tipo, previa, site, humores, soCapas) -%}
+  <ul class="grade postais">
+  {%- for d in itens -%}
+    <li>
+    <button class="peca postal" data-cena="c{{ d.id }}" style="{{ d | lombada(site) }}">
+    {%- if d.capa -%}
+      <img src="/capas/{{ d.capa }}" alt="" loading="lazy">
+    {%- else -%}
+      <span class="semarte" aria-hidden="true">{{ d.titulo }}</span>
+    {%- endif -%}
+    <span class="sr">Ver {{ d.titulo }}</span></button>
+    {% set nota = d.nota if d.situacao == "lido" or d.situacao == "já vi" else "" -%}
+    {% if nota or d.nivel == "favorito" -%}
+      <p class="marcanivel">{% if d.nivel == "favorito" %}{{ coracao() }}<span class="sr">Favorito</span>{% endif %}
+      {%- if nota -%}
+        <span aria-hidden="true">{{ nota | estrelas }}</span><span class="sr">Nota {{ nota }} de 5</span>
+      {%- endif -%}
+      </p>
+    {%- endif %}
+    <h3>{{ d.titulo }}</h3><p>{{ d.autor or ([("Série" if d.formato == "série"), d.ano, ("T" + (d.temporada or 1) + " E" + d.episodio) if d.formato == "série" and d.situacao == "assistindo" and d.episodio] | juntar) }}</p>
+    {% if not soCapas -%}
+      <template id="c{{ d.id }}">{{ obra(d, tipo, previa, site, humores) }}</template>
+    {%- endif -%}
+    </li>
+  {%- endfor -%}
+  </ul>
+{%- endmacro %}
+{% macro vazio(nome, frase) -%}
+  <div class="fundo" aria-hidden="true"></div><div class="largura palco"><div class="dados"><h2>{{ nome }}</h2><p class="motivo">{{ frase }}</p></div></div>
+{%- endmacro %}

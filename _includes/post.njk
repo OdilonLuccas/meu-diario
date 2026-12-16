@@ -1,0 +1,13 @@
+---
+layout: base.njk
+---
+<article class="folha">
+{% set quando = page.date -%}
+{% include "dia.njk" %}{% if rascunho %}<strong class="selo">Rascunho</strong>{% endif %}
+{% if title %}<h1>{{ title }}</h1>{% endif %}
+<div class="texto">{{ content | safe }}</div>
+{% if previa -%}
+  <p class="rodape"><a class="editar" href="{{ PAINEL }}/diario?editar={{ page.inputPath | arquivo | urlencode }}">Editar</a></p>
+{%- endif %}
+</article>
+<p><a href="/">Voltar ao diário</a></p>

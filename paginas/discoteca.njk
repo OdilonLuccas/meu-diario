@@ -1,0 +1,130 @@
+---
+layout: base.njk
+title: Discoteca
+description: Os artistas, álbuns e músicas que estou ouvindo, e por quê.
+larga: true
+---
+{% from "pecas.njk" import escolha, comentarios, coracao %}
+{% macro tempo(s) %}{% if s %}{{ s | duracao }}{% endif %}{% endmacro %}
+{% macro destaque(m, previa, site, humores, niveis) -%}
+  {% set art = m.formato == 'Artista' -%}
+  {% set pod = m.formato == 'Podcast' -%}
+  {% set lista = (m.faixas or []) if (art or pod or m.formato == 'CD') else [] %}
+  <div class="fundo" style="{{ m | lombada(site) }}" aria-hidden="true">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% endif %}</div>
+  <div class="largura palco">
+  <div class="arte{{ ' redonda' if art }}{{ ' comcd' if m.formato == 'CD' }}{{ ' programa' if pod }}" style="{{ m | lombada(site) }}">
+  {%- if not art and not pod -%}
+    <span class="bolacha" aria-hidden="true">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% endif %}</span>
+  {%- endif -%}
+  {% if m.capa -%}
+    <img class="frente" src="/capas/{{ m.capa }}" alt="{{ 'Foto de' if art else 'Capa de' }} {{ m.titulo }}">
+  {%- else -%}
+    <span class="frente semarte">{{ m.titulo }}</span>
+  {%- endif -%}
+  </div>
+  <div class="dados"><p class="linha">{{ [("Artista" if art else ("Podcast" if pod else ("Álbum" if m.formato == "CD" else "Música"))), m.ano if not pod, m.genero] | juntar }}</p>
+  <h2>{{ m.titulo }}</h2>{% if m.artista and not art %}<p class="quem">{{ m.artista }}</p>{% endif %}
+  {% if m.porque %}<p class="motivo solto">{{ m.porque }}</p>{% endif %}
+  {{ escolha(m, "musicas", "nivel", niveis, m.nivel, "Quanto estou gostando", previa) }}
+  <div class="comandos">
+  {%- if m.previa and not lista.length and not art and not pod -%}
+    <button class="principal" data-previa="{{ m.previa }}" data-nome="{{ m.titulo }}" data-quem="{{ m.artista }}" data-capa="{{ m.capa }}">Ouvir trecho</button>
+  {%- elif lista.length -%}
+    <button class="principal" data-primeira>{{ "Ouvir episódio mais recente" if pod else "Ouvir trechos" }}</button>
+  {%- endif %}
+  {% set onde = m | ondeOuvir(site.ouvirEm) -%}
+  <span class="onde"><a href="{{ onde[0].url }}" target="_blank" rel="noopener">Abrir no {{ onde[0].nome }}</a><details><summary aria-label="Escolher outro lugar para ouvir"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+  <ul>{% for o in onde %}<li><a href="{{ o.url }}" target="_blank" rel="noopener">{{ o.nome }}</a></li>{% endfor %}</ul></details></span>{% if previa %}<a href="{{ PAINEL }}/musicas?editar={{ m.id }}">Editar</a>{% endif %}</div>
+  {% if m.previa or lista.length -%}
+    <div class="visor" data-estado="parado" data-vazio="{{ "Escolha um episódio para ouvir" if pod else "Aperte para ouvir um trecho" }}"><span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><strong data-v="estado" role="status">Parado</strong><span data-v="nome">{{ "Escolha um episódio para ouvir" if pod else "Aperte para ouvir um trecho" }}</span></span><span class="hora" data-v="hora">0:00</span></div>
+  {%- endif -%}
+  </div>
+  {{ comentarios(m, "musicas", previa, "O que eu sinto ao ouvir", "Hoje isso me traz", humores) }}
+  {% if lista.length -%}
+    <details class="trilha{{ " episodios" if pod }}"{% if lista.length <= 14 %} open{% endif %}><summary>{{ "Para conhecer" if art else ("Episódios recentes" if pod else lista.length + " faixas") }}</summary><ol>
+    {%- for f in lista -%}
+      <li>
+      {%- if f.previa -%}
+        <button data-previa="{{ f.previa }}" data-nome="{{ f.nome }}" data-quem="{{ m.titulo if art else m.artista }}" data-capa="{{ m.capa }}"><span class="n">{{ loop.index }}</span><span class="f">{{ f.nome }}{% if f.data %}<small>{{ f.data | textoData }}</small>{% endif %}</span><span class="d">{{ tempo(f.seg) }}</span></button>
+      {%- else -%}
+        <div><span class="n">{{ loop.index }}</span><span class="f">{{ f.nome }}{% if f.data %}<small>{{ f.data | textoData }}</small>{% endif %}</span><span class="d">{{ tempo(f.seg) }}</span></div>
+      {%- endif -%}
+      </li>
+    {%- endfor -%}
+    </ol>
+    {%- if pod and previa and m.ref -%}
+      <form method="post" action="{{ PAINEL }}/musicas/atualizar"><input type="hidden" name="id" value="{{ m.id }}"><button class="leve">Buscar episódios novos</button></form>
+    {%- endif -%}
+    </details>
+  {%- endif %}
+  </div>
+{%- endmacro %}
+{% macro grade(itens, previa, site, humores, niveis, soCapas) -%}
+  <ul class="grade">
+  {%- for d in itens -%}
+    {% set art = d.formato == 'Artista' -%}
+    <li>
+    <button class="peca{{ ' redonda' if art }}" data-cena="c{{ d.id }}" style="{{ d | lombada(site) }}">
+    {%- if d.capa -%}
+      <img src="/capas/{{ d.capa }}" alt="" loading="lazy">
+    {%- else -%}
+      <span class="semarte" aria-hidden="true">{{ d.titulo }}</span>
+    {%- endif -%}
+    <span class="sr">Ver {{ d.titulo }}</span></button>
+    {%- if d.nivel in niveis and not soCapas -%}
+      <p class="marcanivel">{% if d.nivel == "favorito" %}{{ coracao() }}{% endif %}{{ d.nivel | nivel(d.formato) }}</p>
+    {%- endif %}
+    <h3>{{ d.titulo }}</h3><p>{{ (d.genero or "Artista") if art else ([d.artista, "Álbum" if d.formato == "CD"] | juntar) }}</p>
+    {% if not soCapas -%}
+      <template id="c{{ d.id }}">{{ destaque(d, previa, site, humores, niveis) }}</template>
+    {%- endif -%}
+    </li>
+  {%- endfor -%}
+  </ul>
+{%- endmacro %}
+{% set todos = musicas | reverse -%}
+{% set artistas = todos | formato("Artista") -%}
+{% set podcasts = todos | formato("Podcast") -%}
+{% set discos = todos | formato("outros") %}
+{% set agora = discos | situacao("ouvindo agora") -%}
+{% set antes = discos | situacao("ouvi antes") -%}
+{% set m = agora[0] or podcasts[0] or artistas[0] or antes[0] %}
+<h1 class="sr">Discoteca</h1>
+<section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
+{%- if m -%}
+  {{ destaque(m, previa, site, humores, niveis) }}
+{%- else -%}
+  <div class="largura palco"><div class="dados"><h2>Nada tocando ainda</h2><p class="motivo">Os artistas, álbuns, músicas e podcasts que eu estiver ouvindo aparecem aqui.</p></div></div>
+{%- endif -%}
+</section>
+<div class="largura acervo">
+{% set favoritos = todos | favoritos -%}
+{% if favoritos.length or previa -%}
+  <section id="favoritos" data-vista="{{ '' if favoritos.length else 'so' }}"><div class="topico"><h2>Favoritos</h2></div>
+  {%- if favoritos.length -%}
+    {{ grade(favoritos, previa, site, humores, niveis, true) }}
+  {%- else -%}
+    <p class="nada">Marque algo como favorito e ele aparece aqui.</p>
+  {%- endif -%}
+  </section>
+{%- endif %}
+{% for p in [["agora","Ouvindo agora",agora,"música","ouvindo agora","Adicionar música","Nenhuma música por aqui ainda."],["artistas","Artistas",artistas,"Artista","ouvindo agora","Adicionar artista","Nenhum artista por aqui ainda."],["podcasts","Podcasts",podcasts,"Podcast","ouvindo agora","Adicionar podcast","Nenhum podcast por aqui ainda."],["antes","Ouvi antes",antes,"música","ouvi antes","Adicionar aqui","Nenhuma música por aqui ainda."]] -%}
+  {% if p[2].length or previa -%}
+    <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2>
+    {% if previa -%}
+      <p>{% if loop.first %}<a href="{{ PAINEL }}/musicas?formato=CD">Adicionar álbum</a>{% endif %}<a href="{{ PAINEL }}/musicas?formato={{ p[3] | urlencode }}&situacao={{ p[4] | urlencode }}">{{ p[5] }}</a></p>
+    {%- endif -%}
+    </div>
+    {% if p[2].length -%}
+      {{ grade(p[2], previa, site, humores, niveis) }}
+    {%- else -%}
+      <p class="nada">{{ p[6] }}</p>
+    {%- endif -%}
+    </section>
+  {%- endif -%}
+{% endfor %}
+</div>
+<div class="player" id="player" role="region" aria-label="Player" hidden><img alt="" id="p-capa"><div class="oque"><strong id="p-nome"></strong><span id="p-quem"></span></div>
+<div class="controles"><button id="p-antes" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg></button><button id="p-toca" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="toca" d="M8 4.5v15L20 12z"/></svg></button><button id="p-depois" aria-label="Próxima"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg></button></div>
+<div class="avanco"><span id="p-tempo">0:00</span><input type="range" id="p-barra" min="0" max="1000" value="0" aria-label="Posição"><span id="p-total">0:30</span></div><button id="p-fecha" aria-label="Fechar player"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<script type="module" src="/js/discoteca.js"></script>

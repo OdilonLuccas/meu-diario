@@ -1,0 +1,84 @@
+---
+layout: base.njk
+title: Locadora
+description: Os filmes e séries que quero assistir, os que já vi e o que achei deles.
+larga: true
+---
+{% from "pecas.njk" import obra, cartazes, vazio %}
+{% set todos = filmes | reverse -%}
+{% set quero = todos | situacao("quero assistir") -%}
+{% set vendo = todos | situacao("assistindo") -%}
+{% set series = todos | formato("série") -%}
+{% set soFilmes = todos | formato("filmes") -%}
+{% set vistos = todos | situacao("já vi") -%}
+{% set favoritos = todos | favoritos -%}
+{% set m = vendo[0] or todos[0] %}
+<h1 class="sr">Locadora</h1>
+<section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
+{%- if m -%}
+  {{ obra(m, "filmes", previa, site, humores) }}
+{%- else -%}
+  {{ vazio("Nada por aqui ainda", "Os filmes e séries que eu quero assistir e os que já vi aparecem aqui, com a capa, a nota e o que senti.") }}
+{%- endif -%}
+</section>
+<div class="largura acervo">
+{% for p in [["assistindo","Assistindo",vendo,"assistindo","Nenhuma série em andamento."],["quero","Quero assistir",quero,"quero assistir","Nada na fila ainda."],["vistos","Já vi",vistos,"já vi","Nada assistido ainda."]] -%}
+  {% if p[2].length or previa -%}
+    <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2>
+    {%- if previa -%}
+      <p>
+      {%- if p[0] != "assistindo" -%}
+        <a href="{{ PAINEL }}/filmes?situacao={{ p[3] | urlencode }}">Adicionar filme</a>
+      {%- endif -%}
+      <a href="{{ PAINEL }}/filmes?formato=s%C3%A9rie&situacao={{ p[3] | urlencode }}">Adicionar série</a></p>
+    {%- endif -%}
+    </div>
+    {% if p[2].length -%}
+      {{ cartazes(p[2], "filmes", previa, site, humores) }}
+    {%- else -%}
+      <p class="nada">{{ p[4] }}</p>
+    {%- endif -%}
+    </section>
+  {%- endif -%}
+{% endfor %}
+{% for p in [["filmes","Filmes",soFilmes,"filme","Adicionar filme","Nenhum filme ainda."],["series","Séries",series,"série","Adicionar série","Nenhuma série ainda."]] -%}
+  {% if p[2].length or previa -%}
+    <section id="{{ p[0] }}" data-vista="so" hidden><div class="topico"><h2>{{ p[1] }}</h2>{% if previa %}<p><a href="{{ PAINEL }}/filmes?formato={{ p[3] | urlencode }}">{{ p[4] }}</a></p>{% endif %}</div>
+    {%- if p[2].length -%}
+      {{ cartazes(p[2], "filmes", previa, site, humores, true) }}
+    {%- else -%}
+      <p class="nada">{{ p[5] }}</p>
+    {%- endif -%}
+    </section>
+  {%- endif -%}
+{% endfor %}
+{% if favoritos.length or previa -%}
+  <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>Favoritos</h2></div>
+  {%- if favoritos.length -%}
+    {{ cartazes(favoritos, "filmes", previa, site, humores, true) }}
+  {%- else -%}
+    <p class="nada">Abra um filme ou série e marque Favorito para ele aparecer aqui.</p>
+  {%- endif -%}
+  </section>
+{%- endif %}
+<section id="prateleiras" data-vista="so" hidden><div class="topico"><h2>Prateleiras</h2></div><div class="loja">
+{% for p in [["Assistindo",vendo,"assistindo"],["Quero assistir",quero,"quero assistir"],["Já vi",vistos,"já vi"]] -%}
+  {% if p[1].length or p[2] != "assistindo" -%}
+    <section><h3 class="placa">{{ p[0] }} <small>{{ p[1].length }}{{ " título" if p[1].length == 1 else " títulos" }}</small></h3><ul class="gondola">
+    {%- for i in p[1] -%}
+      <li><button class="caixa" style="{{ i | lombada(site) }}" data-cena="c{{ i.id }}" aria-label="{{ i.titulo }}{{ ', nota ' + i.nota + ' de 5' if i.nota and p[2] == 'já vi' }}">
+      {%- if i.capa -%}
+        <img src="/capas/{{ i.capa }}" alt="">
+      {%- else -%}
+        <span class="semcapa">{{ i.titulo }}</span>
+      {%- endif -%}
+      {% if i.nota and p[2] == "já vi" %}<span class="adesivo">★ {{ i.nota }}</span>{% endif %}</button><p class="etiqueta">{{ i.titulo }}</p></li>
+    {%- endfor %}
+    {% if previa and p[1].length < 5 -%}
+      <li><a class="vaga" href="{{ PAINEL }}/filmes?formato={{ 's%C3%A9rie' if p[2] == 'assistindo' else 'filme' }}&situacao={{ p[2] | urlencode }}"><b aria-hidden="true">+</b>Adicionar<span class="sr"> em {{ p[0] }}</span></a></li>
+    {%- endif -%}
+    </ul></section>
+  {%- endif -%}
+{% endfor -%}
+</div></section>
+</div>

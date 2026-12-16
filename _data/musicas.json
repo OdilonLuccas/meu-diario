@@ -1,0 +1,16 @@
+[
+  {
+    "id": "exemplo-musica-1",
+    "formato": "música",
+    "titulo": "Garota de Ipanema",
+    "artista": "Tom Jobim",
+    "situacao": "ouvindo agora",
+    "nivel": "gostando muito",
+    "porque": "",
+    "link": "",
+    "ano": "",
+    "genero": "",
+    "sentimentos": [],
+    "previa": ""
+  }
+]

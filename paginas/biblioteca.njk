@@ -1,0 +1,73 @@
+---
+layout: base.njk
+title: Biblioteca
+description: Os livros que li, o que achei deles e os que ainda quero ler.
+larga: true
+---
+{% from "pecas.njk" import obra, cartazes, vazio %}
+{% set todos = livros | reverse -%}
+{% set lendo = todos | situacao("lendo") -%}
+{% set lidos = todos | situacao("lido") -%}
+{% set quero = todos | situacao("quero ler") -%}
+{% set favoritos = todos | favoritos -%}
+{% set m = lendo[0] or lidos[0] or quero[0] %}
+<h1 class="sr">Biblioteca</h1>
+<section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
+{%- if m -%}
+  {{ obra(m, "livros", previa, site, humores) }}
+{%- else -%}
+  {{ vazio("Nenhum livro ainda", "Os livros que eu estiver lendo, já tiver lido ou quiser ler aparecem aqui.") }}
+{%- endif -%}
+</section>
+<div class="largura acervo">
+{% for p in [["lendo","Lendo agora",lendo,"lendo","Nenhum livro aberto agora."],["quero","Quero ler",quero,"quero ler","Nenhum livro na fila ainda."],["lidos","Já li",lidos,"lido","Nenhum livro terminado ainda."]] -%}
+  {% if p[2].length or previa -%}
+    <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2>
+    {%- if previa -%}
+      <p><a href="{{ PAINEL }}/livros?situacao={{ p[3] | urlencode }}">Adicionar aqui</a></p>
+    {%- endif -%}
+    </div>
+    {% if p[2].length -%}
+      {{ cartazes(p[2], "livros", previa, site, humores) }}
+    {%- else -%}
+      <p class="nada">{{ p[4] }}</p>
+    {%- endif -%}
+    </section>
+  {%- endif -%}
+{% endfor %}
+{% if favoritos.length or previa -%}
+  <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>Favoritos</h2></div>
+  {%- if favoritos.length -%}
+    {{ cartazes(favoritos, "livros", previa, site, humores, true) }}
+  {%- else -%}
+    <p class="nada">Abra um livro e marque Favorito para ele aparecer aqui.</p>
+  {%- endif -%}
+  </section>
+{%- endif %}
+{# Em "Lendo agora", os livros ficam de frente até chegar a este número; daí em diante, todos de lado. #}
+{%- set deFrente = 3 -%}
+<section id="estante" data-vista="so" hidden><div class="topico"><h2>Estante</h2></div><div class="movel">
+{% for p in [["Lendo agora",lendo,"lendo"],["Quero ler",quero,"quero ler"],["Já li",lidos,"lido"]] -%}
+  <section><h3 class="placa">{{ p[0] }} <small>{{ p[1].length }}{{ " livro" if p[1].length == 1 else " livros" }}</small></h3><ul class="fileira">
+  {%- for i in p[1] -%}
+    <li>
+    {%- if p[2] == "lendo" and lendo.length < deFrente -%}
+      <button class="exposto" style="{{ i | lombada(site) }}" data-cena="c{{ i.id }}" aria-label="{{ i.titulo }}">
+      {%- if i.capa -%}
+        <img src="/capas/{{ i.capa }}" alt="">
+      {%- else -%}
+        <span class="semarte">{{ i.titulo }}</span>
+      {%- endif -%}
+      </button>
+    {%- else -%}
+      <button class="lombada" style="{{ i | lombada(site) }}" data-cena="c{{ i.id }}"><span class="t">{{ i.titulo }}</span>{% if i.autor and i.titulo.length <= 26 %} <span class="a">{{ i.autor | sobrenome }}</span>{% endif %}</button>
+    {%- endif -%}
+    </li>
+  {%- endfor %}
+  {% if previa and p[1].length < (2 if p[2] == "lendo" and lendo.length < deFrente else 6) -%}
+    <li><a class="vaga" href="{{ PAINEL }}/livros?situacao={{ p[2] | urlencode }}"><b aria-hidden="true">+</b>Adicionar<span class="sr"> em {{ p[0] }}</span></a></li>
+  {%- endif -%}
+  </ul></section>
+{%- endfor -%}
+</div></section>
+</div>

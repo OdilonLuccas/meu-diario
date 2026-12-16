@@ -1,0 +1,6 @@
+node_modules/
+_site/
+_previa/
+_previa-nova/
+lixeira/
+*.tmp

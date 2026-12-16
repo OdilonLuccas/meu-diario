@@ -1,0 +1,15 @@
+{
+  "titulo": "Meu diário",
+  "descricao": "O que penso, o que leio e o que estou tentando fazer.",
+  "tema": "nuvem",
+  "usarCor": false,
+  "cor": "#1f6f5c",
+  "modo": "claro",
+  "letra": "livro",
+  "tamanho": "normal",
+  "mostrarLivros": true,
+  "mostrarMusicas": true,
+  "mostrarMeta": true,
+  "ouvirEm": "apple",
+  "mostrarFilmes": true
+}

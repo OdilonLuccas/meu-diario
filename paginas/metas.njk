@@ -1,0 +1,74 @@
+---
+layout: base.njk
+title: Metas
+description: As metas do ano e como cada uma está andando.
+larga: true
+---
+{% from "pecas.njk" import escolha, comentarios %}
+{% macro leitura(previa, metas, livros) -%}
+  {% set lidos = livros | lidosNo(metas.livros.ano) -%}
+  {% set total = metas.livros.total -%}
+  {% set agora = livros | situacao("lendo") %}
+  <div class="fundo" aria-hidden="true">{% if agora[0] and agora[0].capa %}<img src="/capas/{{ agora[0].capa }}" alt="">{% endif %}</div>
+  <div class="largura palco inteiro"><div class="dados"><p class="linha">Meta de leitura</p><h2>{{ total }} livros em {{ metas.livros.ano }}</h2>
+  <p class="quem">{{ lidos.length }} de {{ total }} {{ "lido" if lidos.length == 1 else "lidos" }}</p><progress value="{{ lidos.length }}" max="{{ total }}" aria-label="Livros lidos"></progress>
+  {% if total <= 24 -%}
+    <ol class="vagas" aria-label="Livros da meta">
+    {%- for n in range(0, total) -%}
+      {% set l = lidos[n] -%}
+      <li>
+      {%- if l -%}
+        {% if l.capa -%}
+          <img src="/capas/{{ l.capa }}" alt="{{ l.titulo }}">
+        {%- else -%}
+          <span>{{ l.titulo }}</span>
+        {%- endif -%}
+      {% else -%}
+        <span aria-hidden="true">{{ n + 1 }}</span>
+      {%- endif -%}
+      </li>
+    {%- endfor -%}
+    </ol>
+  {%- endif %}
+  <div class="comandos"><a class="principal" href="/biblioteca/">Ir à biblioteca</a>{% if previa %}<a href="{{ PAINEL }}/metas/lista#leitura">Mudar a meta</a>{% endif %}</div></div></div>
+{%- endmacro %}
+{% macro meta(m, previa) -%}
+  <div class="fundo" aria-hidden="true"></div><div class="largura palco inteiro"><div class="dados"><p class="linha">{{ "Meta até " + (m.prazo | textoData) if m.prazo else "Meta" }}</p><h2>{{ m.titulo }}</h2>
+  {{ escolha(m, "metas", "situacao", ["em andamento", "ainda não comecei", "pausada", "concluída"], m.situacao, "Situação", previa) }}{% if m.detalhes %}<p class="motivo solto">{{ m.detalhes }}</p>{% endif %}
+  {% if previa -%}
+    <div class="comandos"><a href="{{ PAINEL }}/metas?editar={{ m.id }}">Editar</a></div>
+  {%- endif -%}
+  </div>
+  {{ comentarios(m, "metas", previa, "Como está andando", "", [], "Nenhuma anotação ainda. Conte aqui cada avanço: ele fica guardado com a data.") }}</div>
+{%- endmacro %}
+{% set todas = objetivos | reverse -%}
+{% set andamento = todas | situacao("em andamento") -%}
+{% set depois = (todas | situacao("ainda não comecei")).concat(todas | situacao("pausada")) -%}
+{% set concluidas = todas | situacao("concluída") %}
+<h1 class="sr">Metas</h1>
+<section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">{{ leitura(previa, metas, livros) }}</section>
+<div class="largura acervo">
+{% for p in [["andamento","Em andamento",andamento,""],["depois","Para depois",depois,"Nenhuma meta esperando."],["concluidas","Concluídas",concluidas,"Nenhuma meta concluída ainda."]] -%}
+  {% if p[2].length or previa or loop.first -%}
+    <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2></div>
+    {% if p[2].length or loop.first -%}
+      <ul class="cartoes">
+      {%- if loop.first -%}
+        {% set n = livros | lidosEm(metas.livros.ano) -%}
+        <li><button data-cena="cleitura"><strong>Ler {{ metas.livros.total }} livros em {{ metas.livros.ano }}</strong><span>{{ n }} de {{ metas.livros.total }} lidos</span><progress value="{{ n }}" max="{{ metas.livros.total }}" aria-label="Livros lidos"></progress></button><template id="cleitura">{{ leitura(previa, metas, livros) }}</template></li>
+      {%- endif %}
+      {% for m in p[2] -%}
+        <li><button data-cena="c{{ m.id }}"><strong>{{ m.titulo }}</strong><span>{{ m.situacao | nivel("metas") }}{% if m.prazo %}, até {{ m.prazo | textoData }}{% endif %}</span>
+        {%- if m.sentimentos and m.sentimentos.length -%}
+          <span>Última anotação em {{ (m.sentimentos | last).data.slice(0, 10) | textoData }}</span>
+        {%- endif -%}
+        </button><template id="c{{ m.id }}">{{ meta(m, previa) }}</template></li>
+      {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <p class="nada">{{ p[3] }}</p>
+    {%- endif -%}
+    </section>
+  {%- endif -%}
+{% endfor %}
+</div>

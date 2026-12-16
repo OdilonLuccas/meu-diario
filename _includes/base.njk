@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if title %}{{ title }} · {% endif %}{{ site.titulo }}</title>
+<meta name="description" content="{{ description or site.descricao }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231f6f5c' d='M4 6h7v22H4z'/%3E%3Cpath fill='%23e0a526' d='M12 3h7v25h-7z'/%3E%3Cpath fill='%23c2476b' d='M20 9h7v19h-7z'/%3E%3C/svg%3E">
+<style>{{ site | estilo | safe }}</style>
+<link rel="stylesheet" href="/css/estilo.css">
+<link rel="stylesheet" href="/css/ambientes.css">
+<link rel="stylesheet" href="/css/musica.css">
+</head>
+<body>
+{{ site | menu(page.url, previa) | safe }}
+{% if page.url == "/" -%}
+  <div class="capa"><div class="largura"><div class="abertura"><h1>{{ site.titulo }}</h1>{% if site.descricao %}<p>{{ site.descricao }}</p>{% endif %}</div>
+  {% if site.mostrarLivros or site.mostrarFilmes != false or site.mostrarMusicas or site.mostrarMeta -%}
+    <ul class="momento" aria-label="Meu momento">
+    {% if site.mostrarLivros -%}
+      {% for l in livros | situacao("lendo") | reverse -%}
+        {% if loop.first -%}
+          <li><a href="/biblioteca/#c{{ l.id }}"><span class="quadro">{% if l.capa %}<img src="/capas/{{ l.capa }}" alt="">{% endif %}</span><small>Lendo agora</small><strong>{{ l.titulo }}</strong></a></li>
+        {%- endif -%}
+      {% endfor -%}
+    {% endif %}
+    {% if site.mostrarFilmes != false -%}
+      {% for m in filmes | situacao("assistindo") | reverse -%}
+        {% if loop.first -%}
+          <li><a href="/locadora/#c{{ m.id }}"><span class="quadro">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% endif %}</span><small>Assistindo{% if m.episodio %}, T{{ m.temporada or 1 }} E{{ m.episodio }}{% endif %}</small><strong>{{ m.titulo }}</strong></a></li>
+        {%- endif -%}
+      {% endfor -%}
+    {% endif %}
+    {% if site.mostrarMusicas -%}
+      {% for m in musicas | situacao("ouvindo agora") | reverse -%}
+        {% if loop.index <= 2 -%}
+          <li><a href="/discoteca/#c{{ m.id }}"><span class="quadro">
+          {%- if m.capa -%}
+            <img src="/capas/{{ m.capa }}" alt=""{% if m.formato == "Artista" %} class="redonda"{% endif %}>
+          {%- endif -%}
+          </span><small>Ouvindo agora</small><strong>{{ m.titulo }}</strong></a></li>
+        {%- endif -%}
+      {% endfor -%}
+    {% endif %}
+    {% if site.mostrarMeta -%}
+      <li><a href="/metas/"><span class="quadro conta"><b>{{ livros | lidosEm(metas.livros.ano) }}</b>de {{ metas.livros.total }}</span><small>Meta de leitura</small><strong>{{ metas.livros.total }} livros em {{ metas.livros.ano }}</strong></a></li>
+    {%- endif %}
+    </ul>
+  {%- endif -%}
+  </div></div>
+{%- endif %}
+<main class="{{ "" if larga else "largura" }}"{% if larga %} style="padding:0"{% endif %}>
+{%- if previa -%}
+  <p class="torrada" id="salvo" role="status" hidden>Salvo.</p>
+  <script>if (location.search === "?ok=salvo") { document.getElementById("salvo").hidden = false; history.replaceState(null, "", location.pathname + location.hash); }</script>
+{%- endif %}
+{{ content | safe }}</main>
+<script type="module" src="/js/vistas.js"></script>
+</body>
+</html>

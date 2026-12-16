@@ -1,0 +1,91 @@
+import { HtmlBasePlugin } from "@11ty/eleventy";
+import { estilo, lombada } from "./config/aparencia.js";
+import { menu } from "./config/menu.js";
+import { ENDERECO } from "./config/endereco.js";
+import { ondeOuvir } from "./config/ouvir.js";
+
+// Mais novo primeiro. O nome do arquivo guarda a hora; sem hora, fica como o primeiro do dia.
+const ordem = (p) => p.date.toISOString().slice(0, 10) + (p.fileSlug.match(/^(\d{6})(-|$)/)?.[1] || "000000");
+
+export default function (cfg) {
+  cfg.addPlugin(HtmlBasePlugin);
+  for (const d of ["README.md", "docs", "_previa", "_previa-nova", "lixeira"]) cfg.ignores.add(d); // não viram páginas
+  cfg.addPassthroughCopy("css");
+  cfg.amendLibrary("md", (md) => md.set({ breaks: true })); // Enter quebra a linha
+  for (const f of ["bricolage-grotesque", "literata", "caveat", "atkinson-hyperlegible-next"])
+    cfg.addPassthroughCopy({
+      [`node_modules/@fontsource-variable/${f}/files/${f}-latin-wght-normal.woff2`]: `fontes/${f}.woff2`,
+    });
+
+  // "rascunho: true" aparece só na prévia local, nunca no site publicado.
+  cfg.addPreprocessor("rascunhos", "md", (data) => {
+    if (data.rascunho && process.env.BLOG_PREVIA !== "1") return false;
+  });
+
+  cfg.addCollection("posts", (c) => c.getFilteredByGlob("posts/*.md").sort((a, b) => ordem(b).localeCompare(ordem(a))));
+  cfg.addFilter("dataBR", (d) => new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(d));
+  cfg.addFilter("parte", (d, p) =>
+    new Intl.DateTimeFormat("pt-BR", { [p]: p === "day" || p === "year" ? "numeric" : "long", timeZone: "UTC" }).format(
+      d,
+    ),
+  );
+  cfg.addPassthroughCopy("capas/*.{jpg,png,webp}");
+  cfg.addPassthroughCopy("js");
+  cfg.addFilter("menu", menu);
+  cfg.addNunjucksGlobal("PAINEL", ENDERECO + "/painel"); // usado nos botões de edição
+  cfg.addFilter("ondeOuvir", ondeOuvir);
+  cfg.addFilter("estilo", estilo);
+  cfg.addFilter("formato", (l, f) =>
+    l.filter((m) =>
+      f === "filmes"
+        ? m.formato !== "série"
+        : f === "outros"
+          ? !["Artista", "Podcast"].includes(m.formato)
+          : m.formato === f,
+    ),
+  );
+  cfg.addFilter("duracao", (s) =>
+    s >= 3600
+      ? `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`
+      : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`,
+  );
+  cfg.addFilter("nivel", (n, f) =>
+    n === "lido"
+      ? "Já li"
+      : n === "favorito" && (!f || f === "música" || f === "musicas")
+        ? "Favorita"
+        : n
+          ? n[0].toUpperCase() + n.slice(1)
+          : "",
+  );
+  cfg.addFilter("favoritos", (l) => l.filter((m) => m.nivel === "favorito"));
+  cfg.addFilter("juntar", (l) => l.filter(Boolean).join(", "));
+  cfg.addFilter("arquivo", (p) => p.split("/").pop());
+  cfg.addFilter("lombada", lombada);
+  cfg.addFilter("sobrenome", (a) => a.split(",")[0].trim().split(/\s+/).pop());
+  cfg.addFilter("estrelas", (n) => "★".repeat(+n) + "☆".repeat(5 - n));
+  cfg.addFilter("dataISO", (d) => d.toISOString().slice(0, 10));
+  cfg.addFilter("situacao", (livros, s) => livros.filter((l) => l.situacao === s));
+  cfg.addFilter("rascunhos", (l) => l.filter((p) => p.data.rascunho));
+  cfg.addFilter("porMes", (l) => {
+    const g = new Map(),
+      nome = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
+    for (const p of l) {
+      const m = nome.format(p.date);
+      g.set(m, [...(g.get(m) || []), p]);
+    }
+    return [...g];
+  });
+  // "terminado" é AAAA-MM-DD
+  const lidosNo = (livros, ano) =>
+    livros
+      .filter((l) => l.situacao === "lido" && (l.terminado || "").startsWith(String(ano)))
+      .sort((a, b) => a.terminado.localeCompare(b.terminado));
+  cfg.addFilter("lidosNo", lidosNo);
+  cfg.addFilter("lidosEm", (livros, ano) => lidosNo(livros, ano).length);
+  cfg.addFilter("textoData", (t) =>
+    new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(t)),
+  );
+
+  return { pathPrefix: "/blog/", markdownTemplateEngine: false, htmlTemplateEngine: "njk" };
+}

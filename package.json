@@ -1,0 +1,23 @@
+{
+  "name": "meu-diario",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node painel/servidor.js",
+    "ver": "./abrir.sh",
+    "religar": "./abrir.sh --religar",
+    "conferir": "node painel/conferir.js",
+    "build": "eleventy"
+  },
+  "dependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/literata": "^5.3.1"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
