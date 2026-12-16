@@ -78,8 +78,8 @@ Em `config/aparencia.js`, dentro de `TEMAS`, copie uma paleta inteira, cole logo
 e as cores. Ela aparece sozinha na tela Aparência:
 
 ```js
-  entardecer: {
-    nome: "Entardecer",
+  algodaodoce: {
+    nome: "Algodão doce",
     claro: true,
     cor: "#ffd3b8",
     cor2: "#f3cfe4",

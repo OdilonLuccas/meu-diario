@@ -20,14 +20,14 @@
     {% if site.mostrarLivros -%}
       {% for l in livros | situacao("lendo") | reverse -%}
         {% if loop.first -%}
-          <li><a href="/biblioteca/#c{{ l.id }}"><span class="quadro">{% if l.capa %}<img src="/capas/{{ l.capa }}" alt="">{% endif %}</span><small>Lendo agora</small><strong>{{ l.titulo }}</strong></a></li>
+          <li><a href="/biblioteca/#c{{ l.id }}"><span class="quadro">{% if l.capa %}<img src="/capas/{{ l.capa }}" alt="">{% else %}<span class="semarte capinha" style="{{ l | lombada(site) }}" aria-hidden="true">{{ l.titulo }}</span>{% endif %}</span><small>Lendo agora</small><strong>{{ l.titulo }}</strong></a></li>
         {%- endif -%}
       {% endfor -%}
     {% endif %}
     {% if site.mostrarFilmes != false -%}
       {% for m in filmes | situacao("assistindo") | reverse -%}
         {% if loop.first -%}
-          <li><a href="/locadora/#c{{ m.id }}"><span class="quadro">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% endif %}</span><small>Assistindo{% if m.episodio %}, T{{ m.temporada or 1 }} E{{ m.episodio }}{% endif %}</small><strong>{{ m.titulo }}</strong></a></li>
+          <li><a href="/locadora/#c{{ m.id }}"><span class="quadro">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% else %}<span class="semarte capinha" style="{{ m | lombada(site) }}" aria-hidden="true">{{ m.titulo }}</span>{% endif %}</span><small>Assistindo{% if m.episodio %}, T{{ m.temporada or 1 }} E{{ m.episodio }}{% endif %}</small><strong>{{ m.titulo }}</strong></a></li>
         {%- endif -%}
       {% endfor -%}
     {% endif %}
@@ -37,7 +37,9 @@
           <li><a href="/discoteca/#c{{ m.id }}"><span class="quadro">
           {%- if m.capa -%}
             <img src="/capas/{{ m.capa }}" alt=""{% if m.formato == "Artista" %} class="redonda"{% endif %}>
-          {%- endif -%}
+          {%- else -%}
+              <span class="semarte capinha disco" style="{{ m | lombada(site) }}" aria-hidden="true">{{ m.titulo }}</span>
+            {%- endif -%}
           </span><small>Ouvindo agora</small><strong>{{ m.titulo }}</strong></a></li>
         {%- endif -%}
       {% endfor -%}

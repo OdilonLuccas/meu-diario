@@ -3,7 +3,7 @@
 Um diário pessoal que roda no seu computador, com estante de livros, filmes e séries, músicas, podcasts e
 metas. Sem conta, sem anúncio e sem mensalidade.
 
-![A estante de livros](docs/estante.png)
+![Página inicial](docs/inicio.png)
 
 ## O que faz
 
@@ -13,6 +13,10 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 - **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir.
 - **Metas:** a meta de leitura se preenche sozinha.
 - **Aparência:** paletas, letras, tamanhos, claro e escuro.
+
+| Estante | Um livro | Aparência |
+| --- | --- | --- |
+| ![Estante](docs/estante.png) | ![Um livro](docs/livro.png) | ![Aparência](docs/aparencia.png) |
 
 ## Instalar
 
