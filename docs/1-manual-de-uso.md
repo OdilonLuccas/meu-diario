@@ -34,6 +34,9 @@ favorito, dar nota e comentar. Tudo salva na hora.
 - **Estante:** em "Lendo agora", até 2 livros ficam de frente. A partir de 3, todos ficam de lado.
 - **Séries:** em "Assistindo", use **Próximo episódio** e **Próxima temporada**.
 - **Podcasts:** o botão **Buscar episódios novos** atualiza a lista.
+- **Ouvir enquanto faz outra coisa:** comece a tocar na Discoteca e vá para qualquer outra parte pelo menu. A
+  barra continua embaixo, com pausa, posição e o X para fechar. O som para se você recarregar a página
+  (`F5`) ou fechar a aba. Episódios longos voltam de onde pararam.
 - **Onde ouvir:** a setinha ao lado do botão mostra os outros serviços. O preferido fica em Aparência.
 
 ## Metas

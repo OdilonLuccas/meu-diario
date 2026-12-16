@@ -335,6 +335,41 @@
 .player [hidden] {
   display: none;
 }
+/* Com algo tocando, as outras partes do blog abrem nesta janela, acima da barra (js/tocador.js) */
+html:has(> body.comjanela) {
+  scrollbar-gutter: auto;
+  overflow: hidden;
+}
+body.comjanela {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+}
+body.comjanela > *,
+body.comjanela > main > * {
+  display: none;
+}
+body.comjanela > main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+}
+body.comjanela > main > .janela {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+}
+body.comjanela > main > .player:not([hidden]) {
+  display: grid;
+  position: static;
+}
 .player > img {
   width: 3.2rem;
   height: 3.2rem;

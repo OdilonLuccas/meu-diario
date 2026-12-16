@@ -10,7 +10,8 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 - **Diário:** textos com prévia, rascunhos e lista por mês.
 - **Biblioteca:** o que quero ler, estou lendo e já li, com notas e uma estante com as lombadas.
 - **Locadora:** filmes e séries, com temporada e episódio.
-- **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir.
+- **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir e episódios completos. O som
+  continua enquanto você usa as outras partes.
 - **Metas:** a meta de leitura se preenche sozinha.
 - **Aparência:** paletas, letras, tamanhos, claro e escuro.
 

@@ -45,7 +45,8 @@ css/
 
 js/
   vistas.js       abas, troca do destaque e salvar sem recarregar
-  discoteca.js    tocador de músicas e podcasts
+  tocador.js      o som e a barra de baixo, que continuam ao mudar de página
+  discoteca.js    botões de ouvir e visor da Discoteca
 
 painel/
   servidor.js     recebe os pedidos e decide quem responde
@@ -63,6 +64,12 @@ painel/
 
 As pastas `_previa` (blog deste computador), `_site` (versão para a internet) e `node_modules` são geradas.
 Não adianta mexer nelas.
+
+## Por que o som não para
+
+Ao trocar de página, o navegador desliga o som da anterior. Por isso, quando há algo na barra, `js/tocador.js`
+abre as outras partes numa janela (`iframe`) dentro da Discoteca, que continua aberta por trás. O endereço e o
+botão de voltar acompanham. Sem nada tocando, as páginas abrem do jeito comum.
 
 ## Os dados
 
