@@ -318,7 +318,7 @@
   inset: auto 0 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 1rem;
   padding: 0.7rem 1.25rem;
@@ -435,6 +435,58 @@ body.comjanela > main > .player:not([hidden]) {
   accent-color: #fff;
   cursor: pointer;
 }
+.player .salto {
+  display: none;
+  min-width: 3rem;
+  justify-content: center;
+  font:
+    600 1rem/1.5 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.player.longo .salto {
+  display: grid;
+}
+/* episódios já ouvidos */
+.episodios li:has(form) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.episodios li form {
+  display: block;
+  margin: 0 0.5rem;
+  padding: 0;
+}
+.episodios li form button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1.5px solid #ffffff80;
+  border-radius: 50%;
+  background: none;
+  color: #0000;
+}
+.episodios li form button:hover {
+  color: #ffffffb3;
+}
+.episodios li form [aria-pressed="true"] {
+  background: #fff;
+  color: #101115;
+}
+.episodios li form svg {
+  width: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ouvido .f {
+  color: #b9bdc7;
+}
 .complayer {
   padding-bottom: 5rem;
 }
@@ -483,8 +535,28 @@ body.comjanela > main > .player:not([hidden]) {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
   }
   .avanco,
-  #p-antes {
+  .player #p-antes,
+  .player.longo #p-depois {
     display: none;
+  }
+  .player.longo {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+  }
+  .player.longo .controles {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+  .player.longo #p-vel {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .player.longo #p-fecha {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .complayer:has(.longo) {
+    padding-bottom: 8.5rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

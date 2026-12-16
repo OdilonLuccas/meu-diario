@@ -43,11 +43,17 @@ larga: true
   {% if lista.length -%}
     <details class="trilha{{ " episodios" if pod }}"{% if lista.length <= 14 %} open{% endif %}><summary>{{ "Para conhecer" if art else ("Episódios recentes" if pod else lista.length + " faixas") }}</summary><ol>
     {%- for f in lista -%}
-      <li>
+      {% set ouvido = pod and m.ouvidos and (f.nome in m.ouvidos) -%}
+      <li{% if ouvido %} class="ouvido"{% endif %}>
       {%- if f.previa -%}
-        <button data-previa="{{ f.previa }}" data-nome="{{ f.nome }}" data-quem="{{ m.titulo if art else m.artista }}" data-capa="{{ m.capa }}"><span class="n">{{ loop.index }}</span><span class="f">{{ f.nome }}{% if f.data %}<small>{{ f.data | textoData }}</small>{% endif %}</span><span class="d">{{ tempo(f.seg) }}</span></button>
+        <button data-previa="{{ f.previa }}" data-nome="{{ f.nome }}" data-quem="{{ m.titulo if art else m.artista }}" data-capa="{{ m.capa }}" data-item="{{ m.id }}"{% if pod %} data-episodio{% endif %}><span class="n">{{ loop.index }}</span><span class="f">{{ f.nome }}{% if f.data %}<small>{{ f.data | textoData }}</small>{% endif %}</span><span class="d">{{ tempo(f.seg) }}</span></button>
       {%- else -%}
         <div><span class="n">{{ loop.index }}</span><span class="f">{{ f.nome }}{% if f.data %}<small>{{ f.data | textoData }}</small>{% endif %}</span><span class="d">{{ tempo(f.seg) }}</span></div>
+      {%- endif -%}
+      {%- if pod and previa -%}
+        <form method="post" action="{{ PAINEL }}/musicas/ouvido"><input type="hidden" name="id" value="{{ m.id }}"><input type="hidden" name="episodio" value="{{ f.nome }}"><button name="valor" value="{{ "nao" if ouvido else "sim" }}" aria-pressed="{{ "true" if ouvido else "false" }}" aria-label="Já ouvi: {{ f.nome }}" title="{{ "Marcar como não ouvido" if ouvido else "Marcar como ouvido" }}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
+      {%- elif ouvido -%}
+        <span class="sr">Já ouvi</span>
       {%- endif -%}
       </li>
     {%- endfor -%}
@@ -124,7 +130,7 @@ larga: true
   {%- endif -%}
 {% endfor %}
 </div>
-<div class="player" id="player" role="region" aria-label="Player" hidden><img alt="" id="p-capa"><div class="oque"><strong id="p-nome"></strong><span id="p-quem"></span></div>
-<div class="controles"><button id="p-antes" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg></button><button id="p-toca" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="toca" d="M8 4.5v15L20 12z"/></svg></button><button id="p-depois" aria-label="Próxima"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg></button></div>
-<div class="avanco"><span id="p-tempo">0:00</span><input type="range" id="p-barra" min="0" max="1000" value="0" aria-label="Posição"><span id="p-total">0:30</span></div><button id="p-fecha" aria-label="Fechar player"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<div class="player" id="player" role="region" aria-label="Player"{% if previa %} data-grava="{{ PAINEL }}"{% endif %} hidden><img alt="" id="p-capa"><div class="oque"><strong id="p-nome"></strong><span id="p-quem"></span></div>
+<div class="controles"><button id="p-antes" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg></button><button id="p-volta15" class="salto" aria-label="Voltar 15 segundos">−15</button><button id="p-toca" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="toca" d="M8 4.5v15L20 12z"/></svg></button><button id="p-mais30" class="salto" aria-label="Avançar 30 segundos">+30</button><button id="p-depois" aria-label="Próxima"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg></button></div>
+<div class="avanco"><span id="p-tempo">0:00</span><input type="range" id="p-barra" min="0" max="1000" value="0" aria-label="Posição"><span id="p-total">0:30</span></div><button id="p-vel" class="salto" aria-label="Velocidade: 1x">1x</button><button id="p-fecha" aria-label="Fechar player"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 <script type="module" src="/js/discoteca.js"></script>

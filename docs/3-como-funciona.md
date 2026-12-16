@@ -23,12 +23,15 @@ clicar em Salvar
 _data/            anotações e listas (livros, filmes, músicas, metas, aparência)
 posts/            um arquivo por texto do diário
 capas/            imagens das capas
+fotos/            fotos usadas nos textos
+.estado/          senha do celular (embaralhada) e resultado da última cópia; só neste computador
 lixeira/          o que foi apagado (só neste computador)
 
 config/
   endereco.js     endereço e porta
   menu.js         menu de cima e submenus, usados no blog e no painel
   aparencia.js    paletas, letras, tamanhos e o cálculo das cores
+  retrospectiva.js junta o que aconteceu em cada mês e ano
   ouvir.js        Apple Music, Spotify e YouTube Music
 
 paginas/          uma página por arquivo
@@ -55,6 +58,11 @@ painel/
   na-pagina.js    o que se muda direto na página (nota, favorito, comentário, episódio)
   telas.js        formulários e listas
   tela-aparencia.js
+  telas-extras.js busca, lixeira, cópia e celular
+  procurar.js     a busca geral
+  lixeira.js      lista e restaura o que foi apagado
+  copia.js        envia as anotações ao GitHub, só se o repositório for privado
+  celular.js      senha e acesso pelo Tailscale
   buscar.js       procura capas e informações na internet
   montar.js       monta as páginas, uma gravação por vez
   comum.js        pequenas ferramentas usadas pelos outros
@@ -81,6 +89,7 @@ preenchidos sozinhos:
 | `capa`, `tom` | arquivo em `capas` e a cor tirada dela |
 | `nivel` | favorito ou nível de gosto |
 | `sentimentos` | os comentários, com data e humor |
+| `ouvidos` | nomes dos episódios já ouvidos |
 | `ref`, `faixas`, `previa` | número na Apple ou no Deezer, músicas ou episódios, e trecho para tocar |
 
 Os textos do diário se chamam `AAAA-MM-DD-HHMMSS-titulo.md`. A hora define a ordem no mesmo dia. O nome é
@@ -89,6 +98,8 @@ também o endereço do texto, por isso não muda quando o título muda.
 ## Segurança
 
 - O painel só responde neste computador (`127.0.0.1`) e recusa pedidos feitos por outros sites.
+- O celular entra por outra porta (8091), que pede senha para tudo. Cinco erros travam a entrada por 15 minutos. Só o
+  Tailscale leva até ela. A senha só muda no computador.
 - A gravação troca o arquivo de uma vez, para não deixar nada pela metade.
 - Se a montagem falhar, a versão anterior continua aparecendo.
 - `npm run build` gera a versão para a internet em `_site`, sem rascunhos e sem botões de edição. Os
@@ -96,6 +107,6 @@ também o endereço do texto, por isso não muda quando o título muda.
 
 ## Internet
 
-O blog só consulta a internet ao clicar em procurar ou atualizar, ao baixar uma capa e ao tocar uma
+A cópia de segurança envia as anotações para o GitHub. Fora isso, o blog só consulta a internet ao clicar em procurar ou atualizar, ao baixar uma capa e ao tocar uma
 música ou podcast. A busca envia só o nome (e o autor ou artista). As fontes são Apple, Open Library,
 Deezer, Wikipédia e TVmaze. As capas pertencem aos seus donos: pense nisso antes de publicar o blog.

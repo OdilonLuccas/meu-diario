@@ -25,6 +25,7 @@ export const TIPOS = {
     campos: [
       { id: "titulo", rotulo: "Título (opcional)" },
       { id: "texto", rotulo: "Texto", tipo: "grande", obrigatorio: true },
+      { id: "humor", rotulo: "Como foi o dia", tipo: "varios", opcoes: HUMORES },
       { id: "data", rotulo: "Data", tipo: "date", obrigatorio: true },
       { id: "rascunho", rotulo: "Rascunho: não mostrar se o blog for para a internet", tipo: "marca" },
     ],
@@ -98,7 +99,7 @@ export const TIPOS = {
 export const TEM_CAPA = ["livros", "filmes", "musicas"];
 // O que dá para mudar direto na página, sem abrir a edição.
 export const NA_PAGINA = {
-  musicas: ["sentir", "esquecer", "atualizar", "nivel"],
+  musicas: ["sentir", "esquecer", "atualizar", "nivel", "ouvido"],
   livros: ["sentir", "esquecer", "nivel", "nota", "situacao"],
   filmes: ["sentir", "esquecer", "nivel", "nota", "situacao", "andar"],
   metas: ["sentir", "esquecer", "situacao"],

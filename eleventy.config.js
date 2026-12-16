@@ -2,6 +2,7 @@ import { HtmlBasePlugin } from "@11ty/eleventy";
 import { estilo, lombada } from "./config/aparencia.js";
 import { menu } from "./config/menu.js";
 import { ENDERECO } from "./config/endereco.js";
+import { retrospectiva } from "./config/retrospectiva.js";
 import { ondeOuvir } from "./config/ouvir.js";
 
 // Mais novo primeiro. O nome do arquivo guarda a hora; sem hora, fica como o primeiro do dia.
@@ -9,7 +10,7 @@ const ordem = (p) => p.date.toISOString().slice(0, 10) + (p.fileSlug.match(/^(\d
 
 export default function (cfg) {
   cfg.addPlugin(HtmlBasePlugin);
-  for (const d of ["README.md", "docs", "_previa", "_previa-nova", "lixeira"]) cfg.ignores.add(d); // não viram páginas
+  for (const d of ["README.md", "docs", "_previa", "_previa-nova", "lixeira", "fotos"]) cfg.ignores.add(d); // não viram páginas
   cfg.addPassthroughCopy("css");
   cfg.amendLibrary("md", (md) => md.set({ breaks: true })); // Enter quebra a linha
   for (const f of ["bricolage-grotesque", "literata", "caveat", "atkinson-hyperlegible-next"])
@@ -33,6 +34,10 @@ export default function (cfg) {
   cfg.addPassthroughCopy("js");
   cfg.addFilter("menu", menu);
   cfg.addNunjucksGlobal("PAINEL", ENDERECO + "/painel"); // usado nos botões de edição
+  if (process.env.BLOG_PREVIA !== "1") cfg.addPassthroughCopy("fotos/*.jpg"); // aqui o painel mostra direto da pasta
+  cfg.addFilter("retrospectiva", (posts, livros, filmes, musicas, objetivos, ouvidas) =>
+    retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvidas }),
+  );
   cfg.addFilter("ondeOuvir", ondeOuvir);
   cfg.addFilter("estilo", estilo);
   cfg.addFilter("formato", (l, f) =>

@@ -5,6 +5,7 @@ layout: base.njk
 {% set quando = page.date -%}
 {% include "dia.njk" %}{% if rascunho %}<strong class="selo">Rascunho</strong>{% endif %}
 {% if title %}<h1>{{ title }}</h1>{% endif %}
+{% if humor and humor.length %}<p class="humordia">{{ humor | juntar }}</p>{% endif %}
 <div class="texto">{{ content | safe }}</div>
 {% if previa -%}
   <p class="rodape"><a class="editar" href="{{ PAINEL }}/diario?editar={{ page.inputPath | arquivo | urlencode }}">Editar</a></p>

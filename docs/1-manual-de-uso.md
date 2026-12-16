@@ -5,14 +5,23 @@
 Na pasta do projeto, rode `npm start` e deixe a janela aberta. O endereço é `http://meudiario.localhost:8090`, e só
 funciona neste computador.
 
+Em **Buscar**, no canto de cima, dá para achar qualquer texto, item, comentário ou episódio. Em **Ajustes** ficam
+a aparência, a lixeira, a cópia de segurança e o acesso pelo celular.
+
 O menu de cima leva a cada parte. A barra logo abaixo mostra as listas daquela parte, o botão de
 adicionar e **Organizar lista**, onde dá para editar e apagar.
 
 ## Diário
 
+**Como foi hoje?**, na página inicial, guarda uma frase e como você se sentiu. Para um texto maior:
+
 1. Clique em **Escrever no diário**.
 2. Escreva. O título é opcional, e a prévia aparece ao lado.
 3. Clique em **Salvar**.
+
+**Foto** coloca uma imagem onde está o cursor. Ela é diminuída, e a localização gravada pelo celular é retirada.
+
+**Retrospectiva** resume cada mês e cada ano: textos, livros, filmes, como você se sentiu e o que mais ouviu.
 
 **Rascunho** é um texto que só aparece neste computador. Ele ficaria de fora se um dia o blog fosse
 para a internet.
@@ -33,7 +42,8 @@ favorito, dar nota e comentar. Tudo salva na hora.
 - **Comentários:** cada um fica guardado com a data, e os antigos continuam lá.
 - **Estante:** em "Lendo agora", até 2 livros ficam de frente. A partir de 3, todos ficam de lado.
 - **Séries:** em "Assistindo", use **Próximo episódio** e **Próxima temporada**.
-- **Podcasts:** o botão **Buscar episódios novos** atualiza a lista.
+- **Podcasts:** o botão **Buscar episódios novos** atualiza a lista. Na barra do tocador há −15 e +30 segundos e a
+  velocidade, que vai até 2x. O círculo ao lado do episódio marca o que você já ouviu, e se marca sozinho no fim.
 - **Ouvir enquanto faz outra coisa:** comece a tocar na Discoteca e vá para qualquer outra parte pelo menu. A
   barra continua embaixo, com pausa, posição e o X para fechar. O som para se você recarregar a página
   (`F5`) ou fechar a aba. Episódios longos voltam de onde pararam.
@@ -52,10 +62,16 @@ do diário. As mudanças aparecem na hora, mas só valem depois de **Salvar**.
 
 ## Apaguei sem querer
 
-Textos, itens e comentários apagados vão para a pasta `lixeira`, dentro de `meu-diario`. Para
-recuperar um texto do diário, mova o arquivo de volta para `posts` e tire do começo do nome a data e a
-hora em que ele foi apagado. Para recuperar um livro, filme, música ou meta, veja
-[Como modificar](2-como-modificar.md#mexer-nos-dados-à-mão). A capa de um item apagado continua em `capas`.
+Abra **Ajustes** e **Lixeira**, e clique em **Restaurar**. A lixeira fica só neste computador.
+
+## Usar no celular
+
+1. Instale o aplicativo **Tailscale** no celular e entre com a mesma conta do computador.
+2. No computador, abra **Ajustes** e **Usar no celular**. Crie uma senha e clique em **Ligar o acesso**.
+3. No celular, com o Tailscale ligado, abra o endereço que aparece e digite a senha.
+
+O computador precisa estar ligado, com o blog aberto. Nada fica aberto na internet. Algumas redes, como as de
+empresas, bloqueiam o Tailscale.
 
 ## Algo deu errado
 

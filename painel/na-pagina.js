@@ -72,10 +72,18 @@ const ACOES = {
     });
   },
 
-  async esquecer(item, form) {
+  // episódios de podcast já ouvidos
+  ouvido(item, form) {
+    const nome = form.get("episodio");
+    if (!item.faixas?.some((f) => f.nome === nome)) throw erro(404, "Esse episódio não está mais na lista.");
+    const outros = (item.ouvidos || []).filter((n) => n !== nome);
+    item.ouvidos = form.get("valor") === "sim" ? [...outros, nome] : outros;
+  },
+
+  async esquecer(item, form, tipo) {
     const c = item.sentimentos?.find((x) => x.id === form.get("comentario"));
     if (!c) throw erro(404, "Esse comentário não existe mais.");
-    await guardarNaLixeira(`comentario-${c.id}.json`, { de: item.titulo, ...c });
+    await guardarNaLixeira(`comentario-${c.id}.json`, { de: item.titulo, tipo, item: item.id, apagado: agora(), ...c });
     item.sentimentos = item.sentimentos.filter((x) => x !== c);
   },
 };

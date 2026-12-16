@@ -9,21 +9,24 @@ import { agora, erro, gravar, gravarDados, guardarNaLixeira, lerDados, RAIZ } fr
 import { MOSTRAR, TEM_CAPA, TIPOS } from "./tipos.js";
 
 const CAPAS = path.join(RAIZ, "capas"),
-  POSTS = path.join(RAIZ, "posts");
+  POSTS = path.join(RAIZ, "posts"),
+  FOTOS = path.join(RAIZ, "fotos");
 
 /* ---------- ler ---------- */
 const arquivoDe = (tipo) => TIPOS[tipo].arquivo || tipo;
 export const lerItens = (tipo) => lerDados(arquivoDe(tipo)); // na ordem em que foram adicionados
 export const gravarItens = (tipo, itens) => gravarDados(arquivoDe(tipo), itens);
 
-function lerTexto(nome, bruto) {
+export function lerTexto(nome, bruto) {
   const m = bruto.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   const pega = (k) => m?.[1].match(new RegExp(`^${k}:[ \\t]*(.*)$`, "m"))?.[1].trim();
   let titulo = pega("title") || "";
   if (titulo.startsWith('"')) titulo = JSON.parse(titulo);
+  const humor = pega("humor");
   return {
     id: nome,
     titulo,
+    humor: humor?.startsWith("[") ? JSON.parse(humor) : [],
     data: pega("date") || nome.slice(0, 10),
     rascunho: pega("rascunho") === "true",
     texto: (m ? m[2] : bruto).trim(),
@@ -44,6 +47,10 @@ export async function listar(tipo) {
 function conferir(tipo, form) {
   const item = {};
   for (const c of TIPOS[tipo].campos) {
+    if (c.tipo === "varios") {
+      item[c.id] = form.getAll(c.id).filter((v) => c.opcoes.includes(v));
+      continue;
+    }
     const v = (form.get(c.id) ?? (c.opcoes?.[0] || "")).replace(/\r\n/g, "\n").trim();
     if (c.obrigatorio && !v) throw erro(400, `Falta preencher: ${c.rotulo}.`);
     if (c.opcoes && !c.opcoes.includes(v)) throw erro(400, `Valor inválido em ${c.rotulo}.`);
@@ -89,6 +96,7 @@ async function completarMusica(item, form, antigo) {
   item.genero = nova ? (form.get("genero") || "").slice(0, 60) : antigo?.genero || "";
   if (item.formato === "Artista") item.artista = "";
   item.sentimentos = antigo?.sentimentos || [];
+  if (mesmoFormato && antigo.ouvidos) item.ouvidos = antigo.ouvidos;
   if (item.formato === "música") {
     item.previa = AUDIO.test(previa) ? previa : nova ? "" : antigo?.previa || "";
   } else if (nova && /^\d{1,15}$/.test(ref)) {
@@ -119,6 +127,7 @@ async function salvarTexto(id, item) {
   const topo = [
     item.titulo && `title: ${JSON.stringify(item.titulo)}`,
     `date: ${item.data}`,
+    item.humor?.length && `humor: ${JSON.stringify(item.humor)}`,
     item.rascunho && "rascunho: true",
   ].filter(Boolean);
   await gravar(path.join(POSTS, nome), `---\n${topo.join("\n")}\n---\n\n${item.texto}\n`);
@@ -144,6 +153,36 @@ export async function salvar(tipo, form) {
   else itens.push(pronto);
   await gravarItens(tipo, itens);
   return pronto.id;
+}
+
+// O campo "Como foi hoje?" do topo do diário: só o texto e o humor.
+export function salvarRapido(form) {
+  form.set("data", agora().slice(0, 10));
+  const item = conferir("diario", form);
+  return salvarTexto("", { ...item, titulo: "", rascunho: "sim" });
+}
+
+// Foto para usar dentro de um texto. Chega já diminuída pelo navegador.
+export async function salvarFoto(form) {
+  const dados = Buffer.from((form.get("foto") || "").replace(/^data:image\/jpeg;base64,/, ""), "base64");
+  if (dados.length < 4 || dados.length > 3e6 || dados.readUIntBE(0, 3) !== 0xffd8ff)
+    throw erro(400, "Não consegui usar essa imagem.");
+  await fs.mkdir(FOTOS, { recursive: true });
+  const nome = randomUUID() + ".jpg";
+  await fs.writeFile(path.join(FOTOS, nome), dados);
+  return nome;
+}
+
+// Soma o tempo ouvido no mês, para a Retrospectiva.
+export async function somarOuvido(form) {
+  const item = (await lerItens("musicas")).find((i) => i.id === form.get("id")),
+    seg = Math.round(Number(form.get("seg")));
+  if (!item || !(seg > 0 && seg <= 300)) return false;
+  const { tempo } = await lerDados("ouvidas"),
+    mes = (tempo[agora().slice(0, 7)] ??= {});
+  mes[item.id] = { nome: item.titulo, seg: (mes[item.id]?.seg || 0) + seg };
+  await gravarDados("ouvidas", { tempo });
+  return true;
 }
 
 export async function salvarLeitura(form) {

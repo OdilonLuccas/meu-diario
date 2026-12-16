@@ -4,3 +4,5 @@ _previa/
 _previa-nova/
 lixeira/
 *.tmp
+# senha do celular e resultado da última cópia: só neste computador
+.estado/

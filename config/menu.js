@@ -14,6 +14,7 @@ const ITENS = [
       ["", "Últimos textos"],
       ["arquivo", "Todos por mês"],
       ["rascunhos", "Rascunhos", true],
+      ["/retrospectiva/", "Retrospectiva", true], // começa com barra: é uma página, não uma seção
     ],
     somar: [["diario", "Escrever no diário"]],
   },
@@ -86,13 +87,23 @@ const ITENS = [
     somar: [["metas", "Adicionar meta"]],
   },
 ];
+const AJUSTES = [
+  ["aparencia", "Aparência"],
+  ["lixeira", "Lixeira"],
+  ["copia", "Cópia de segurança"],
+  ["celular", "Usar no celular"],
+];
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export function menu(site, atual, edicao, base = "") {
   const links = (i) =>
     i.subs
       .filter((s) => edicao || !s[2])
-      .map(([h, n]) => `<a href="${base}${i.url}${h && "#" + h}" data-vai="${h}">${n}</a>`);
-  const aqui = ITENS.find((i) => i.url === atual || (i.url === "/" && atual?.startsWith("/posts/")));
+      .map(([h, n]) =>
+        h.startsWith("/")
+          ? `<a href="${base}${h}"${atual === h ? ' aria-current="true"' : ""}>${n}</a>`
+          : `<a href="${base}${i.url}${h && "#" + h}" data-vai="${h}">${n}</a>`,
+      );
+  const aqui = ITENS.find((i) => i.url === atual || (i.url === "/" && /^\/(posts|retrospectiva)\//.test(atual)));
   const somar =
     !aqui || !edicao
       ? ""
@@ -101,6 +112,6 @@ export function menu(site, atual, edicao, base = "") {
         : `<details class="somar"><summary class="botao">Adicionar</summary><div class="caixinha">${aqui.somar.map(([u, n]) => `<a href="${PAINEL}/${u}">${n}</a>`).join("")}</div></details>`;
   return `<header class="barra"><div class="largura"><a class="nomeblog" href="${base}/">${esc(site.titulo)}</a>
 <nav aria-label="Principal">${ITENS.map((i) => `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""}>${ic(`<path d="${i.d}"/>`)}<span>${i.nome}</span></a><div class="caixinha">${links(i).join("")}</div></div>`).join("")}</nav>
-${edicao ? `<a class="aparencia" href="${PAINEL}/aparencia"${atual === "aparencia" ? ' aria-current="page"' : ""}>${ic('<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 1.5-2.2-.6-1.5.3-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10zM7.5 11.5v.01M10.5 7.5v.01M15 7.5v.01"/>')}<span>Aparência</span></a>` : ""}</div></header>
+${edicao ? `<div class="ferramentaria"><a href="${PAINEL}/procurar">${ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')}<span>Buscar</span></a><details class="somar"><summary>${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}<span>Ajustes</span></summary><div class="caixinha">${AJUSTES.map(([u, n]) => `<a href="${PAINEL}/${u}">${n}</a>`).join("")}</div></details></div>` : ""}</div></header>
 ${aqui ? `<div class="sub"><div class="largura"><nav aria-label="Dentro de ${aqui.nome}">${links(aqui).join("")}${edicao ? `<a class="organizar" href="${PAINEL}/${aqui.tipo}/lista">Organizar lista</a>` : ""}</nav>${somar}</div></div>` : ""}`;
 }

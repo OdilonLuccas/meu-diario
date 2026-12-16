@@ -45,7 +45,10 @@ function criar() {
     if (f.capa) $("p-capa").src = new URL(f.capa, base);
     $("p-antes").disabled = i === 0;
     $("p-depois").disabled = i === fila.length - 1;
+    player.classList.toggle("longo", "episodio" in f);
+    envia();
     som.src = f.previa;
+    ritmo();
     try {
       await som.play();
     } catch (e) {
@@ -61,12 +64,70 @@ function criar() {
   const alterna = () => (som.paused ? som.play().catch(() => {}) : som.pause());
   function fecha() {
     som.pause();
+    envia();
     atual = -1;
     fila = [];
     player.hidden = true;
     document.body.classList.remove("complayer");
     mostra();
   }
+
+  /* ---------- velocidade e saltos, para podcasts ---------- */
+  const RITMOS = [1, 1.25, 1.5, 1.75, 2];
+  let vel = 1;
+  try {
+    vel = RITMOS.find((r) => r === +localStorage.getItem("velocidade")) || 1;
+  } catch {}
+  function ritmo() {
+    som.defaultPlaybackRate = som.playbackRate = "episodio" in (fila[atual] || {}) ? vel : 1;
+    $("p-vel").textContent = String(vel).replace(".", ",") + "x";
+    $("p-vel").setAttribute("aria-label", "Velocidade: " + $("p-vel").textContent);
+  }
+  $("p-vel").addEventListener("click", () => {
+    vel = RITMOS[(RITMOS.indexOf(vel) + 1) % RITMOS.length];
+    try {
+      localStorage.setItem("velocidade", vel);
+    } catch {}
+    ritmo();
+  });
+  const salta = (s) => {
+    if (som.duration) som.currentTime = Math.min(som.duration - 1, Math.max(0, som.currentTime + s));
+  };
+  $("p-volta15").addEventListener("click", () => salta(-15));
+  $("p-mais30").addEventListener("click", () => salta(30));
+
+  /* ---------- tempo ouvido e episódios terminados ---------- */
+  const painel = player.dataset.grava, // só existe neste computador, não no blog publicado
+    terminados = new Set();
+  let relogioDeOuvir = 0, // último instante contado
+    ouvido = { id: "", seg: 0 };
+  const grava = (caminho, dados) =>
+    painel && fetch(painel + caminho, { method: "POST", body: new URLSearchParams(dados), keepalive: true });
+  function envia() {
+    const { id, seg } = ouvido;
+    ouvido = { id: fila[atual]?.item || "", seg: 0 };
+    if (id && seg >= 1) grava("/ouvir", { id, seg: Math.round(Math.min(seg, 300)) })?.catch(() => {});
+  }
+  function contaTempo() {
+    const agora = performance.now(),
+      passou = (agora - relogioDeOuvir) / 1000;
+    relogioDeOuvir = agora;
+    if (som.paused || passou > 5) return;
+    if (ouvido.id !== fila[atual]?.item) envia();
+    ouvido.seg += passou;
+    if (ouvido.seg >= 60) envia();
+  }
+  function termina() {
+    const f = fila[atual];
+    if (!f || !("episodio" in f) || terminados.has(f.nome)) return;
+    terminados.add(f.nome);
+    grava("/musicas/ouvido", { id: f.item, episodio: f.nome, valor: "sim" })?.catch(() => {});
+    try {
+      localStorage.removeItem(chave());
+    } catch {}
+    conta("mudou");
+  }
+  addEventListener("pagehide", envia);
 
   /* ---------- barra de posição ---------- */
   // Episódios longos continuam de onde pararam.
@@ -92,6 +153,8 @@ function criar() {
     $("p-tempo").textContent = relogio(som.currentTime);
     $("p-total").textContent = relogio(d);
     conta("andou");
+    contaTempo();
+    if (som.duration > 120 && som.duration - som.currentTime < 30) return termina();
     if (atual < 0 || !(som.duration > 120) || Math.abs(som.currentTime - guardado) < 5) return;
     guardado = som.currentTime;
     try {
@@ -99,7 +162,10 @@ function criar() {
     } catch {}
   });
   for (const e of ["play", "pause"]) som.addEventListener(e, mostra);
+  som.addEventListener("pause", envia);
+  som.addEventListener("play", () => (relogioDeOuvir = performance.now()));
   som.addEventListener("ended", () => {
+    termina();
     if (atual < fila.length - 1) toca(atual + 1);
   });
   $("p-toca").addEventListener("click", alterna);
@@ -185,6 +251,7 @@ function criar() {
       fila = lista.map((f) => ({ ...f }));
       return toca(i);
     },
+    terminados, // episódios que chegaram ao fim desde que a página abriu
     get faixa() {
       return fila[atual];
     },

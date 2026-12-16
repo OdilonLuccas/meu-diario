@@ -104,6 +104,23 @@ addEventListener("beforeunload", (e) => {
   if ([...rascunhos.values()].some((r) => r.texto.trim())) e.preventDefault();
 });
 
+// O campo "Como foi hoje?": avisa antes de perder o que foi escrito e não envia duas vezes.
+const rapido = document.getElementById("rapido");
+let guardando = false;
+rapido?.addEventListener("submit", (e) => {
+  if (guardando) return e.preventDefault();
+  guardando = true;
+  rapido.querySelector("button").textContent = "Guardando…";
+});
+addEventListener("pageshow", (e) => {
+  if (!e.persisted || !rapido) return;
+  guardando = false;
+  rapido.querySelector("button").textContent = "Guardar";
+});
+addEventListener("beforeunload", (e) => {
+  if (!guardando && rapido?.elements.texto.value.trim()) e.preventDefault();
+});
+
 // Aviso que aparece e some sozinho, sem empurrar a página.
 const aviso = document.getElementById("salvo");
 let some;

@@ -10,11 +10,20 @@ layout: base.njk
 {%- endmacro %}
 <div class="diario">
 <section id="textos" data-vista aria-label="Últimos textos">
+{% if previa -%}
+  <form class="rapido" id="rapido" method="post" action="{{ PAINEL }}/diario/rapido">
+  <label for="hoje">Como foi hoje?</label>
+  <textarea id="hoje" name="texto" rows="2" required placeholder="Uma frase já basta."></textarea>
+  <fieldset><legend class="sr">Como me senti</legend>{% for h in humores %}<label><input type="checkbox" name="humor" value="{{ h }}">{{ h }}</label>{% endfor %}</fieldset>
+  <p><button>Guardar</button><a href="{{ PAINEL }}/diario">Escrever um texto maior</a></p>
+  </form>
+{%- endif %}
 {% for p in collections.posts -%}
   <article class="folha">
   {% set quando = p.date -%}
   <a class="dialink" href="{{ p.url }}">{% include "dia.njk" %}</a>{% if p.data.rascunho %}<strong class="selo">Rascunho</strong>{% endif %}
   {% if p.data.title %}<h2><a href="{{ p.url }}">{{ p.data.title }}</a></h2>{% endif %}
+  {% if p.data.humor and p.data.humor.length %}<p class="humordia">{{ p.data.humor | juntar }}</p>{% endif %}
   <div class="texto">{{ p.content | safe }}</div>
   {% if previa -%}
     <p class="rodape"><a class="editar" href="{{ PAINEL }}/diario?editar={{ p.inputPath | arquivo | urlencode }}">Editar</a></p>

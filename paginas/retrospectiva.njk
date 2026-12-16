@@ -1,0 +1,45 @@
+---
+layout: base.njk
+title: Retrospectiva
+---
+{% macro quantos(n, um, varios) %}{{ n }} {{ um if n == 1 else varios }}{% endmacro %}
+{% macro capas(itens, pagina, site) -%}
+  <ul class="capinhas">
+  {%- for i in itens -%}
+    <li><a href="/{{ pagina }}/#c{{ i.id }}">{% if i.capa %}<img src="/capas/{{ i.capa }}" alt="">{% else %}<span class="semarte capinha" style="{{ i | lombada(site) }}" aria-hidden="true">{{ i.titulo }}</span>{% endif %}<span>{{ i.titulo }}</span>{% if i.nota %}<small aria-label="Nota {{ i.nota }} de 5">{{ i.nota | estrelas }}</small>{% endif %}</a></li>
+  {%- endfor -%}
+  </ul>
+{%- endmacro %}
+{% macro sentimentos(humores) -%}
+  <ul class="sentidos">{% for h in humores %}<li>{{ h.nome }} <span>{{ quantos(h.vezes, "vez", "vezes") }}</span></li>{% endfor %}</ul>
+{%- endmacro %}
+{% set anos = collections.posts | retrospectiva(livros, filmes, musicas, objetivos, ouvidas) -%}
+<div class="retro">
+{% for a in anos -%}
+  {% if loop.first %}<h1>Meu {{ a.ano }}</h1>{% else %}<h2 class="ano">Meu {{ a.ano }}</h2>{% endif %}
+  <ul class="numeros">
+    <li><b>{{ a.textos.length }}</b> {{ "texto no diário" if a.textos.length == 1 else "textos no diário" }}</li>
+    <li><b>{{ a.livros.length }}</b> {{ "livro lido" if a.livros.length == 1 else "livros lidos" }}</li>
+    <li><b>{{ a.filmes.length }}</b> {{ "filme ou série" if a.filmes.length == 1 else "filmes e séries" }}</li>
+    <li><b>{{ a.ouviTotal or "0 min" }}</b> ouvindo</li>
+  </ul>
+  {% if a.livros.length %}<section><h3>Livros que li</h3>{{ capas(a.livros, "biblioteca", site) }}</section>{% endif %}
+  {% if a.filmes.length %}<section><h3>Filmes e séries que vi</h3>{{ capas(a.filmes, "locadora", site) }}</section>{% endif %}
+  <div class="duas">
+  <section><h3>Como me senti</h3>{% if a.humores.length %}{{ sentimentos(a.humores) }}{% else %}<p class="nada">Marque como foi o dia ao escrever, e isso aparece aqui.</p>{% endif %}</section>
+  <section><h3>O que mais ouvi</h3>{% if a.ouvi.length %}<ol class="maisouvi">{% for o in a.ouvi %}<li><a href="/discoteca/#c{{ o.id }}">{{ o.nome }}</a> <span>{{ o.tempo }}</span></li>{% endfor %}</ol>{% else %}<p class="nada">O tempo do que você ouve na Discoteca começa a contar agora.</p>{% endif %}</section>
+  </div>
+  <section><h3>Mês a mês</h3><ul class="meses">
+  {%- for m in a.meses -%}
+    <li><h4>{{ m.nome }}</h4><div>
+    <p>{% set partes = [quantos(m.textos.length, "texto", "textos") if m.textos.length, quantos(m.comentarios, "comentário", "comentários") if m.comentarios, (m.ouviTotal + " ouvindo") if m.ouviTotal] %}{{ partes | juntar }}</p>
+    {% if m.livros.length %}<p>Li {% for l in m.livros %}<a href="/biblioteca/#c{{ l.id }}">{{ l.titulo }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
+    {% if m.filmes.length %}<p>Vi {% for f in m.filmes %}<a href="/locadora/#c{{ f.id }}">{{ f.titulo }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
+    {% if m.humores.length %}{{ sentimentos(m.humores) }}{% endif %}
+    </div></li>
+  {%- endfor -%}
+  </ul></section>
+{%- else -%}
+  <h1>Retrospectiva</h1><p>Conforme você escreve, lê, assiste e ouve, o resumo de cada mês e de cada ano aparece aqui.</p>
+{%- endfor %}
+</div>

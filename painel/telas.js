@@ -13,12 +13,14 @@ function campo(c, v) {
     return `<label class="marca"><input type="checkbox" ${at} value="sim"${v ? " checked" : ""}>${c.rotulo}</label>`;
   if (c.opcoes === NOTAS)
     return `<fieldset${so}><legend>${c.rotulo}</legend><div class="notas">${NOTAS.map((n) => `<label${n ? "" : ' class="zero"'}><input type="radio" name="${c.id}" value="${n}" aria-label="${n ? `Nota ${n} de 5` : "Sem nota"}"${String(v || "") === n ? " checked" : ""}>${n ? "<i></i>" : "Sem nota"}</label>`).join("")}</div></fieldset>`;
+  if (c.tipo === "varios")
+    return `<fieldset><legend>${c.rotulo}</legend><div class="pilulas">${c.opcoes.map((o) => `<label><input type="checkbox" name="${c.id}" value="${o}"${v?.includes(o) ? " checked" : ""}>${o}</label>`).join("")}</div></fieldset>`;
   if (c.opcoes) {
     const atual = c.opcoes.includes(v) ? v : c.opcoes[0];
     return `<fieldset><legend>${c.rotulo}</legend><div class="pilulas">${c.opcoes.map((o) => `<label><input type="radio" name="${c.id}" value="${o}"${o === atual ? " checked" : ""}>${o === "lido" ? "Já li" : o[0].toUpperCase() + o.slice(1)}</label>`).join("")}</div></fieldset>`;
   }
   if (c.tipo === "grande")
-    return `<div><label for="texto" style="margin-bottom:.4rem">${c.rotulo}</label><div class="ferramentas" id="ferramentas"><button type="button" data-a="**" data-z="**">Negrito</button><button type="button" data-a="*" data-z="*">Itálico</button><button type="button" data-linha="## ">Subtítulo</button><button type="button" data-linha="- ">Lista</button><button type="button" data-linha="&gt; ">Citação</button></div><textarea id="texto" ${at} class="grande">\n${esc(v)}</textarea></div>`;
+    return `<div><label for="texto" style="margin-bottom:.4rem">${c.rotulo}</label><div class="ferramentas" id="ferramentas"><button type="button" data-a="**" data-z="**">Negrito</button><button type="button" data-a="*" data-z="*">Itálico</button><button type="button" data-linha="## ">Subtítulo</button><button type="button" data-linha="- ">Lista</button><button type="button" data-linha="&gt; ">Citação</button><button type="button" id="porfoto">Foto</button><input type="file" id="foto" accept="image/*" hidden></div><p class="dica" id="dizfoto" role="status" hidden></p><textarea id="texto" ${at} class="grande">\n${esc(v)}</textarea></div>`;
   const h =
     c.tipo === "texto"
       ? `<textarea ${at}>\n${esc(v)}</textarea>`
@@ -33,6 +35,14 @@ export const casca = async (titulo, corpo, atual) => {
 <title>${esc(titulo)} · Edição</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231f6f5c' d='M4 6h7v22H4z'/%3E%3Cpath fill='%23e0a526' d='M12 3h7v25h-7z'/%3E%3Cpath fill='%23c2476b' d='M20 9h7v19h-7z'/%3E%3C/svg%3E"><style id="cores">${estilo(site)}</style><link rel="stylesheet" href="/blog/css/estilo.css"><link rel="stylesheet" href="/blog/css/ambientes.css"><link rel="stylesheet" href="/blog/css/musica.css"></head><body class="painel">
 ${menu(site, atual, true, "/blog")}<main class="largura">${corpo}</main></body></html>`;
 };
+// A única tela que o celular vê antes da senha. Não mostra nada do diário.
+export async function telaEntrar(aviso) {
+  const site = await lerDados("site").catch(() => ({}));
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Entrar</title><style>${estilo(site)}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:1.25rem;background:var(--fundo);color:var(--tinta);font:1.1rem/1.5 system-ui,sans-serif}
+form{width:100%;max-width:22rem;display:grid;gap:1rem}h1{margin:0}p{margin:0}label{display:grid;gap:.4rem}input,button{font:inherit;padding:.8rem 1rem;border-radius:8px;border:1.5px solid var(--suave);background:var(--papel);color:inherit}button{background:var(--acao);color:var(--sobre-acao);border:0;font-weight:600}</style></head>
+<body><form method="post" action="/entrar"><h1>Entrar</h1>${aviso ? `<p role="alert">${esc(aviso)}</p>` : ""}<label>Senha<input type="password" name="senha" required autofocus autocomplete="current-password"></label><button>Entrar</button></form></body></html>`;
+}
 const botaoApagar = (tipo, id) =>
   `<form method="post" action="/painel/${tipo}/apagar"><input type="hidden" name="id" value="${esc(id)}"><button class="leve" data-apagar>Apagar</button></form>`;
 const voltar = (t) => `<a class="voltar" href="${t.ver}">Voltar para ${t.pagina}</a>`;
@@ -42,7 +52,7 @@ export async function paginaLista(tipo, q) {
     itens = await listar(tipo);
   return casca(
     t.nome,
-    `${voltar(t)}${q.get("ok") ? '<p class="aviso" role="status">Apagado. Uma cópia ficou na pasta lixeira.</p>' : ""}
+    `${voltar(t)}${q.get("ok") ? '<p class="aviso" role="status">Apagado. Se mudar de ideia, está na <a href="/painel/lixeira">lixeira</a>.</p>' : ""}
 <div class="cabecalho"><h1>${tipo === "diario" ? "Meus textos" : "Minhas anotações: " + t.nome.toLowerCase()}</h1><p class="botoes"><a class="botao" href="/painel/${tipo}">${t.novo}</a></p></div>
 ${
   itens.length

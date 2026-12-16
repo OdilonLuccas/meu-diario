@@ -10,6 +10,7 @@ function marca() {
     const s = f && b.dataset.previa === f.previa;
     b.toggleAttribute("data-tocando", !!s && tocando);
     if (s) aqui = true;
+    if (b.dataset.episodio !== undefined && tocador.terminados.has(b.dataset.nome)) ouviu(b.closest("li"));
   }
   const p = palco.querySelector(".principal");
   if (p) {
@@ -29,6 +30,14 @@ function marca() {
     v.querySelector('[data-v="nome"]').textContent = f ? [f.nome, f.quem].filter(Boolean).join(", ") : v.dataset.vazio;
   }
   hora();
+}
+// O episódio chegou ao fim com a página aberta: marca sem recarregar.
+function ouviu(li) {
+  const b = li?.querySelector("[name=valor]");
+  if (!b || li.classList.contains("ouvido")) return;
+  li.classList.add("ouvido");
+  b.value = "nao";
+  b.setAttribute("aria-pressed", "true");
 }
 function hora() {
   const h = palco.querySelector('[data-v="hora"]');
@@ -55,6 +64,9 @@ document.addEventListener("keydown", (e) => {
     }
   }
 });
+
+// Marcar à mão vale mais do que a marca automática.
+palco.addEventListener("submit", (e) => tocador.terminados.delete(e.target.elements.episodio?.value), true);
 
 palco.addEventListener("click", (e) => {
   let b = e.target.closest("[data-previa],[data-primeira]");

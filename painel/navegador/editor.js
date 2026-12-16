@@ -234,11 +234,41 @@ function iniciar() {
     );
   }
 
+  /* foto no meio do texto: diminui, envia e coloca onde está o cursor */
+  const escolhe = document.getElementById("foto"),
+    dizfoto = document.getElementById("dizfoto");
+  document.getElementById("porfoto")?.addEventListener("click", () => escolhe.click());
+  escolhe?.addEventListener("change", async () => {
+    const a = escolhe.files[0],
+      t = f.texto,
+      onde = t.selectionEnd;
+    escolhe.value = "";
+    if (!a) return;
+    dizfoto.hidden = false;
+    dizfoto.textContent = "Colocando a foto…";
+    try {
+      const c = await diminui(a, 1600);
+      const r = await fetch("/painel/diario/foto", {
+        method: "POST",
+        body: new URLSearchParams({ foto: c.toDataURL("image/jpeg", 0.85) }),
+      });
+      if (!r.ok) throw 0;
+      const antes = onde && !t.value.slice(0, onde).endsWith("\n\n") ? "\n\n" : "";
+      t.setRangeText(`${antes}![Foto](/fotos/${await r.text()})\n\n`, onde, onde, "end");
+      dizfoto.textContent = "Foto colocada. Ela aparece na prévia.";
+      t.focus();
+      mudou = true;
+      atualiza();
+    } catch {
+      dizfoto.textContent = "Não consegui usar essa foto. Tente um arquivo JPG ou PNG.";
+    }
+  });
+
   /* botões de formatação do texto */
   document.getElementById("ferramentas")?.addEventListener("click", (e) => {
     const b = e.target.closest("button"),
       t = f.texto;
-    if (!b) return;
+    if (!b || b.id) return;
     let { selectionStart: i, selectionEnd: j, value: v } = t;
     if (b.dataset.linha) {
       i = v.lastIndexOf("\n", i - 1) + 1;
@@ -366,12 +396,7 @@ function iniciar() {
     const a = e.target.files[0];
     if (!a) return;
     try {
-      const m = await createImageBitmap(a),
-        k = Math.min(1, 700 / Math.max(m.width, m.height)),
-        c = el("canvas");
-      c.width = m.width * k;
-      c.height = m.height * k;
-      c.getContext("2d").drawImage(m, 0, 0, c.width, c.height);
+      const c = await diminui(a, 700);
       for (const n of ["novaCapa", "ref"]) f.elements[n].value = "";
       f.capaPropria.value = capa = c.toDataURL("image/jpeg", 0.86);
       f.tom.value = tom(c);
@@ -384,6 +409,19 @@ function iniciar() {
     }
   });
   atualiza();
+}
+
+async function diminui(arquivo, lado) {
+  const m = await createImageBitmap(arquivo),
+    k = Math.min(1, lado / Math.max(m.width, m.height)),
+    c = el("canvas");
+  c.width = m.width * k;
+  c.height = m.height * k;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; // fundo das imagens transparentes
+  x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(m, 0, 0, c.width, c.height);
+  return c;
 }
 
 function tom(img) {
