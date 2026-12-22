@@ -3,6 +3,20 @@
 A versão principal tem o número puro (0.12); o instalador do Windows, de teste, leva um W (0.12W).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+## 0.14.2 (22/12/2026)
+
+- Trazer o diário pela nuvem num computador novo: não baixa mais tudo duas vezes (uma para conferir a senha, outra ao
+  ligar a sincronização).
+- Uma tentativa de cada vez: clicar de novo enquanto a primeira ainda trabalha mostra "Trazendo o seu diário..." e
+  espera, em vez de dar "nome ou senha errados" enquanto a primeira conecta por trás.
+
+## 0.14.1 (22/12/2026)
+
+- Primeiro acesso: **Trazer de um arquivo exportado** (.meudiario com nome, senha e código de segurança), além de trazer
+  pela nuvem.
+- Sincronização mais rápida: a primeira conexão baixa só o diário (antes baixava também o instalador de ~50 MB) e vários
+  arquivos vão ao mesmo tempo. O instalador novo só é baixado quando há versão mais nova, em segundo plano.
+
 ## 0.14 (22/12/2026)
 
 - **Atualizações e versões**, em Ajustes: procurar versões novas no modo automático (quando o diário fica parado),

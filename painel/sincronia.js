@@ -67,8 +67,15 @@ export async function atualizacaoPronta() {
   const [nova] = await versoesGuardadas();
   return nova && maisNova(nova.versao, await versaoInstalada()) ? nova : null;
 }
-async function prepararAtualizacao(c, chave, lista) {
-  if (process.platform !== "win32") return;
+// Roda em segundo plano (não segura a sincronização): baixa e guarda a versão mais nova, uma vez.
+let preparando = null;
+function prepararAtualizacao(c, chave, lista) {
+  if (process.platform !== "win32" || preparando) return;
+  preparando = prepara(c, chave, lista)
+    .catch((e) => console.error("Atualização:", e.message))
+    .finally(() => (preparando = null));
+}
+async function prepara(c, chave, lista) {
   const instalada = await versaoInstalada();
   let melhor = null;
   for (const o of lista) {
@@ -76,15 +83,20 @@ async function prepararAtualizacao(c, chave, lista) {
     if (!p || !VERSAO.test(p.versao) || !SHA.test(p.sha256) || !maisNova(p.versao, instalada)) continue;
     if (!melhor || maisNova(p.versao, melhor.p.versao)) melhor = { o, p };
   }
-  if (!melhor || c.atualizacao?.sha256 === melhor.p.sha256) return;
-  const arquivo = path.join(melhor.o.dir, "programa.bin"),
-    s = await fs.stat(arquivo).catch(() => null);
+  if (!melhor) return;
+  const destino = path.join(VERSOES, `${melhor.p.versao}.exe`),
+    ja = await fs.readFile(destino).catch(() => null);
+  if (ja && sha256(ja) === melhor.p.sha256) return; // já guardada
+  const arquivo = path.join(melhor.o.dir, "programa.bin");
+  if (c.remoto)
+    // só agora, que há versão mais nova, o instalador é baixado da nuvem
+    await rclone("copyto", `${c.remoto}/aparelhos/${melhor.o.aparelho}/programa.bin`, arquivo).catch(() => {});
+  const s = await fs.stat(arquivo).catch(() => null);
   if (!s?.isFile() || s.size > MAXIMO_PROGRAMA) return;
   const exe = decifra(chave, await fs.readFile(arquivo));
   if (!exe || sha256(exe) !== melhor.p.sha256) return; // ainda chegando da nuvem, ou não é do diário
   await fs.mkdir(VERSOES, { recursive: true });
-  await escreveArquivo(path.join(VERSOES, `${melhor.p.versao}.exe`), exe);
-  c.atualizacao = { versao: melhor.p.versao, sha256: melhor.p.sha256 };
+  await escreveArquivo(destino, exe);
 }
 async function publicarPrograma(c, chave, minha) {
   const alvo = path.join(minha, "programa.bin"),
@@ -186,8 +198,10 @@ export async function ligar(lugar, { senha, versao, novo = false }) {
     delete c.remoto;
     delete c.servico;
   }
-  // outra nuvem: o que veio da anterior não vale mais
-  if (antes.remoto !== c.remoto || antes.servico !== c.servico) await fs.rm(CACHE, { recursive: true, force: true });
+  // outra nuvem: o que veio da anterior não vale mais. Num computador novo (novo), o que acabou de vir de
+  // contaDaNuvem já é desta nuvem e fica: o rclone só traz o que faltar.
+  if (!novo && (antes.remoto !== c.remoto || antes.servico !== c.servico))
+    await fs.rm(CACHE, { recursive: true, force: true });
   c.aparelho ||= randomBytes(8).toString("hex");
   await baixar(c).catch((e) => {
     throw erro(502, "Não consegui abrir a pasta da nuvem: " + motivo(e));
@@ -292,25 +306,29 @@ async function pedacosLocais() {
 /* ---------- a pasta da nuvem ---------- */
 const base = (c) => (c.remoto ? CACHE : c.pasta);
 const motivo = (e) => String(e.stderr || e.message).split("\n")[0];
+const RAPIDO = ["--transfers", "8", "--checkers", "16"]; // vários arquivos pequenos ao mesmo tempo
 const rclone = (...a) =>
   roda(programaRclone(), a, { timeout: 15 * 60_000, maxBuffer: 2e7, env: ambienteRclone(), windowsHide: true });
 async function baixar(c) {
   if (!c.remoto) return;
   await fs.mkdir(path.join(CACHE, "aparelhos"), { recursive: true });
-  const so = process.platform === "win32" ? [] : ["--exclude", "/*/programa.bin"]; // atualização: só o Windows usa
+  // o instalador (programa.bin, ~50 MB) fica de fora: só é baixado quando é mais novo (prepararAtualizacao)
   await rclone(
     "copy",
     `${c.remoto}/aparelhos`,
     path.join(CACHE, "aparelhos"),
     "--exclude",
     `/${c.aparelho}/**`,
-    ...so,
+    "--exclude",
+    "/*/programa.bin",
+    ...RAPIDO,
   ).catch((e) => {
     if (!/directory not found/i.test(e.stderr || "")) throw e; // pasta ainda vazia na nuvem: nada a trazer
   });
 }
 const enviar = (c) =>
-  c.remoto && rclone("sync", path.join(CACHE, "aparelhos", c.aparelho), `${c.remoto}/aparelhos/${c.aparelho}`);
+  c.remoto &&
+  rclone("sync", path.join(CACHE, "aparelhos", c.aparelho), `${c.remoto}/aparelhos/${c.aparelho}`, ...RAPIDO);
 
 async function lerLimitado(arquivo) {
   const s = await fs.stat(arquivo).catch(() => null);
@@ -353,6 +371,9 @@ async function lerPeca(o, chave, h) {
 // Para entrar num computador novo: abre a chave com a senha e devolve a conta mais nova da nuvem.
 export async function contaDaNuvem(lugar, senha) {
   const c = { ...lugar, aparelho: "-" };
+  // computador novo: começa do zero (nada de uma tentativa anterior com outra nuvem). Depois, ligar() aproveita o que
+  // foi baixado aqui, sem baixar tudo de novo.
+  if (!(await config()).ligada) await fs.rm(CACHE, { recursive: true, force: true });
   await baixar(c).catch((e) => {
     throw erro(502, "Não consegui abrir a pasta da nuvem: " + motivo(e));
   });
@@ -414,7 +435,7 @@ async function juntarTudo(c) {
   const vencedores = new Map(),
     vistos = [];
   const deles = await outros(c, chave);
-  await prepararAtualizacao(c, chave, deles).catch((e) => console.error("Atualização:", e.message));
+  prepararAtualizacao(c, chave, deles);
   for (const o of deles) {
     vistos.push({ nome: String(o.nome || "Outro computador").slice(0, 60), quando: Number(o.quando) || 0 });
     for (const [k, r] of Object.entries(o.pecas)) {

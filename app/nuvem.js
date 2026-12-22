@@ -30,7 +30,7 @@ for (const botao of document.querySelectorAll("[data-nuvem]"))
           () => ({}),
         );
         if (e.pronto) {
-          diz("Conectado ✔ Procurando o seu diário na nuvem. Isso pode levar até um minuto...");
+          diz("Conectado ✔ Trazendo o seu diário da nuvem. Pode levar alguns minutos: não feche esta janela.");
           form.querySelector("[name=servico]").value = botao.dataset.nuvem;
           return form.submit();
         }

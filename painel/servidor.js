@@ -17,7 +17,17 @@ import * as nuvens from "./nuvens.js";
 import { prepararPasta } from "./pastas.js";
 import * as pessoas from "./pessoas.js";
 import * as sincronia from "./sincronia.js";
-import { telaAviso, telaCriar, telaEntrar, telaEsqueci, telaJuntar, telaPerfil } from "./telas-entrada.js";
+import * as pacote from "./pacote.js";
+import {
+  telaAviso,
+  telaCriar,
+  telaEntrar,
+  telaEsqueci,
+  telaJuntar,
+  telaPerfil,
+  telaTrazendo,
+  telaTrazerArquivo,
+} from "./telas-entrada.js";
 
 const PROGRAMA = path.join(path.dirname(fileURLToPath(import.meta.url)), "diario.js"),
   WINDOWS = process.platform === "win32",
@@ -28,6 +38,7 @@ const HOSTS = [`${NOME}:${PORTA}`, NOME_FACIL, `${NOME_FACIL}:${PORTA}`, `localh
 
 /* ---------- um programa por diário, ligado quando a pessoa entra ---------- */
 const ligados = new Map(); // id: { pronto, filho, usado, abertos }
+let trazendo = false; // computador novo: trazendo o diário (da nuvem ou de um arquivo); uma tentativa por vez
 function diarioDe(p) {
   let d = ligados.get(p.id);
   if (!d) {
@@ -146,7 +157,14 @@ async function portaria(req, res, url, noCelular) {
   if (doApp) return entregaApp(doApp, res);
   const eu = await pessoas.quem(req),
     post = req.method === "POST",
-    form = post && /^\/(entrar|criar|sair|perfil|esqueci|juntar)/.test(url.pathname) ? await lerCorpo(req, 5000) : null,
+    form =
+      post && url.pathname === "/trazer-arquivo"
+        ? (await pessoas.todos()).length
+          ? null // só no primeiro acesso: nem lê o corpo
+          : await lerCorpo(req, 210e6)
+        : post && /^\/(entrar|criar|sair|perfil|esqueci|juntar)/.test(url.pathname)
+          ? await lerCorpo(req, 5000)
+          : null,
     pega = (k) => form.get(k) || "";
 
   switch (url.pathname) {
@@ -214,6 +232,8 @@ async function portaria(req, res, url, noCelular) {
         );
       }
       if (!post) return html(200, telaJuntar({}));
+      if (trazendo) return html(202, telaTrazendo()); // já há uma tentativa em andamento: não começa outra
+      trazendo = true;
       try {
         const lugar = pega("servico") ? await nuvens.guardarConexao(pega("servico")) : sincronia.confereLugar(form);
         pessoas.limitar("juntar", 10); // cada tentativa testa a senha na chave da nuvem
@@ -235,6 +255,28 @@ async function portaria(req, res, url, noCelular) {
             situacao: servico && (e.vazia ? "vazia" : e.chegando ? "chegando" : e.codigo === 403 ? "senha" : ""),
           }),
         );
+      } finally {
+        trazendo = false;
+      }
+    }
+    case "/trazer-arquivo": {
+      // só num computador novo, ainda sem nenhum perfil: o arquivo vira o diário e o perfil nasce com o nome e a senha
+      if ((await pessoas.todos()).length || noCelular) return vai("/entrar");
+      if (!post) return html(200, telaTrazerArquivo({}));
+      if (trazendo) return html(202, telaTrazendo());
+      trazendo = true;
+      try {
+        pessoas.limitar("importar", 10); // cada tentativa testa nome, senha e código
+        const dados = new URLSearchParams({ nome: pega("nome"), senha: pega("senha"), repetida: pega("senha") });
+        await pacote.importar(Buffer.from(pega("arquivo"), "base64"), pega("nome"), pega("senha"), pega("codigo"));
+        const p = await pessoas.criar(dados, noCelular);
+        await diarioDe(p).pronto.catch(() => {}); // monta o diário antes de mostrar
+        return await entra(p);
+      } catch (e) {
+        if (!e.codigo) throw e;
+        return html(e.codigo, telaTrazerArquivo({ nome: pega("nome"), aviso: e.message }));
+      } finally {
+        trazendo = false;
       }
     }
     case "/sair":

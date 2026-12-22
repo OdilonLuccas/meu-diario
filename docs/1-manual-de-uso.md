@@ -285,6 +285,9 @@ Quem já tem o OneDrive ou o Google Drive instalado no computador também pode u
 3. Na primeira tela do diário, clique em **Trazer o meu diário**, escreva o seu nome e senha e conecte a mesma nuvem.
    Antes, ligue a sincronização no computador principal: se a nuvem ainda estiver vazia, o Windows avisa "Conectado ✔,
    mas ainda não há nenhum diário lá". Ligue lá, espere aparecer "Última sincronia" e clique em **Tentar de novo**.
+   **Sem sincronização:** na mesma tela, **Trazer de um arquivo exportado** abre um arquivo .meudiario (feito em
+   **Levar o diário**, no outro computador) com o nome, a senha e o código de segurança. Esse jeito não fica
+   sincronizado: é uma cópia daquele momento.
 
 O ícone **Meu Diário** fica na área de trabalho e no menu Iniciar, e o diário liga junto com o Windows.
 

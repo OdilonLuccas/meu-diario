@@ -41,7 +41,7 @@ export const telaCriar = ({ primeiro, aviso, nome, convite }) =>
     `<h1>${primeiro ? "Crie o seu perfil" : "Criar um perfil"}</h1><p>${primeiro ? "Este será o perfil principal. O diário que já existe neste computador fica com ele." : "Você terá um diário só seu, separado dos outros."}</p>${erroEm(aviso)}
 <form method="post" action="/criar"><label>Nome<input name="nome" value="${esc(nome)}" required maxlength="30" autofocus autocomplete="username" autocapitalize="words"></label>
 ${senhas("Senha")}${primeiro ? "" : `<label>Código de convite<input name="convite" value="${esc(convite)}" required maxlength="20" autocomplete="off" autocapitalize="characters"><small>Quem cuida do diário vê o código em Ajustes, Meu perfil.</small></label>`}
-<button>Criar perfil</button></form>${primeiro ? '<section><h2>Já usa o Meu Diário em outro computador?</h2><p>Traga o seu diário pela pasta da nuvem, com o mesmo nome e senha.</p><p><a href="/juntar">Trazer o meu diário</a></p></section>' : '<p>Já tem um? <a href="/entrar">Entrar</a></p>'}`,
+<button>Criar perfil</button></form>${primeiro ? '<section><h2>Já usa o Meu Diário em outro computador?</h2><p>Traga o seu diário com o mesmo nome e senha de lá.</p><p><a href="/juntar">Trazer pela nuvem</a> (fica sincronizado)</p><p><a href="/trazer-arquivo">Trazer de um arquivo exportado</a> (.meudiario, com o código de segurança)</p></section>' : '<p>Já tem um? <a href="/entrar">Entrar</a></p>'}`,
   );
 
 export const telaPerfil = ({ eu, aviso, certo, todos, convite, endereco, envio }) =>
@@ -125,6 +125,43 @@ function depoisDeConectar(servico, situacao, nome) {
 <p>Ou <a href="/juntar">conectar outra conta</a>, ou <a href="/criar">começar um diário novo só neste computador</a>.</p>`;
 }
 
+// Uma tentativa de trazer o diário já está em andamento (por exemplo, clicou de novo enquanto esperava).
+// A página volta sozinha: quando terminar, /juntar leva para Entrar.
+export const telaTrazendo = () =>
+  moldura(
+    "Trazendo o seu diário",
+    `<meta http-equiv="refresh" content="5;url=/juntar"><h1>Trazendo o seu diário...</h1><p>A primeira tentativa ainda está trabalhando. Espere: esta página se atualiza sozinha e, quando terminar, mostra a tela de entrar. Entre com o mesmo nome e senha.</p>`,
+  );
+
+// Primeiro acesso: trazer o diário de um arquivo .meudiario (Levar o diário > Exportar, no outro computador)
+export const telaTrazerArquivo = ({ aviso, nome = "" }) =>
+  moldura(
+    "Trazer de um arquivo",
+    `<h1>Trazer de um arquivo</h1><p>Escolha o arquivo <b>.meudiario</b> exportado no outro computador e digite o nome e a senha de lá e o código de segurança que apareceu na exportação. O seu perfil é criado com esse mesmo nome e senha.</p>${erroEm(aviso)}
+<form method="post" action="/trazer-arquivo" id="trazer"><label>Arquivo<input type="file" accept=".meudiario" required></label><label>Nome<input name="nome" value="${esc(nome)}" required maxlength="30" autocomplete="username"></label><label>Senha<input type="password" name="senha" required maxlength="200" autocomplete="current-password"></label><label>Código de segurança<input name="codigo" required maxlength="40" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" spellcheck="false"></label>
+<input type="hidden" name="arquivo"><button>Trazer o meu diário</button><p class="espera" role="status"></p></form>
+<p><a href="/criar">Voltar</a></p>
+<script>
+const f = document.getElementById("trazer");
+f.addEventListener("submit", async (e) => {
+  if (f.arquivo.value) return;
+  e.preventDefault();
+  const diz = (t) => (f.querySelector(".espera").textContent = t),
+    a = f.querySelector("input[type=file]").files[0];
+  if (!a) return diz("Escolha o arquivo.");
+  if (a.size > 150e6) return diz("Arquivo grande demais.");
+  diz("Abrindo o arquivo... pode levar alguns segundos.");
+  const b = new Uint8Array(await a.arrayBuffer());
+  let s = "";
+  for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
+  f.arquivo.value = btoa(s);
+  f.querySelector("input[type=file]").disabled = true;
+  f.querySelector("button").disabled = true;
+  f.submit();
+});
+</script>`,
+  );
+
 export function telaJuntar({ aviso, nome = "", servico = "", situacao = "" }) {
   if (servico && situacao)
     return moldura("Trazer o meu diário", `<h1>Trazer o meu diário</h1>${depoisDeConectar(servico, situacao, nome)}`);
@@ -133,6 +170,6 @@ export function telaJuntar({ aviso, nome = "", servico = "", situacao = "" }) {
     `<h1>Trazer o meu diário</h1><p>O diário vem da nuvem que você conectou no outro computador. Use o mesmo nome e senha de lá.</p>${erroEm(aviso)}
 <form method="post" action="/juntar" data-base="/juntar"><label>Nome<input name="nome" value="${esc(nome)}" required maxlength="30" autocomplete="username"></label><label>Senha<input type="password" name="senha" required maxlength="200" autocomplete="current-password"></label>
 <p><strong>Onde está o diário?</strong> O botão abre uma aba para você entrar na conta e permitir.</p>${botoesNuvem()}</form>
-<p><a href="/criar">Voltar</a></p>`,
+<p>Tem um arquivo exportado? <a href="/trazer-arquivo">Trazer de um arquivo</a>. <a href="/criar">Voltar</a></p>`,
   );
 }
