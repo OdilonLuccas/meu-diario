@@ -1,4 +1,5 @@
 // O manual dentro do blog (Ajustes, Manual). Os textos ficam na pasta docs, e as imagens também.
+import { rotulo, versaoInstalada } from "./sincronia.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import MarkdownIt from "markdown-it";
@@ -39,10 +40,11 @@ export async function paginaManual(q) {
       .render(texto)
       .replace(/src="([\w-]+\.png)"/g, 'src="/painel/manual/$1" loading="lazy"')
       .replace(/href="([1-4])-[\w-]+\.md/g, 'href="/painel/manual?parte=$1');
+  const versao = rotulo(await versaoInstalada());
   return casca(
     PARTES[n][1],
-    `<nav class="partes" aria-label="Manuais">${PARTES.map(([a, nome], i) => `<a href="/painel/manual?parte=${a[0]}"${i === n ? ' aria-current="page"' : ""}>${nome}</a>`).join("")}</nav>
-<div class="manual"><nav class="indice" aria-label="Nesta página">${indice.map((t) => `<a href="#${esc(endereco(t))}">${esc(t)}</a>`).join("")}</nav><article class="texto">${corpo}</article></div>`,
+    `<p class="versao-app">Meu Diário ${esc(versao)}</p><nav class="partes" aria-label="Manuais">${PARTES.map(([a, nome], i) => `<a href="/painel/manual?parte=${a[0]}"${i === n ? ' aria-current="page"' : ""}>${nome}</a>`).join("")}</nav>
+<div class="manual"><nav class="indice" aria-label="Nesta página">${indice.map((t) => `<a href="#${esc(endereco(t))}">${esc(t)}</a>`).join("")}<button type="button" class="leve" onclick="localStorage.removeItem('dicas-fechadas');this.textContent='As dicas voltam no diário.'">Mostrar as dicas de novo</button></nav><article class="texto">${corpo}</article></div>`,
     "ajustes",
   );
 }

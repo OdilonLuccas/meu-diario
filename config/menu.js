@@ -102,14 +102,59 @@ const ITENS = [
     somar: [["web", "Adicionar link"]],
   },
 ];
-const AJUSTES = [
-  ["aparencia", "Aparência"],
-  ["lixeira", "Lixeira"],
-  ["copia", "Cópia de segurança"],
-  ["lembrete", "Lembrete"],
-  ["celular", "Usar no celular"],
-  ["manual", "Manual"],
+// Os ajustes, em grupos. Cada item: [endereço, nome, frase da página "Todos os ajustes", só do perfil principal?, só no Linux?]
+export const GRUPOS_AJUSTES = [
+  [
+    "Conta e aparência",
+    [
+      ["perfil", "Meu perfil", "Nome, senha, e-mail de recuperação e sair sozinho."],
+      ["aparencia", "Aparência", "Cores, letras, tamanho, claro ou escuro e o nome do blog."],
+    ],
+  ],
+  [
+    "Meus dados",
+    [
+      ["relatorio", "Relatório do mês", "Como foi o seu hábito no mês, comparado com o anterior."],
+      ["exportar", "Exportar para PDF", "Os textos de um período num arquivo para guardar ou imprimir."],
+      ["pacote", "Levar o diário", "Nuvem, online ou arquivo trancado: as maneiras de ter o diário em outro lugar."],
+    ],
+  ],
+  [
+    "Proteção",
+    [
+      ["copia", "Cópia de segurança", "As cópias de cada dia e o Voltar para esta."],
+      ["lixeira", "Lixeira", "O que foi apagado, para trazer de volta."],
+      ["sincronia", "Sincronização", "O diário igual em todos os computadores, pela nuvem.", true],
+    ],
+  ],
+  [
+    "Avisos e acesso",
+    [
+      ["lembrete", "Lembrete", "Um aviso por dia na tela, se você ainda não escreveu.", true, true],
+      ["celular", "Celular e outros PCs", "Abrir o diário de longe, pelo Tailscale.", true, true],
+    ],
+  ],
+  [
+    "Sistema e ajuda",
+    [
+      [
+        "versoes",
+        "Atualizações e versões",
+        "Procurar versões novas, sozinho ou quando você mandar, e qual versão usar.",
+        true,
+      ],
+      ["manual", "Manual", "Como usar cada parte do diário, com imagens."],
+    ],
+  ],
 ];
+// Os grupos que valem para quem está usando (perfil principal ou não; Linux ou Windows), sem grupos vazios.
+export const gruposAjustes = () =>
+  GRUPOS_AJUSTES.map(([g, itens]) => [
+    g,
+    itens.filter(
+      ([, , , dono, linux]) => (!dono || process.env.BLOG_DONO !== "0") && (!linux || process.platform !== "win32"),
+    ),
+  ]).filter(([, itens]) => itens.length);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export function menu(site, atual, edicao, base = "") {
   const links = (i) =>
@@ -131,6 +176,15 @@ export function menu(site, atual, edicao, base = "") {
         : `<details class="somar"><summary class="botao">Adicionar</summary><div class="caixinha">${aqui.somar.map(([u, n]) => `<a href="${PAINEL}/${u}">${n}</a>`).join("")}</div></details>`;
   return `<header class="barra"><div class="largura"><a class="nomeblog" href="${base}/">${esc(site.titulo)}</a>
 <nav aria-label="Principal">${ITENS.map((i) => `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""}>${ic(`<path d="${i.d}"/>`)}<span>${i.nome}</span></a><div class="caixinha">${links(i).join("")}</div></div>`).join("")}</nav>
-${edicao ? `<div class="ferramentaria"><a href="${PAINEL}/procurar">${ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')}<span>Buscar</span></a><details class="somar"><summary>${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}<span>Ajustes</span></summary><div class="caixinha">${AJUSTES.map(([u, n]) => `<a href="${PAINEL}/${u}">${n}</a>`).join("")}</div></details></div>` : ""}</div></header>
+${
+  edicao
+    ? `<div class="ferramentaria"><a href="${PAINEL}/procurar">${ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')}<span>Buscar</span></a><details class="somar"><summary>${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}<span>Ajustes</span></summary><div class="caixinha ajustes">${gruposAjustes()
+        .map(
+          ([g, itens]) =>
+            `<div class="grupo"><p>${g}</p>${itens.map(([u, n]) => `<a href="${PAINEL}/${u}">${n}</a>`).join("")}</div>`,
+        )
+        .join("")}<a class="todos" href="${PAINEL}/ajustes">Todos os ajustes</a></div></details></div>`
+    : ""
+}</div></header>
 ${aqui ? `<div class="sub"><div class="largura"><nav aria-label="Dentro de ${aqui.nome}">${links(aqui).join("")}${edicao ? `<a class="organizar" href="${PAINEL}/${aqui.tipo}/lista">Organizar lista</a>` : ""}</nav>${somar}</div></div>` : ""}`;
 }

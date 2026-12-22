@@ -1,5 +1,6 @@
 // As telas do painel: a moldura, os formulários de adicionar e editar e a lista de organizar.
 import { estilo } from "../config/aparencia.js";
+import { ICONE } from "../config/icone.js";
 import { menu } from "../config/menu.js";
 import { agora, erro, esc, lerDados } from "./comum.js";
 import { listar } from "./dados.js";
@@ -28,17 +29,9 @@ function campo(c, v) {
 export const casca = async (titulo, corpo, atual) => {
   const site = await lerDados("site").catch(() => ({ titulo: "Blog" }));
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(titulo)} · Edição</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231f6f5c' d='M4 6h7v22H4z'/%3E%3Cpath fill='%23e0a526' d='M12 3h7v25h-7z'/%3E%3Cpath fill='%23c2476b' d='M20 9h7v19h-7z'/%3E%3C/svg%3E"><style id="cores">${estilo(site)}</style><link rel="stylesheet" href="/blog/css/estilo.css"><link rel="stylesheet" href="/blog/css/ambientes.css"><link rel="stylesheet" href="/blog/css/musica.css"></head><body class="painel">
-${menu(site, atual, true, "/blog")}<main class="largura">${corpo}</main></body></html>`;
+<title>${esc(titulo)} · Edição</title><link rel="icon" href="${ICONE}"><style id="cores">${estilo(site)}</style><link rel="stylesheet" href="/blog/css/estilo.css"><link rel="stylesheet" href="/blog/css/ambientes.css"><link rel="stylesheet" href="/blog/css/musica.css"></head><body class="painel">
+${menu(site, atual, true, "/blog")}<main class="largura">${corpo}</main><script src="/blog/js/dicas.js" defer data-so-avisos></script></body></html>`;
 };
-// A única tela que o celular vê antes da senha. Não mostra nada do diário.
-export async function telaEntrar(aviso) {
-  const site = await lerDados("site").catch(() => ({}));
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Entrar</title><style>${estilo(site)}
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:1.25rem;background:var(--fundo);color:var(--tinta);font:1.1rem/1.5 system-ui,sans-serif}
-form{width:100%;max-width:22rem;display:grid;gap:1rem}h1{margin:0}p{margin:0}label{display:grid;gap:.4rem}input,button{font:inherit;padding:.8rem 1rem;border-radius:8px;border:1.5px solid var(--suave);background:var(--papel);color:inherit}button{background:var(--acao);color:var(--sobre-acao);border:0;font-weight:600}</style></head>
-<body><form method="post" action="/entrar"><h1>Entrar</h1>${aviso ? `<p role="alert">${esc(aviso)}</p>` : ""}<label>Senha<input type="password" name="senha" required autofocus autocomplete="current-password"></label><button>Entrar</button></form></body></html>`;
-}
 const botaoApagar = (tipo, id) =>
   `<form method="post" action="/painel/${tipo}/apagar"><input type="hidden" name="id" value="${esc(id)}"><button class="leve" data-apagar>Apagar</button></form>`;
 const voltar = (t) => `<a class="voltar" href="${t.ver}">Voltar para ${t.pagina}</a>`;

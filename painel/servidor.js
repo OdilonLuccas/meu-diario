@@ -1,270 +1,359 @@
-// Liga o blog neste computador: mostra as páginas e recebe o que é salvo. Só responde aqui (127.0.0.1).
-// O celular entra por outra porta, sempre com senha (celular.js).
-import fs from "node:fs/promises";
+// A portaria do blog: confere quem entrou e leva cada pessoa ao próprio diário (diario.js).
+// Cada diário é um programa separado, que só enxerga a pasta da pessoa e só atende a portaria.
+// Responde apenas neste computador (127.0.0.1). O celular usa a outra porta, pelo Tailscale (celular.js).
+import { fork } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
-import { ENDERECO, NOME, PORTA } from "../config/endereco.js";
-import { baixar, buscar } from "./buscar.js";
-import * as celular from "./celular.js";
-import { agora, erro, esc, RAIZ } from "./comum.js";
-import { copiar } from "./copia.js";
-import { apagar, salvar, salvarAparencia, salvarFoto, salvarLeitura, salvarRapido, somarOuvido } from "./dados.js";
-import { restaurar } from "./lixeira.js";
-import { avisar, desligarLembrete, ligarLembrete } from "./lembrete.js";
-import { montar, naFila, PREVIA } from "./montar.js";
-import { naPagina } from "./na-pagina.js";
-import { guardarPendente, tirarPendente } from "./pendente.js";
-import { paginaAparencia } from "./tela-aparencia.js";
-import { paginaEscrever } from "./tela-escrever.js";
-import { imagemDoManual, paginaManual } from "./tela-manual.js";
-import { casca, pagina, paginaLista, telaEntrar } from "./telas.js";
-import { paginaCelular, paginaCopia, paginaLembrete, paginaLixeira, paginaProcurar } from "./telas-extras.js";
-import { NA_PAGINA, TEM_CAPA, TIPOS } from "./tipos.js";
+import { fileURLToPath } from "node:url";
+import { enderecoAtual, NOME, NOME_FACIL, PORTA } from "../config/endereco.js";
+import { arquivoDoApp, entregaApp } from "./app.js";
+import { hostDoCelular, PORTA_CELULAR } from "./celular.js";
+import { erro, lerCorpo } from "./comum.js";
+import * as email from "./email.js";
+import * as nuvens from "./nuvens.js";
+import { prepararPasta } from "./pastas.js";
+import * as pessoas from "./pessoas.js";
+import * as sincronia from "./sincronia.js";
+import { telaAviso, telaCriar, telaEntrar, telaEsqueci, telaJuntar, telaPerfil } from "./telas-entrada.js";
 
-const HOSTS = [`${NOME}:${PORTA}`, `localhost:${PORTA}`, `127.0.0.1:${PORTA}`];
-// Arquivos que as telas do painel pedem ao navegador.
-const SCRIPTS = {
-  "aparencia.js": "config/aparencia.js",
-  "aparencia-ao-vivo.js": "painel/navegador/aparencia-ao-vivo.js",
-  "editor.js": "painel/navegador/editor.js",
-  "escrever.js": "painel/navegador/escrever.js",
-  "imagem.js": "painel/navegador/imagem.js",
-  "turndown.js": "node_modules/turndown/lib/turndown.browser.es.js",
-};
-const TELAS = {
-  aparencia: paginaAparencia,
-  procurar: paginaProcurar,
-  lixeira: paginaLixeira,
-  copia: paginaCopia,
-  celular: paginaCelular,
-  lembrete: paginaLembrete,
-  manual: paginaManual,
-};
-const MIME = {
-  ".js": "text/javascript; charset=utf-8",
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".woff2": "font/woff2",
-  ".jpg": "image/jpeg",
-  ".png": "image/png",
-  ".webp": "image/webp",
-};
+const PROGRAMA = path.join(path.dirname(fileURLToPath(import.meta.url)), "diario.js"),
+  WINDOWS = process.platform === "win32",
+  SOQUETES = fs.mkdtempSync(path.join(os.tmpdir(), "meudiario-")), // só este usuário do computador abre
+  PARADO = 30 * 60_000, // sem uso por esse tempo, o diário de quem não é o dono descansa
+  SENHA_INTERNA = randomBytes(32).toString("hex"); // só a portaria fala com os diários
+const HOSTS = [`${NOME}:${PORTA}`, NOME_FACIL, `${NOME_FACIL}:${PORTA}`, `localhost:${PORTA}`, `127.0.0.1:${PORTA}`];
 
-async function lerCorpo(req, limite = 2e6) {
-  const partes = [];
-  let n = 0;
-  for await (const p of req) {
-    if ((n += p.length) > limite) throw erro(413, "Texto grande demais.");
-    partes.push(p);
+/* ---------- um programa por diário, ligado quando a pessoa entra ---------- */
+const ligados = new Map(); // id: { pronto, filho, usado, abertos }
+function diarioDe(p) {
+  let d = ligados.get(p.id);
+  if (!d) {
+    d = { usado: Date.now(), abertos: 0, dono: p.dono };
+    ligados.set(p.id, d);
+    d.pronto = liga(p, d);
+    d.pronto.catch(() => ligados.get(p.id) === d && ligados.delete(p.id));
   }
-  return new URLSearchParams(Buffer.concat(partes).toString("utf8"));
+  d.usado = Date.now();
+  return d;
+}
+async function liga(p, d) {
+  const pasta = await prepararPasta(p),
+    soquete = WINDOWS // no Windows, o caminho entre os programas é um "pipe" com nome
+      ? `\\\\.\\pipe\\meudiario-${path.basename(SOQUETES)}-${p.id}`
+      : path.join(SOQUETES, `${p.id}.sock`);
+  if (!WINDOWS) fs.rmSync(soquete, { force: true });
+  d.filho = fork(PROGRAMA, {
+    cwd: pasta,
+    env: {
+      ...process.env,
+      BLOG_PASTA: pasta,
+      BLOG_SOQUETE: soquete,
+      BLOG_DONO: p.dono ? "1" : "0",
+      BLOG_INTERNA: SENHA_INTERNA,
+    },
+  });
+  d.filho.on("exit", () => ligados.get(p.id) === d && ligados.delete(p.id));
+  // a senha ou o nome mudaram em outro computador (sincronia)
+  d.filho.on("message", (m) => p.dono && m?.conta && sincronia.contaValida(m.conta) && pessoas.aplicarConta(m.conta));
+  await new Promise((ok, falha) => {
+    d.filho.once("message", ok);
+    d.filho.once("error", falha);
+    d.filho.once("exit", () => falha(new Error("O diário não ligou.")));
+  });
+  return soquete;
+}
+setInterval(() => {
+  for (const [id, d] of ligados)
+    if (!d.dono && !d.abertos && Date.now() - d.usado > PARADO) {
+      ligados.delete(id);
+      d.filho?.kill();
+    }
+}, 60_000).unref();
+function termina() {
+  for (const d of ligados.values()) d.filho?.kill();
+  fs.rmSync(SOQUETES, { recursive: true, force: true });
+  process.exit();
+}
+process.on("SIGTERM", termina).on("SIGINT", termina);
+
+async function leva(p, req, res, noCelular) {
+  const d = diarioDe(p);
+  const soquete = await d.pronto;
+  const cabecalhos = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !/^(x-blog-|cookie$)/.test(k)));
+  if (noCelular) cabecalhos["x-blog-celular"] = "1";
+  cabecalhos["x-blog-interna"] = SENHA_INTERNA;
+  d.abertos++;
+  await new Promise((ok, falha) => {
+    const ida = http.request(
+      { socketPath: soquete, method: req.method, path: req.url, headers: cabecalhos },
+      (volta) => {
+        res.writeHead(volta.statusCode, { ...volta.headers, ...res.getHeaders() });
+        volta.pipe(res);
+        volta.on("end", ok).on("error", falha);
+      },
+    );
+    ida.on("error", falha);
+    res.on("close", () => {
+      ida.destroy();
+      ok();
+    });
+    req.pipe(ida);
+  }).finally(() => {
+    d.abertos--;
+    d.usado = Date.now();
+  });
 }
 
-let montadoEm = agora().slice(0, 10);
-const primeira = naFila(montar).catch((e) => console.error(e));
-let desatualizada = false; // há tempo ouvido que a Retrospectiva ainda não mostra
-
-// Pedidos que não são um simples "salvar". Devolvem para onde ir, ou nada se não for um deles.
-async function outrosPedidos(caminho, req) {
-  const form = () => lerCorpo(req);
-  switch (caminho) {
-    case "/painel/lixeira/restaurar": {
-      const arquivo = (await form()).get("arquivo");
-      await naFila(async () => {
-        await restaurar(arquivo);
-        await montar();
-      });
-      return "/painel/lixeira?ok=restaurado";
-    }
-    case "/painel/copia":
-      await lerCorpo(req);
-      await naFila(copiar);
-      return "/painel/copia";
-    case "/painel/diario/rapido": {
-      const f = await form();
-      await naFila(async () => {
-        await salvarRapido(f);
-        await montar();
-      });
-      return "/blog/?ok=salvo";
-    }
-    case "/painel/diario/descartar": {
-      const id = (await form()).get("id");
-      await naFila(() => tirarPendente(id));
-      return `/painel/diario${id ? `?editar=${encodeURIComponent(id)}` : ""}`;
-    }
-    case "/painel/lembrete/ligar":
-      await ligarLembrete((await form()).get("hora") || "");
-      return "/painel/lembrete?ok=ligado";
-    case "/painel/lembrete/desligar":
-      await desligarLembrete();
-      return "/painel/lembrete?ok=desligado";
-    case "/painel/lembrete/testar":
-      avisar().catch((e) => console.error(e.message));
-      return "/painel/lembrete?ok=teste";
-    case "/painel/celular/senha": {
-      const f = await form();
-      await celular.criarSenha(f.get("senha") || "", f.get("repetida") || "");
-      return "/painel/celular?ok=senha";
-    }
-    case "/painel/celular/ligar":
-      await celular.ligar();
-      return "/painel/celular?ok=ligado";
-    case "/painel/celular/desligar":
-      await celular.desligar();
-      return "/painel/celular?ok=desligado";
-  }
+// A conta do perfil principal mudou aqui: a sincronia leva aos outros computadores logo.
+const avisaDono = (p) => p.dono && ligados.get(p.id)?.filho?.send("sincronizar");
+// A chave do diário na nuvem passa a abrir com a senha nova.
+async function senhaMudou(p, senha) {
+  if (!p.dono) return;
+  await sincronia.trancarChave(senha, p.versao).catch((e) => console.error("Sincronia:", e.message));
+  avisaDono(p);
 }
 
-const responde = (noCelular) => async (req, res) => {
+// O diário do perfil principal fica ligado desde o começo: é ele que sincroniza, mesmo sem ninguém dentro.
+pessoas.todos().then((t) => {
+  const dono = t.find((p) => p.dono);
+  if (dono) diarioDe(dono).pronto.catch((e) => console.error(e.message));
+});
+
+/* ---------- a entrada ---------- */
+// Só caminhos do próprio blog, para o endereço não levar a outro site.
+const destino = (ir) => (/^\/(blog|painel)(\/|$)/.test(ir || "") ? ir : "/blog/");
+
+async function portaria(req, res, url, noCelular) {
   const html = (codigo, h) =>
     res
-      .writeHead(codigo, { "Content-Type": MIME[".html"], "Cache-Control": "no-store" })
-      .end(h.replaceAll(ENDERECO + "/painel", "/painel")); // serve em qualquer endereço, também no celular
-  const texto = (codigo, t = "") =>
-    res.writeHead(codigo, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }).end(t);
+      .writeHead(codigo, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Frame-Options": "SAMEORIGIN",
+      })
+      .end(h);
   const vai = (p) => res.writeHead(303, { Location: p }).end();
-  try {
-    // Impede que outros sites abertos no navegador leiam ou alterem o diário.
-    const hosts = noCelular ? [celular.hostDoCelular()].filter(Boolean) : HOSTS;
-    if (!hosts.includes(req.headers.host)) return texto(403, "Endereço não permitido.");
-    const daqui = hosts.some((h) => req.headers.origin === `${noCelular ? "https" : "http"}://${h}`);
-    const url = new URL(req.url, "http://localhost");
-    if (noCelular && req.method === "POST" && daqui && url.pathname === "/entrar")
+  const json = (o) =>
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(o));
+  const entra = async (p, ir) => {
+    res.setHeader("Set-Cookie", await pessoas.entrada(p, noCelular));
+    vai(destino(ir));
+  };
+  const doApp = req.method === "GET" && arquivoDoApp(url.pathname);
+  if (doApp) return entregaApp(doApp, res);
+  const eu = await pessoas.quem(req),
+    post = req.method === "POST",
+    form = post && /^\/(entrar|criar|sair|perfil|esqueci|juntar)/.test(url.pathname) ? await lerCorpo(req, 5000) : null,
+    pega = (k) => form.get(k) || "";
+
+  switch (url.pathname) {
+    case "/criar": {
+      const primeiro = !(await pessoas.todos()).length;
+      if (!post) return html(200, telaCriar({ primeiro, convite: url.searchParams.get("convite") }));
       try {
-        const entrada = await celular.entrar((await lerCorpo(req, 2000)).get("senha") || "");
-        return res.writeHead(303, { Location: "/blog/", "Set-Cookie": entrada }).end();
+        return await entra(await pessoas.criar(form, noCelular));
       } catch (e) {
         if (!e.codigo) throw e;
-        return html(e.codigo, await telaEntrar(e.message));
+        return html(e.codigo, telaCriar({ primeiro, aviso: e.message, nome: pega("nome"), convite: pega("convite") }));
       }
-    if (noCelular && !celular.entrou(req)) return html(401, await telaEntrar());
-    if (noCelular && req.method === "POST" && daqui && url.pathname === "/sair")
-      return res.writeHead(303, { Location: "/", "Set-Cookie": celular.SAIR }).end();
-    if (!noCelular && req.method === "GET" && req.headers.host !== HOSTS[0])
-      return vai(ENDERECO + url.pathname + url.search); // endereço antigo leva ao novo
-    const [, area, tipo, acao] = url.pathname.split("/");
-    const leitura = tipo === "metas" && acao === "leitura";
-    const fala = Object.hasOwn(NA_PAGINA, tipo || "") && NA_PAGINA[tipo].includes(acao);
-    const cara = area === "painel" && tipo === "aparencia" && !acao;
-    if (req.method === "POST") {
-      if (!daqui) throw erro(403, "Origem não permitida.");
-      if (noCelular && ["celular", "lembrete"].includes(tipo)) throw erro(403, "Isso só muda no computador.");
-      if (url.pathname === "/painel/ouvir") {
-        const form = await lerCorpo(req, 2000);
-        await naFila(async () => {
-          if (await somarOuvido(form)) desatualizada = true;
-        });
-        return texto(204);
+    }
+    case "/entrar": {
+      const todos = await pessoas.todos();
+      if (!todos.length) return vai("/criar");
+      const nomes = noCelular ? [] : todos.map((p) => p.nome), // a lista de nomes só aparece no computador
+        ir = post ? pega("ir") : url.searchParams.get("ir");
+      if (!post) return eu ? vai(destino(ir)) : html(200, telaEntrar({ nomes, ir }));
+      try {
+        return await entra(await pessoas.entrar(pega("nome"), pega("senha")), ir);
+      } catch (e) {
+        if (!e.codigo) throw e;
+        return html(e.codigo, telaEntrar({ nomes, ir, nome: pega("nome"), aviso: e.message }));
       }
-      if (url.pathname === "/painel/diario/guardar") {
-        const form = await lerCorpo(req);
-        await naFila(() => guardarPendente(form));
-        return texto(204);
+    }
+    case "/esqueci":
+    case "/esqueci/codigo": {
+      const nomes = noCelular ? [] : (await pessoas.todos()).map((p) => p.nome);
+      if (!post) return html(200, telaEsqueci({ nomes }));
+      try {
+        if (url.pathname === "/esqueci") {
+          const { p, codigo } = await pessoas.pedirCodigo(pega("nome"));
+          await email.enviar(
+            p.email,
+            `Código do Meu Diário: ${codigo}`,
+            `Olá, ${p.nome}.\n\nO seu código para criar uma senha nova no Meu Diário é: ${codigo}\n\nEle vale por 15 minutos. Se não foi você que pediu, ignore este e-mail: a senha continua a mesma.`,
+          );
+          return html(200, telaEsqueci({ etapa: "codigo", nome: p.nome, mascara: email.disfarca(p.email) }));
+        }
+        const p = await pessoas.trocarComCodigo(pega("nome"), pega("codigo"), pega("senha"), pega("repetida"));
+        await senhaMudou(p, pega("senha"));
+        return await entra(p);
+      } catch (e) {
+        if (!e.codigo) throw e;
+        const etapa = url.pathname === "/esqueci" ? "nome" : "codigo",
+          p = (await pessoas.todos()).find((x) => x.nome === pega("nome"));
+        const mascara = etapa === "codigo" && p ? email.disfarca(await pessoas.emailDe(p.id)) : "";
+        return html(e.codigo, telaEsqueci({ etapa, nome: pega("nome"), aviso: e.message, mascara, nomes }));
       }
-      if (url.pathname === "/painel/diario/foto") {
-        const form = await lerCorpo(req, 6e6);
-        return texto(200, await salvarFoto(form));
+    }
+    case "/juntar":
+    case "/juntar/conectar":
+    case "/juntar/espera": {
+      // só num computador novo, ainda sem nenhum perfil
+      if ((await pessoas.todos()).length || noCelular) return vai("/entrar");
+      if (url.pathname === "/juntar/espera") return json(nuvens.espera());
+      if (url.pathname === "/juntar/conectar") {
+        if (!post) return vai("/juntar");
+        return json(
+          await nuvens.comecar(pega("servico")).then(
+            (u) => ({ url: u }),
+            (e) => ({ erro: e.message }),
+          ),
+        );
       }
-      const destino = await outrosPedidos(url.pathname, req);
-      if (destino) return vai(destino);
-      if (
-        !cara &&
-        (area !== "painel" || !Object.hasOwn(TIPOS, tipo) || (acao && acao !== "apagar" && !leitura && !fala))
-      )
-        throw erro(404, "Página não encontrada.");
-      const form = await lerCorpo(req);
-      const feito = await naFila(async () => {
-        const r = await (fala
-          ? naPagina(tipo, form, acao)
-          : cara
-            ? salvarAparencia(form)
-            : leitura
-              ? salvarLeitura(form)
-              : acao
-                ? apagar(tipo, form.get("id"))
-                : salvar(tipo, form));
-        if (tipo === "diario") await tirarPendente(form.get("id")); // já está salvo
-        await montar();
-        return r;
-      });
-      return vai(
-        acao === "apagar"
-          ? `/painel/${tipo}/lista?ok=apagado`
-          : tipo === "diario" && feito
-            ? `/blog/posts/${encodeURIComponent(feito.replace(/\.md$/, ""))}/?ok=salvo`
-            : `${cara ? "/blog/" : TIPOS[tipo].ver}?ok=salvo${leitura ? "#cleitura" : feito && !cara ? `#c${feito}` : ""}`,
+      if (!post) return html(200, telaJuntar({}));
+      try {
+        const lugar = pega("servico") ? await nuvens.guardarConexao(pega("servico")) : sincronia.confereLugar(form);
+        pessoas.limitar("juntar", 10); // cada tentativa testa a senha na chave da nuvem
+        const conta = await sincronia.contaDaNuvem(lugar, pega("senha"));
+        await pessoas.conferirConta(conta, pega("nome"), pega("senha"));
+        await sincronia.ligar(lugar, { novo: true, senha: pega("senha"), versao: conta.versao });
+        const p = await pessoas.criarDeConta(conta);
+        await diarioDe(p).pronto.catch(() => {}); // traz o diário antes de mostrar
+        return await entra(p);
+      } catch (e) {
+        if (!e.codigo) throw e;
+        const servico = nuvens.SERVICOS[pega("servico")] ? pega("servico") : "";
+        return html(
+          e.codigo,
+          telaJuntar({
+            nome: pega("nome"),
+            aviso: e.message,
+            servico,
+            situacao: servico && (e.vazia ? "vazia" : e.chegando ? "chegando" : e.codigo === 403 ? "senha" : ""),
+          }),
+        );
+      }
+    }
+    case "/sair":
+      if (!post) return vai("/perfil");
+      res.setHeader("Set-Cookie", pessoas.saida(noCelular));
+      return vai("/entrar");
+  }
+  if (!eu) {
+    if (req.method !== "GET") throw erro(401, "Sua entrada terminou. Entre de novo em outra aba e tente outra vez.");
+    const pagina = /text\/html/.test(req.headers.accept || "") || req.headers["accept"] === "*/*";
+    if (!pagina) throw erro(401, "Entre primeiro.");
+    return vai(`/entrar?ir=${encodeURIComponent(url.pathname === "/" ? "/blog/" : url.pathname + url.search)}`);
+  }
+  if (eu.renovar) res.setHeader("Set-Cookie", await pessoas.entrada(eu, noCelular));
+  if (url.pathname === "/painel/perfil") return vai("/perfil");
+  if (/^\/perfil(\/|$)/.test(url.pathname)) {
+    const mostra = async (codigo, aviso, certo) =>
+      html(
+        codigo,
+        telaPerfil({
+          eu: {
+            ...eu,
+            nome: (await pessoas.todos()).find((p) => p.id === eu.id).nome,
+            email: await pessoas.emailDe(eu.id),
+          },
+          envio: eu.dono && !noCelular && (await email.envio()),
+          aviso,
+          certo,
+          todos: eu.dono && (await pessoas.todos()),
+          convite: eu.dono && (await pessoas.convite()),
+          endereco: enderecoAtual(),
+        }),
       );
-    }
-    if (url.pathname === "/") return vai("/blog/");
-    if (area === "painel") {
-      if (!tipo) return vai("/painel/diario");
-      if (Object.hasOwn(TELAS, tipo) && !acao) return html(200, await TELAS[tipo](url.searchParams, noCelular));
-      if (tipo === "buscar") {
-        const t = url.searchParams.get("tipo"),
-          q = (url.searchParams.get("q") || "").trim().slice(0, 200);
-        if (!TEM_CAPA.includes(t) || !q) throw erro(400, "Busca inválida.");
-        const r = await buscar(t, q, url.searchParams.get("formato")).catch((e) => {
-          console.error(e.message);
-          throw erro(e.status === 429 ? 429 : 502, "A busca não respondeu.");
-        });
-        return res
-          .writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" })
-          .end(JSON.stringify(r));
+    if (!post)
+      return mostra(
+        200,
+        {
+          nome: "Nome mudado.",
+          senha: "Senha trocada.",
+          email: "E-mail guardado.",
+          inativo: "Pronto.",
+          envio: "Pronto: este computador envia os códigos.",
+          semenvio: "Envio desligado.",
+        }[url.searchParams.get("ok")] || "",
+        true,
+      );
+    try {
+      if (url.pathname === "/perfil/nome") {
+        await pessoas.mudarNome(eu.id, pega("nome"));
+        avisaDono(eu);
+        return vai("/perfil?ok=nome");
       }
-      if (tipo === "manual" && acao) {
-        const imagem = await imagemDoManual(acao);
-        return res.writeHead(200, { "Content-Type": MIME[".png"] }).end(imagem);
+      if (url.pathname === "/perfil/inativo") {
+        await pessoas.mudarInativo(eu.id, pega("inativo"));
+        res.setHeader("Set-Cookie", await pessoas.entrada({ ...eu, inativo: +pega("inativo") }, noCelular));
+        return vai("/perfil?ok=inativo#inativo");
       }
-      if (tipo === "imagem") {
-        const i = await baixar(url.searchParams.get("u") || "").catch(() => {
-          throw erro(404, "Imagem não encontrada.");
-        });
-        return res.writeHead(200, { "Content-Type": i.tipo, "X-Content-Type-Options": "nosniff" }).end(i.dados);
+      if (url.pathname === "/perfil/email") {
+        await pessoas.mudarEmail(eu.id, pega("email"));
+        avisaDono(eu);
+        return vai("/perfil?ok=email#email");
       }
-      if (Object.hasOwn(SCRIPTS, tipo))
-        return res
-          .writeHead(200, { "Content-Type": MIME[".js"], "Cache-Control": "no-store" })
-          .end(await fs.readFile(path.join(RAIZ, SCRIPTS[tipo])));
-      if (Object.hasOwn(TIPOS, tipo) && acao === "lista") return html(200, await paginaLista(tipo, url.searchParams));
-      if (!Object.hasOwn(TIPOS, tipo) || acao) throw erro(404, "Página não encontrada.");
-      return html(200, await (tipo === "diario" ? paginaEscrever(url.searchParams) : pagina(tipo, url.searchParams)));
+      if (url.pathname === "/perfil/envio" && eu.dono && !noCelular) {
+        await email.guardarEnvio(form);
+        return vai("/perfil?ok=envio#envio");
+      }
+      if (url.pathname === "/perfil/envio/apagar" && eu.dono && !noCelular) {
+        await email.apagarEnvio();
+        return vai("/perfil?ok=semenvio#envio");
+      }
+      if (url.pathname === "/perfil/senha") {
+        const p = await pessoas.mudarSenha(eu.id, pega("atual"), pega("senha"), pega("repetida"));
+        res.setHeader("Set-Cookie", await pessoas.entrada(p, noCelular));
+        await senhaMudou(p, pega("senha"));
+        return vai("/perfil?ok=senha");
+      }
+      if (url.pathname === "/perfil/convite" && eu.dono) {
+        await pessoas.trocarConvite();
+        return vai("/perfil#pessoas");
+      }
+    } catch (e) {
+      if (!e.codigo) throw e;
+      return mostra(e.codigo, e.message);
     }
-    if (area !== "blog") throw erro(404, "Página não encontrada.");
-    await primeira;
-    const virou = !tipo && montadoEm !== agora().slice(0, 10); // dia novo: o "Neste dia" muda
-    if ((tipo === "retrospectiva" && desatualizada) || virou) {
-      desatualizada = false;
-      montadoEm = agora().slice(0, 10);
-      await naFila(montar);
-    }
-    let alvo = path.join(PREVIA, decodeURIComponent(url.pathname).replace(/^\/blog\/?/, "/"));
-    if (alvo !== PREVIA && !alvo.startsWith(PREVIA + path.sep)) throw erro(403, "Endereço não permitido.");
-    if (tipo === "fotos") alvo = path.join(RAIZ, "fotos", path.basename(alvo)); // direto da pasta, sem copiar a cada mudança
-    if (!path.extname(alvo)) alvo = path.join(alvo, "index.html");
-    const dados = await fs.readFile(alvo).catch(() => {
-      throw erro(404, "Página não encontrada.");
-    });
-    if (path.extname(alvo) === ".html") return html(200, dados.toString("utf8"));
-    res
-      .writeHead(200, {
-        "Content-Type": MIME[path.extname(alvo)] || "application/octet-stream",
-        "Cache-Control": "no-store",
-      })
-      .end(dados);
+    throw erro(404, "Página não encontrada.");
+  }
+  await leva(eu, req, res, noCelular);
+}
+
+const atende = (noCelular) => async (req, res) => {
+  // nenhum outro site pode abrir o diário dentro de uma moldura, nem fazer o navegador "adivinhar" o tipo de arquivo
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  try {
+    // Impede que outros sites abertos no navegador leiam ou alterem o diário.
+    const hosts = noCelular ? [await hostDoCelular()].filter(Boolean) : HOSTS,
+      { host, origin } = req.headers;
+    if (!hosts.includes(host)) throw erro(403, "Endereço não permitido.");
+    if (!["GET", "HEAD"].includes(req.method) && origin !== `${noCelular ? "https" : "http"}://${host}`)
+      throw erro(403, "Origem não permitida.");
+    const url = new URL(req.url, "http://localhost"),
+      certo = enderecoAtual();
+    // o endereço comprido também vale: é por ele que o aplicativo abre (o navegador só instala em endereço seguro)
+    if (!noCelular && req.method === "GET" && ![certo, `http://${NOME}:${PORTA}`].includes(`http://${host}`))
+      return res.writeHead(303, { Location: certo + url.pathname + url.search }).end(); // endereço antigo leva ao novo
+    await portaria(req, res, url, noCelular);
   } catch (e) {
     if (!e.codigo) console.error(e);
-    html(
-      Number.isInteger(e.codigo) ? e.codigo : 500,
-      await casca(
-        "Aviso",
-        `<h1>Não deu certo</h1><p>${esc(e.codigo ? e.message : "Erro ao gravar ou montar o blog.")}</p><p>Use o botão Voltar do navegador para não perder o que escreveu.</p>`,
-      ),
-    );
+    if (res.headersSent) return res.destroy();
+    res
+      .writeHead(e.codigo > 0 ? e.codigo : 500, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+      })
+      .end(telaAviso(e.codigo > 0 ? e.message : "O diário não respondeu. Espere um pouco e tente de novo."));
   }
 };
-http.createServer(responde(false)).listen(PORTA, "127.0.0.1", () => console.log(`Blog em ${ENDERECO}/blog/`));
+http.createServer(atende(false)).listen(PORTA, "127.0.0.1", () => console.log(`Blog em ${enderecoAtual()}/blog/`));
 http
-  .createServer(responde(true))
+  .createServer(atende(true))
   .on("error", (e) => console.error("O acesso pelo celular não ligou:", e.message))
-  .listen(celular.PORTA_CELULAR, "127.0.0.1");
+  .listen(PORTA_CELULAR, "127.0.0.1");

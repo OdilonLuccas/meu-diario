@@ -4,5 +4,9 @@ _previa/
 _previa-nova/
 lixeira/
 *.tmp
-# senha do celular e resultado da última cópia: só neste computador
+# os diários das outras pessoas: nunca vão para o GitHub
+pessoas/
+# perfis, senhas embaralhadas e resultado da última cópia: só neste computador
 .estado/
+# o instalador do Windows (./app/windows/montar-pacote.sh)
+dist/

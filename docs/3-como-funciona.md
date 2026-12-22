@@ -11,7 +11,8 @@ O blog tem duas metades:
 
 ```
 clicar em Salvar
-   → painel/servidor.js   recebe
+   → painel/servidor.js   confere quem entrou
+   → painel/diario.js     recebe
    → painel/dados.js      confere e grava em _data, posts ou capas
    → painel/montar.js     manda o Eleventy montar as páginas em _previa
    → o navegador mostra a página nova
@@ -24,8 +25,11 @@ _data/            anotações e listas (livros, filmes, músicas, metas, aparên
 posts/            um arquivo por texto do diário
 capas/            imagens das capas
 fotos/            fotos usadas nos textos
-.estado/          senha do celular (embaralhada) e resultado da última cópia; só neste computador
+.estado/          perfis (senhas embaralhadas) e resultado da última cópia; só neste computador
+pessoas/          o diário das outras pessoas; só neste computador
 lixeira/          o que foi apagado (só neste computador)
+app/              o aplicativo: ícones, ficha de instalação, aviso de "sem ligação" e o instalador do Linux
+app/windows/      o instalador do Windows: instalador.nsi; montar-pacote.sh cria dist/MeuDiario-Instalador.exe
 
 config/
   endereco.js     endereço e porta
@@ -52,13 +56,18 @@ css/
 
 js/
   vistas.js       abas, troca do destaque e salvar sem recarregar
+  dicas.js        as dicas discretas no canto, que levam ao manual
   humores.js      "Mais opções" nos sentimentos
   tocador.js      o som e a barra de baixo, que continuam ao mudar de página
   web.js          abre o vídeo ou post depois do clique
   discoteca.js    botões de ouvir e visor da Discoteca
 
 painel/
-  servidor.js     recebe os pedidos e decide quem responde
+  servidor.js     a portaria: entrada, perfis e um programa por pessoa
+  diario.js       recebe os pedidos de um diário e decide quem responde
+  pessoas.js      nomes, senhas e código de convite
+  pastas.js       prepara a pasta de cada pessoa
+  telas-entrada.js entrar, criar perfil e meu perfil
   tipos.js        campos e opções de cada categoria
   dados.js        lê, confere, salva e apaga
   na-pagina.js    o que se muda direto na página (nota, favorito, comentário, episódio)
@@ -75,7 +84,17 @@ painel/
   procurar.js     a busca geral
   lixeira.js      lista e restaura o que foi apagado
   copia.js        envia as anotações ao GitHub, só se o repositório for privado
-  celular.js      senha e acesso pelo Tailscale
+  celular.js      acesso pelo Tailscale (celular e outros computadores)
+  app.js          entrega os arquivos da pasta app, que abrem sem entrar
+  sincronia.js    deixa o diário igual em vários computadores, por uma pasta na nuvem, cifrado
+  nuvens.js       o botão "Conectar OneDrive/Google Drive/Dropbox" (autorização pelo rclone)
+  copia-local.js  a cópia de todo dia neste computador (.estado/copias, as últimas 7) e o "Voltar para esta"
+  tela-exportar.js  a página de exportar para PDF (usa a impressão do navegador)
+  relatorio.js    o relatório mensal de uso (dias com registro, sequência, palavras, metas, comparação)
+  atualizacoes.js como procurar versões novas (automático, perguntar, manual) e qual versão usar (Windows)
+  pacote.js       exportar e importar o arquivo .meudiario trancado; guardar e buscar em MeuDiario/exportacoes
+  tela-pacote.js  a tela "Levar o diário" e a do código de segurança
+  email.js        envia o código do "esqueci a senha"
   buscar.js       procura capas e informações na internet
   montar.js       monta as páginas, uma gravação por vez
   comum.js        pequenas ferramentas usadas pelos outros
@@ -111,8 +130,42 @@ também o endereço do texto, por isso não muda quando o título muda.
 ## Segurança
 
 - O painel só responde neste computador (`127.0.0.1`) e recusa pedidos feitos por outros sites.
-- O celular entra por outra porta (8091), que pede senha para tudo. Cinco erros travam a entrada por 15 minutos. Só o
-  Tailscale leva até ela. A senha só muda no computador.
+- `servidor.js` é a portaria: confere a entrada e leva cada pessoa ao próprio `diario.js`, um programa separado que só
+  abre a pasta dela. Cinco senhas erradas travam aquele nome por 15 minutos.
+- As senhas ficam embaralhadas em `.estado/pessoas.json`.
+- O celular entra por outra porta (8091), com o mesmo nome e senha. Só o Tailscale leva até ela.
+- Os diários só aceitam pedidos com um código secreto que a portaria cria a cada vez que liga.
+- Nenhuma página pode ser aberta dentro de outro site (`X-Frame-Options`).
+- Esqueci a senha: código de 6 números, vale 15 minutos e uma vez só; 5 erros o invalidam, e cada nome pede no máximo 3
+  códigos a cada 15 minutos. O código não é gravado.
+- Sincronização: cada computador grava só em `aparelhos/<código>` na nuvem. Tudo é cifrado com AES-256-GCM e uma chave
+  aleatória do diário; a chave vai para a nuvem só trancada pela senha (scrypt), em `chave.json`. Quando a senha muda, a
+  chave trancada com a antiga é apagada. Arquivos mexidos, nomes estranhos (`../`, `__proto__`) e computadores sem a chave
+  são ignorados. Cada pedaço leva a hora em que mudou, e vale o mais novo.
+- A nuvem é conectada pelo rclone (`rclone authorize`), que recebe a permissão em `127.0.0.1:53682`. Ela fica em
+  `.estado/rclone.conf`, separada de qualquer outra configuração do rclone. No Google Drive, o acesso é só à pasta
+  criada pelo diário (`drive.file`).
+- Atualização do Windows: quem tem `dist/MeuDiario-Instalador.exe` (e o `.json` com versão e SHA-256, feitos pelo
+  `montar-pacote.sh`) publica o instalador cifrado com a chave do diário em `aparelhos/<id>/programa.bin`. O Windows só
+  aceita uma versão mais nova que a instalada, que abra com a chave e cuja impressão digital confira com a anotada no
+  estado cifrado. O Linux nem baixa esse arquivo.
+- Levar o diário (arquivo .meudiario): o cabeçalho `MEUDIARIO-PACOTE-1`, sal, IV e marca do AES-256-GCM, e o diário
+  em JSON compactado. A chave vem do scrypt (N=2^16) sobre nome (sem acentos e maiúsculas), senha e código de
+  segurança (16 caracteres, 80 bits, criado por `randomInt`). Exportar confere o nome e a senha do perfil; importar só
+  aceita arquivos de `_data`, `posts`, `capas` e `fotos`, nunca os do programa, e guarda antes uma cópia. O arquivo
+  baixado fica 10 minutos só na memória do diário.
+- Versões no Windows: cada instalador se copia para `.estado/versoes/<versão>.exe`, e a sincronização guarda lá as
+  versões que chegam (já conferidas). Trocar de versão faz antes uma cópia das anotações e roda o instalador em
+  silêncio, que apaga as pastas do programa (nunca as das anotações) e copia as da versão escolhida. As escolhas ficam em
+  `.estado/atualizacoes.json`.
+- Sair sozinho: com um tempo escolhido, a entrada vale só esse tempo e é renovada a cada minuto de uso; a página
+  (js/dicas.js) também fecha sozinha quando ninguém mexe nela.
+- O aplicativo é o próprio blog instalado pelo navegador (um "PWA"). `app/sw.js` só entra em ação quando o diário não
+  responde, para mostrar o aviso; nenhuma página do diário fica guardada no aparelho. Os arquivos da pasta `app` abrem
+  sem senha porque o navegador os busca antes da entrada, e nenhum deles tem dado do diário.
+- No Linux, `./abrir.sh --app` abre o blog numa janela do Chrome só dele, com uma pasta própria em
+  `~/.local/share/meu-diario/navegador`. O navegador só aceita instalar em endereço seguro, e por isso o aplicativo usa
+  `meudiario.localhost`, e não `diario`.
 - A gravação troca o arquivo de uma vez, para não deixar nada pela metade.
 - Se a montagem falhar, a versão anterior continua aparecendo.
 - `npm run build` gera a versão para a internet em `_site`, sem rascunhos e sem botões de edição. Os

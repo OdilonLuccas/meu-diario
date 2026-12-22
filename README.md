@@ -20,7 +20,14 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 - **Web:** links para ver depois. YouTube, Instagram, Reddit, TikTok, X, Vimeo e Spotify abrem ali mesmo. Dá para filtrar
   pela fonte.
 - **Metas:** a meta de leitura se preenche sozinha.
-- **Busca, lixeira e cópia de segurança:** achar, restaurar e guardar tudo.
+- **Relatório do mês:** em quantos dias você escreveu, sequência, palavras e metas, comparado com o mês anterior.
+- **Busca, lixeira e cópia de todo dia:** achar, restaurar e voltar o diário para como estava num dos últimos 7 dias.
+- **Perfis:** cada pessoa da casa com o próprio diário e senha, com "esqueci a senha" por e-mail e "sair sozinho".
+- **Aplicativo:** abre numa janela própria no Linux e no Windows (instalador .exe), e instala no celular.
+- **Sincronização (opcional):** o diário igual em vários computadores pelo OneDrive, Google Drive ou Dropbox, trancado
+  com a sua senha (AES-256).
+- **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
+- **Exportar para PDF**, **atualizações** (automáticas, perguntando ou manuais) e escolha da versão no Windows.
 - **Celular (opcional):** acesso com senha, por um caminho privado do [Tailscale](https://tailscale.com).
 - **Aparência:** paletas, letras, tamanhos, claro e escuro.
 
@@ -39,16 +46,26 @@ npm install
 npm start
 ```
 
-Depois abra `http://meudiario.localhost:8090` no Firefox ou no Chrome. Os itens que já vêm são exemplos e
-podem ser apagados.
+Depois abra `http://meudiario.localhost:8090` no Firefox ou no Chrome e crie o seu perfil. Os itens que já vêm são
+exemplos e podem ser apagados.
 
-Testado no Linux (Debian 13), no Chrome e no Firefox. Nele, `./abrir.sh` liga e abre o navegador. No Windows e no Mac deve funcionar
-com `npm start`, mas ainda não foi testado.
+No Linux, `./abrir.sh --app` abre como aplicativo, `./app/instalar-linux.sh` põe o ícone no menu e
+`./sempre-ligado.sh ligar` faz o diário ligar com o computador. Testado no Debian 13, no Chrome e no Firefox.
+
+**Windows:** baixe o instalador `MeuDiario-<versão>W-Instalador.exe` na página [Releases](../../releases). Não precisa de
+administrador nem de Node. Ele é a versão de teste (o "W" no fim). Como o instalador não tem assinatura paga, o Windows
+pode avisar: clique em **Mais informações** e **Executar assim mesmo**. Para criar o instalador você mesmo, no Linux:
+`./app/windows/montar-pacote.sh` (precisa do NSIS).
+
+## Versões
+
+A versão principal tem o número puro (0.14); o instalador do Windows leva um W (0.14W). O que mudou em cada uma está no
+[Histórico de versões](CHANGELOG.md).
 
 ## Privacidade
 
-As anotações ficam só no seu computador, e o programa só responde nele, a não ser que você ligue o acesso pelo celular
-ou a cópia no GitHub. Fora isso, a internet é usada apenas para procurar capas e informações, baixar
+As anotações ficam só no seu computador, e o programa só responde nele, a não ser que você ligue o acesso pelo celular,
+a sincronização ou a cópia no GitHub. O que vai para a nuvem e os arquivos exportados vão trancados (AES-256). Fora isso, a internet é usada apenas para procurar capas e informações, baixar
 capas, mostrar os links da Web e tocar trechos e podcasts. As fontes são Apple, Open Library, Deezer, Wikipédia e TVmaze. Se guardar a sua cópia no GitHub, use um repositório **privado**.
 
 ## Manuais

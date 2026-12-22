@@ -1,7 +1,15 @@
 # Cópia de segurança
 
-As suas anotações ficam só no seu computador, nas pastas `_data`, `posts`, `capas` e `fotos`. O jeito mais simples de
-guardar é copiar essas quatro pastas para um lugar seguro de vez em quando.
+As suas anotações ficam só no seu computador, nas pastas `_data`, `posts`, `capas` e `fotos`.
+
+## A cópia de todo dia (já vem ligada)
+
+Todo dia o diário guarda uma cópia das anotações, capas e fotos no próprio computador, e ficam as dos últimos 7 dias. Em
+**Ajustes**, **Cópia de segurança**, **Voltar para esta** deixa o diário como estava naquele dia; o que havia antes vira
+mais uma cópia, "antes de restaurar".
+
+Para ter uma cópia fora do computador, use **Ajustes**, **Levar o diário**: a sincronização com a sua nuvem, ou um
+arquivo trancado com nome, senha e código de segurança.
 
 ## Cópia automática no GitHub (opcional)
 

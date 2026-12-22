@@ -1,0 +1,68 @@
+# Histórico de versões
+
+A versão principal tem o número puro (0.12); o instalador do Windows, de teste, leva um W (0.12W).
+Os instaladores ficam na página [Releases](../../releases) de cada versão.
+
+## 0.14 (22/12/2026)
+
+- **Atualizações e versões**, em Ajustes: procurar versões novas no modo automático (quando o diário fica parado),
+  perguntando antes ou só quando você mandar.
+- Escolher qual versão usar: o Windows guarda a versão em uso e as 3 mais novas, e dá para trocar para qualquer uma,
+  inclusive voltar para uma anterior (que fica fixada). **Usar só esta** para de oferecer versões novas.
+- Antes de cada troca de versão, uma cópia das anotações ("antes de atualizar"). O instalador agora troca o programa
+  inteiro, sem tocar nas anotações.
+- Novo grupo **Sistema e ajuda** no menu de Ajustes.
+
+## 0.13 (22/12/2026)
+
+- **Levar o diário**, em Ajustes: as três maneiras juntas (nuvem, online e arquivo trancado).
+- Exportar o diário num arquivo `.meudiario` trancado com nome de entrada, senha e um código de segurança criado na
+  hora (mostrado uma vez). O arquivo pode ser baixado, guardado na nuvem ou mandado para o e-mail.
+- Importar de um arquivo do computador ou de uma exportação guardada na nuvem, com cópia "antes de importar".
+- Menu de **Ajustes** organizado em grupos e a página **Todos os ajustes**, com uma frase para cada item.
+
+## 0.12.1 (22/12/2026)
+
+- Trazer o diário pela nuvem: quando a conta conecta mas ainda não há diário nela, a tela agora diz "Conectado ✔",
+  explica o que falta (ligar a sincronização no computador principal) e tem **Tentar de novo**, sem entrar na conta
+  outra vez. Senha errada e nuvem ainda chegando também têm aviso próprio.
+
+## 0.12 (22/12/2026)
+
+- **Relatório do mês**, em Ajustes e no topo da Retrospectiva: dias com registro, maior sequência, textos, palavras,
+  livros, filmes, tempo ouvindo, sentimentos e dia preferido, comparados com o mês anterior, e a meta de livros do ano.
+- Aviso no canto, na primeira semana de cada mês, quando o relatório do mês que passou fica pronto.
+- Regra das versões: principal com número puro, Windows de teste com W. A versão aparece no topo do Manual.
+- Histórico de versões (este arquivo) e o passo a passo para lançar uma versão, em "Como modificar".
+
+## 0.11 (22/12/2026)
+
+- Cópia de todo dia no próprio computador, para todos os perfis, com **Voltar para esta** (o que havia antes vira mais
+  uma cópia).
+- **Exportar para PDF**: os textos de um período num livrinho limpo.
+- **Sair sozinho**, em Meu perfil: fecha o diário depois de um tempo parado.
+- Avisos no canto quando a sincronização falha.
+- Atualização do Windows pela sincronização, trancada com a chave do diário, com o botão **Atualizar agora**.
+- Correção: no Windows, o ícone reconhece que o diário já ligou (antes ficava parado numa mensagem invisível).
+
+## 0.10 (22/12/2026)
+
+- Instalador **.exe** do Windows (sem administrador), com atalhos, entrada em Aplicativos e desinstalador.
+- Sincronização ligada por botão: **Conectar OneDrive, Google Drive ou Dropbox** abre a aba do serviço para permitir.
+- Dicas discretas no canto, que levam ao trecho do manual.
+
+## 0.9 (22/12/2026)
+
+- Primeiro instalador do Windows (zip).
+- Sincronização entre computadores por uma pasta na nuvem, cifrada com a senha (AES-256).
+- **Esqueci a senha** por código no e-mail.
+- Revisão de segurança.
+
+## 0.8 (22/12/2026)
+
+- O diário vira aplicativo instalável (Linux, Windows e celular), com aviso quando o computador não responde.
+
+## 0.7 e anteriores (16/12/2026)
+
+- Manual com imagens dentro do blog, biblioteca, locadora, discoteca, metas, web, retrospectiva, perfis e cópia de
+  segurança no GitHub.

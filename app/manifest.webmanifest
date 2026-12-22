@@ -1,0 +1,18 @@
+{
+  "id": "/blog/",
+  "name": "Meu Diário",
+  "short_name": "Meu Diário",
+  "description": "Diário, livros, filmes, músicas e metas.",
+  "lang": "pt-BR",
+  "start_url": "/blog/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4efe4",
+  "theme_color": "#1f6f5c",
+  "icons": [
+    { "src": "/app/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/app/icone-mascara.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/app/icone.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

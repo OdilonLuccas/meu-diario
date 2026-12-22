@@ -1,6 +1,8 @@
 import { ondeFica, soAqui } from "./config/diario.js";
 import { HtmlBasePlugin } from "@11ty/eleventy";
 import { estilo, lombada } from "./config/aparencia.js";
+import { ICONE } from "./config/icone.js";
+import { CABECA_APP } from "./painel/app.js";
 import { menu } from "./config/menu.js";
 import { ENDERECO } from "./config/endereco.js";
 import { fontes, rede } from "./config/redes.js";
@@ -12,7 +14,8 @@ const ordem = (p) => p.date.toISOString().slice(0, 10) + (p.fileSlug.match(/^(\d
 
 export default function (cfg) {
   cfg.addPlugin(HtmlBasePlugin);
-  for (const d of ["README.md", "docs", "_previa", "_previa-nova", "lixeira", "fotos"]) cfg.ignores.add(d); // não viram páginas
+  for (const d of ["README.md", "docs", "app", "_previa", "_previa-nova", "lixeira", "fotos", "pessoas"])
+    cfg.ignores.add(d); // não viram páginas
   cfg.addPassthroughCopy("css");
   cfg.amendLibrary("md", (md) => md.set({ breaks: true })); // Enter quebra a linha
   for (const f of ["bricolage-grotesque", "literata", "caveat", "atkinson-hyperlegible-next"])
@@ -35,6 +38,8 @@ export default function (cfg) {
   cfg.addPassthroughCopy("capas/*.{jpg,png,webp}");
   cfg.addPassthroughCopy("js");
   cfg.addFilter("menu", menu);
+  cfg.addNunjucksGlobal("ICONE", ICONE);
+  cfg.addNunjucksGlobal("CABECA_APP", CABECA_APP);
   cfg.addNunjucksGlobal("PAINEL", ENDERECO + "/painel"); // usado nos botões de edição
   if (process.env.BLOG_PREVIA !== "1") cfg.addPassthroughCopy("fotos/*.jpg"); // aqui o painel mostra direto da pasta
   cfg.addFilter("rede", rede);

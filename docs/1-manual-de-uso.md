@@ -4,7 +4,21 @@ Um diário com estante de livros, filmes, músicas, metas e links. Tudo fica gua
 
 ## Abrir o blog
 
-Na pasta do projeto, rode `npm start` e deixe a janela aberta. O endereço é `http://meudiario.localhost:8090`, e só funciona neste computador.
+**Na primeira vez**, na pasta do projeto, rode `npm install` e depois `./abrir.sh --app` (ou `npm start` e abra o
+endereço abaixo). Para o blog ligar sozinho com o computador, no Linux, rode `./sempre-ligado.sh ligar`. No Windows, use
+o instalador .exe (veja [Sincronização entre computadores](#sincronização-entre-computadores)).
+
+Depois, há três jeitos de abrir:
+
+- **Como aplicativo:** pelo ícone **Meu Diário**, na área de trabalho ou no menu de aplicativos. Ele abre numa janela
+  própria, sem barra de endereço, e pede o seu nome e senha na primeira vez. Para pôr o ícone de novo, rode
+  `./app/instalar-linux.sh` na pasta do blog. Precisa do Google Chrome, ou do Chromium; sem eles, abre no navegador comum.
+- **No Firefox:** pelo endereço abaixo.
+- **Em outros aparelhos:** veja [Celular e outros computadores](#celular-e-outros-computadores).
+
+O endereço no navegador é
+`http://diario`, e só funciona neste computador. Na primeira vez, é preciso rodar `sudo ./endereco-facil.sh ligar` na pasta
+do blog: ele também põe o ícone na barra de favoritos do Firefox. Sem isso, use `http://meudiario.localhost:8090`.
 
 ![Página inicial](inicio.png)
 
@@ -66,6 +80,17 @@ Em **Diário**, **Retrospectiva** resume cada mês e cada ano: textos, livros, f
 ouviu. Ela se preenche sozinha.
 
 ![Retrospectiva](manual-retrospectiva.png)
+
+## Relatório do mês
+
+Em **Ajustes**, **Relatório do mês** (ou pelo link no topo da Retrospectiva) mostra como foi o seu hábito no mês: em
+quantos dias você escreveu, a maior sequência de dias seguidos, quantos textos e palavras, livros e filmes terminados,
+tempo ouvindo, como você se sentiu e o dia da semana em que mais escreve. Cada número vem comparado com o mês anterior
+(▲ subiu, ▼ desceu). Se houver uma meta de livros para o ano, ele diz se ela está em dia.
+
+Nos primeiros 7 dias de cada mês, um aviso no canto lembra que o relatório do mês que passou está pronto; depois de
+aberto, ele não aparece mais. Troque o mês na caixa do topo para ver os anteriores, e **Salvar como PDF** guarda o
+relatório num arquivo.
 
 ## Guardar livros, filmes e músicas
 
@@ -157,32 +182,199 @@ computador.
 
 ## Cópia de segurança
 
-Em **Ajustes**, **Cópia de segurança** mostra quando foi a última e faz uma na hora. Antes, é preciso ligar a pasta ao GitHub: veja
+Todo dia o diário guarda uma cópia das anotações, capas e fotos no próprio computador, e ficam as dos últimos 7 dias. Em
+**Ajustes**, **Cópia de segurança**, clique em **Voltar para esta** numa delas para o diário ficar como estava naquele
+dia. O que havia antes não se perde: vira mais uma cópia na lista, "antes de restaurar". Isso vale para todos os perfis,
+no Linux e no Windows.
+
+No perfil principal, no Linux, há também a cópia no GitHub, feita sozinha uma vez por dia. Para saber mais, veja
 [Cópia de segurança](4-copia-de-seguranca.md).
+
+## Levar o diário
+
+Em **Ajustes**, **Levar o diário** junta as três maneiras de ter o diário em outro lugar:
+
+1. **Pela nuvem, sempre igual:** a [sincronização](#sincronização-entre-computadores), que deixa todos os computadores
+   iguais sozinha.
+2. **Online, de outro aparelho:** o celular ou outro computador abre o diário de longe (veja
+   [Celular e outros computadores](#celular-e-outros-computadores)). Só no Linux, no perfil principal.
+3. **Por arquivo trancado:** um arquivo `.meudiario` com o diário inteiro (textos, livros, filmes, músicas, metas,
+   links, capas e fotos).
+
+**Exportar:** escreva o seu nome de entrada e a sua senha e clique em **Exportar o diário**. Aparece um **código de
+segurança**, como `CL4G-PL9X-XHG3-D9NC`. **Anote o código na hora**, longe do arquivo: ele não aparece de novo e, sem
+ele, o arquivo não abre. Depois escolha para onde vai o arquivo, nos 10 minutos seguintes:
+
+- **Baixar para este computador**;
+- **Guardar na nuvem**, na pasta `MeuDiario/exportacoes` (com a sincronização ligada);
+- **Mandar para o seu e-mail** de recuperação (se este computador envia e-mails; até 18 MB). O código nunca vai no
+  e-mail.
+
+**Importar:** na mesma tela, escolha o arquivo (do computador ou da nuvem) e escreva o nome de entrada, a senha **de
+quando exportou** e o código de segurança. O diário deste perfil é trocado pelo do arquivo; o que havia antes fica em
+**Cópia de segurança**, como "antes de importar", para voltar se precisar.
+
+**Segurança:** o arquivo é trancado com AES-256, por uma chave feita do nome, da senha e do código juntos. Faltando
+qualquer um dos três, ou se alguém mexer no arquivo, ele não abre. Depois de 10 tentativas erradas, o diário espera 15
+minutos.
+
+## Exportar para PDF
+
+Em **Ajustes**, **Exportar para PDF**, escolha os meses e clique em **Mostrar os textos**. Depois, clique em **Salvar
+como PDF** e, na janela que abrir, escolha **Salvar como PDF** em "Destino". Sai um livrinho com os textos do período,
+do mais antigo para o mais novo, sem o menu nem as cores da tela. Rascunhos só entram se você marcar **Incluir
+rascunhos**.
 
 ## Lembrete
 
 Em **Ajustes**, **Lembrete** liga um aviso por dia na tela do computador, no horário que você escolher. Ele só aparece se
-você ainda não escreveu nada naquele dia, e clicar nele abre o blog. **Testar agora** mostra como é. Só funciona no
-Linux.
+você ainda não escreveu nada naquele dia, e clicar nele abre o blog. **Testar agora** mostra como é.
 
-## Usar no celular
+## Perfis
 
-1. Instale o aplicativo **Tailscale** no celular e no computador, com a mesma conta.
-2. No computador, abra **Ajustes** e **Usar no celular**. Crie uma senha e clique em **Ligar o acesso**.
-3. No celular, com o Tailscale ligado, abra o endereço que aparece e digite a senha.
+Cada pessoa tem um diário só dela, com nome e senha. O primeiro perfil criado é o principal e fica com o diário que já
+existia.
 
-O computador precisa estar ligado, com o blog aberto. Nada fica aberto na internet. Algumas redes, como as de empresas,
-bloqueiam o Tailscale.
+**Para outra pessoa entrar:**
+
+1. Em **Ajustes**, **Meu perfil**, veja o código de convite.
+2. A pessoa abre o blog neste computador, clica em **Criar um perfil** e usa o código. Se você estiver dentro, saia antes
+   em **Meu perfil**, **Sair deste perfil**.
+
+O blog lembra quem entrou por 90 dias. Em um computador usado por mais gente, use **Sair sozinho**, em **Meu perfil**:
+escolha um tempo (de 15 minutos a 4 horas) e, se o diário ficar esse tempo sem ninguém mexer, ele fecha e pede a senha de
+novo. Música tocando conta como uso. Essa escolha vale só para o computador onde foi feita.
+
+**Esqueceu a senha?** Na tela de entrar, clique em **Esqueci a senha**. Um código de 6 números chega no seu e-mail de
+recuperação; com ele, você cria uma senha nova. Os aparelhos que estavam dentro precisam entrar de novo. Para isso
+funcionar, uma vez em cada computador:
+
+1. Em **Ajustes**, **Meu perfil**, escreva o seu **e-mail de recuperação**.
+2. No mesmo lugar, em **Envio dos e-mails**, ligue o envio com um Gmail e uma **senha de app**, criada em
+   myaccount.google.com/apppasswords. A conta precisa ter a verificação em duas etapas ligada. Essa senha fica só neste
+   computador.
+
+Sem e-mail, há dois caminhos: trocar a senha em outro computador sincronizado, ou rodar
+`npm run nova-senha -- "Nome"` na pasta do blog, no Linux.
+
+**O que a senha protege:** quem abre o blog. As anotações continuam sendo arquivos comuns, então quem usa a sua conta
+deste computador consegue abrir a pasta delas.
+
+O lembrete, o acesso pelo celular, a sincronização e a cópia no GitHub são do perfil principal. Os diários das outras
+pessoas ficam na pasta `pessoas` e **não vão** para o GitHub nem para a nuvem.
+
+## Sincronização entre computadores
+
+Deixa o seu diário igual neste computador e em outros, como um PC com Windows, por uma pasta na nuvem. Cada computador
+guarda uma cópia inteira e funciona sem internet; quando ela volta, eles se acertam sozinhos, a cada 5 minutos e logo
+depois de salvar. Se a mesma coisa mudou nos dois, fica a mudança mais nova. O que um apaga vai para a **Lixeira** do
+outro, de onde dá para trazer de volta.
+
+**Ligar neste computador:** em **Ajustes**, **Sincronização**, digite a sua senha e clique em **Conectar OneDrive**,
+**Conectar Google Drive** ou **Conectar Dropbox**. Abre uma aba do próprio serviço: entre na sua conta, clique em
+**Permitir** e volte ao diário, que termina sozinho. No Google Drive, o diário só enxerga a pasta que ele mesmo criou.
+Quem já tem o OneDrive ou o Google Drive instalado no computador também pode usar **Usar uma pasta deste computador**.
+
+**Instalar no Windows:**
+
+1. Neste computador, rode `./app/windows/montar-pacote.sh` na pasta do blog. Ele cria
+   `dist/MeuDiario-Instalador.exe` (precisa do NSIS: `sudo apt install nsis`).
+2. Leve o arquivo para o Windows (pelo OneDrive, pendrive ou e-mail) e dê dois cliques. Se o Windows avisar que protegeu o
+   computador, clique em **Mais informações** e **Executar assim mesmo**: o aviso aparece porque o instalador não tem
+   assinatura paga. Não precisa de administrador nem do Tailscale.
+3. Na primeira tela do diário, clique em **Trazer o meu diário**, escreva o seu nome e senha e conecte a mesma nuvem.
+   Antes, ligue a sincronização no computador principal: se a nuvem ainda estiver vazia, o Windows avisa "Conectado ✔,
+   mas ainda não há nenhum diário lá". Ligue lá, espere aparecer "Última sincronia" e clique em **Tentar de novo**.
+
+O ícone **Meu Diário** fica na área de trabalho e no menu Iniciar, e o diário liga junto com o Windows.
+
+**Atualizar o Windows:** com a sincronização ligada, basta gerar o instalador novo aqui no Linux
+(`./app/windows/montar-pacote.sh`). Ele vai sozinho para a nuvem, trancado com a sua senha, e chega ao Windows. Veja
+[Atualizações e versões](#atualizações-e-versões). Sem sincronização, rode o instalador novo por cima: as anotações
+ficam.
+
+**Segurança:** tudo vai para a nuvem trancado com a sua senha (AES-256). A permissão da nuvem fica guardada só neste
+computador; para cortá-la, desligue a sincronização e tire o acesso do "rclone" na página da sua conta Microsoft, Google
+ou Dropbox. Quem abrir a pasta da nuvem sem ela não lê nada,
+e o que for mexido lá sem a senha é recusado. A senha é a mesma em todos os computadores: trocou num, os outros pedem a
+nova. Não apague nem mexa na pasta `MeuDiario` da nuvem.
+
+## Celular e outros computadores
+
+O diário continua guardado só neste computador. O celular, ou um computador com Windows, abre o diário de longe, por um
+caminho privado do Tailscale.
+
+1. Instale o **Tailscale** neste computador e no outro aparelho, com a mesma conta.
+2. Neste computador, abra **Ajustes** e **Celular e outros PCs**. Clique em **Ligar o acesso**.
+3. No outro aparelho, com o Tailscale ligado, abra o endereço que aparece e entre com o seu nome e senha.
+4. Para virar aplicativo, com ícone próprio:
+   - **Android:** no Chrome, toque nos três pontos e em **Instalar app**.
+   - **iPhone:** no Safari, toque em **Compartilhar** e em **Adicionar à Tela de Início**.
+   - **Windows:** no Edge ou no Chrome, clique no ícone de instalar, no fim da barra de endereço. O Meu Diário vai para o
+     menu Iniciar.
+
+Este computador precisa estar ligado. Se ele estiver desligado, ou o Tailscale desconectado, o aplicativo mostra o aviso
+**O diário não respondeu**. Nada fica aberto na internet, e o aparelho não guarda cópia do que você escreveu. Algumas
+redes, como as de empresas, bloqueiam o Tailscale.
+
+## Dicas
+
+De vez em quando, uma dica pequena aparece no canto de baixo e some sozinha. Clique nela para ver o trecho do manual que
+explica aquilo. O **×** esconde as dicas; para trazê-las de volta, use **Mostrar as dicas de novo**, aqui no Manual.
+
+## Atualizações e versões
+
+No Windows, em **Ajustes**, **Atualizações e versões**, você escolhe **como procurar versões novas**:
+
+- **Automático:** instala sozinho a versão mais nova quando o diário fica 15 minutos parado (música tocando conta como
+  uso, então ele não interrompe);
+- **Perguntar antes** (o padrão): aparece no canto o aviso **Atualizar agora**;
+- **Só quando eu mandar:** nada aparece; clique em **Procurar atualizações agora** quando quiser.
+
+Em **Qual versão usar** ficam a versão em uso e as 3 mais novas guardadas no computador. **Usar esta versão** troca para
+qualquer uma delas, mais nova ou mais antiga: a janela fecha e abre de novo. Voltar para uma mais antiga **fixa** o
+diário nela, para a mais nova não voltar sozinha. **Usar só esta** fixa a versão atual, e **Voltar a receber versões
+novas** libera.
+
+Nenhuma troca de versão apaga as anotações: o instalador só troca o programa, e antes de cada troca o diário guarda uma
+cópia em **Cópia de segurança** ("antes de atualizar"). No Linux, a tela mostra só a versão em uso, porque as versões
+nascem neste computador.
+
+## Qual versão eu tenho?
+
+A versão aparece no topo do **Manual**. A principal tem o número puro, como **Meu Diário 0.11**. No Windows, que é a
+versão de teste, ela leva um **W** no fim: **Meu Diário 0.11W**. Para baixar o instalador do Windows, abra a página
+**Releases** do projeto no GitHub e baixe o arquivo
+`MeuDiario-<versão>W-Instalador.exe` da versão mais nova.
+
+## Ajustes
+
+O botão **Ajustes**, no canto do menu, mostra tudo em grupos: **Conta e aparência**, **Meus dados**, **Proteção**,
+**Avisos e acesso** e **Sistema e ajuda**. **Todos os ajustes**, no fim da lista, abre uma página com cada item e uma frase
+explicando o que ele faz. O que só existe no perfil principal, ou só no Linux, aparece apenas onde funciona.
+
+## Avisos no canto
+
+Quando algo precisa da sua atenção, um aviso fica no canto de baixo, sem sumir sozinho: **a sincronização não está
+funcionando** (clique para ver o motivo), **a versão nova está pronta** (no Windows) ou **o relatório do mês que passou
+está pronto** (na primeira semana do mês). O **×** fecha o aviso até a
+próxima vez que você abrir o diário.
 
 ## Algo deu errado
 
 | O que aconteceu | O que fazer |
 | --- | --- |
-| A página não abre | Veja se `npm start` continua rodando |
+| Esqueci a senha | Na tela de entrar, clique em **Esqueci a senha**. Sem e-mail: `npm run nova-senha -- "Nome"` |
+| A sincronização falhou | Veja o motivo em **Ajustes**, **Sincronização**. Confira a internet e clique em **Sincronizar agora** |
+| A aba da nuvem não abriu | Libere as janelas novas (pop-ups) para o diário e clique de novo |
+| O código não chegou | Veja a caixa de spam. Confira o e-mail em **Meu perfil** e se o envio está ligado |
+| O Windows não abre o diário | Abra o ícone de novo. Se continuar, o motivo está no arquivo `%TEMP%\meudiario.log` |
+| A página não abre | Abra pelo atalho **Meu Diário**, que também liga o blog se ele estiver parado |
+| Nem o atalho resolve | Reinicie o computador. Se continuar, rode `./abrir.sh --religar` na pasta do blog: ele mostra o motivo |
 | A página parece antiga | Aperte `Ctrl` + `F5` |
 | A busca de capas não respondeu | Espere um minuto, confira a internet e tente de novo |
 | Um link da Web não abre no blog | Use **Abrir no site**. A rede ou o próprio site pode estar bloqueando |
 | A cópia de segurança falhou | Confira a internet e clique em **Fazer uma cópia agora** |
-| O celular não entra | Veja se o Tailscale está ligado nos dois e se o computador está com o blog aberto |
+| O celular ou o Windows não entra | Veja se o Tailscale está ligado nos dois e se este computador está ligado |
+| O ícone sumiu do menu | Rode `./app/instalar-linux.sh` na pasta do blog |
 | Parou depois de uma mudança no código | Veja [Se algo quebrar](2-como-modificar.md#se-algo-quebrar) |

@@ -1,11 +1,16 @@
-// As telas de busca, lixeira, cópia de segurança e celular.
+// As telas de busca, lixeira, cópia de segurança, celular e sincronização.
 import { situacao } from "./celular.js";
-import { esc } from "./comum.js";
+import { DONO, esc } from "./comum.js";
+import { copiasLocais } from "./copia-local.js";
 import { copiaAutomatica, ultimaCopia } from "./copia.js";
 import { lerLembrete } from "./lembrete.js";
 import { listarLixeira } from "./lixeira.js";
 import { procurar } from "./procurar.js";
+import * as sincronia from "./sincronia.js";
+import * as atualizacoes from "./atualizacoes.js";
+import { botoesNuvem } from "./telas-entrada.js";
 import { casca } from "./telas.js";
+import { gruposAjustes } from "../config/menu.js";
 
 const ONDE = {
   diario: "Diário",
@@ -52,18 +57,48 @@ ${
   );
 }
 
-export async function paginaCopia() {
-  const [u, sozinha] = await Promise.all([ultimaCopia(), copiaAutomatica()]);
+const nomeDaCopia = (n) => {
+  const [d, , , , hora] = n.split(" ");
+  const dia = d.split("-").reverse().join("/");
+  return hora ? `${dia}, antes de ${n.split(" ")[3]} às ${hora.replace("h", ":")}` : dia;
+};
+export async function paginaCopia(q) {
+  const github = DONO && process.platform !== "win32";
+  const [u, sozinha, locais] = await Promise.all([
+    github ? ultimaCopia() : null,
+    github ? copiaAutomatica() : false,
+    copiasLocais(),
+  ]);
+  const ok = {
+    feita: "Pronto, a cópia de hoje está guardada.",
+    restaurada: "Pronto. O diário voltou para como estava na cópia. O que havia antes ficou guardado na lista abaixo.",
+  }[q?.get("ok")];
   const estado = !u
     ? "<p>Ainda não fiz nenhuma cópia.</p>"
     : u.ok
       ? `<p class="aviso" role="status">Tudo guardado. Última cópia em ${diaHora(u.boa)}.</p>`
       : `<p class="aviso falhou" role="status">A cópia de ${diaHora(u.quando)} não funcionou. ${esc(u.motivo)}${u.boa ? ` A última que deu certo foi em ${diaHora(u.boa)}.` : ""}</p>`;
+  const lista = locais.length
+    ? `<ul class="copias">${locais
+        .map(
+          (n) =>
+            `<li><span>${esc(nomeDaCopia(n))}</span><form method="post" action="/painel/copia/restaurar" onsubmit="return confirm('Voltar o diário para como estava em ${esc(nomeDaCopia(n))}? O que está agora fica guardado numa cópia.')"><input type="hidden" name="nome" value="${esc(n)}"><button class="leve">Voltar para esta</button></form></li>`,
+        )
+        .join("")}</ul>`
+    : "<p>Ainda não há nenhuma. A primeira é feita alguns segundos depois de o diário ligar.</p>";
   return casca(
     "Cópia de segurança",
-    `<h1>Cópia de segurança</h1><p>Suas anotações, capas e fotos vão para o seu repositório privado no GitHub.</p>${estado}
+    `<h1>Cópia de segurança</h1>${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}
+<h2>Neste computador</h2>
+<p>Todo dia o diário guarda uma cópia das suas anotações, capas e fotos aqui mesmo. Ficam as dos últimos 7 dias. Se algo sumir ou ficar errado, volte para uma delas.</p>
+${lista}
+<form method="post" action="/painel/copia/local"><button class="leve">Fazer a cópia de hoje de novo</button></form>${
+      github
+        ? `<h2>No GitHub</h2><p>Suas anotações, capas e fotos também vão para o seu repositório privado no GitHub.</p>${estado}
 <p>${sozinha ? "A cópia é feita sozinha, uma vez por dia. Se o computador estiver desligado na hora, ela acontece quando ele ligar." : "A cópia automática está desligada. Para ligar, rode <code>./copia-automatica.sh ligar</code> na pasta do blog."}</p>
-<form method="post" action="/painel/copia"><button>Fazer uma cópia agora</button></form>`,
+<form method="post" action="/painel/copia"><button>Fazer uma cópia agora</button></form>`
+        : ""
+    }`,
     "ajustes",
   );
 }
@@ -92,21 +127,124 @@ export async function paginaCelular(q, noCelular) {
   if (noCelular)
     return casca(
       "Celular",
-      '<h1>Celular</h1><p>Você está usando o blog pelo celular. A senha e o acesso só mudam no computador.</p><form method="post" action="/sair"><button>Sair deste aparelho</button></form>',
+      '<h1>Celular</h1><p>Você está usando o blog pelo celular. O acesso só muda no computador.</p><form method="post" action="/sair"><button>Sair deste aparelho</button></form>',
       "ajustes",
     );
-  const s = situacao();
-  const senha = `<form class="ficha cartao" method="post" action="/painel/celular/senha"><h2>${s.temSenha ? "Trocar a senha" : "1. Crie uma senha"}</h2>
-<label>Senha (8 letras ou números, no mínimo)<input type="password" name="senha" minlength="8" maxlength="200" required autocomplete="new-password"></label>
-<label>Repita a senha<input type="password" name="repetida" minlength="8" maxlength="200" required autocomplete="new-password"></label>
-<div class="acoes"><button>${s.temSenha ? "Trocar a senha" : "Criar senha"}</button></div>${s.temSenha ? '<p class="dica">Depois de trocar, será preciso entrar de novo no celular.</p>' : ""}</form>`;
+  const s = await situacao();
   return casca(
     "Celular",
-    `<h1>Usar no celular</h1><p>O celular entra por um caminho privado do Tailscale, e o blog ainda pede a sua senha. Nada fica aberto na internet. O computador precisa estar ligado, com o blog aberto.</p>
-${avisos(q, { senha: "Senha guardada.", ligado: "Acesso ligado.", desligado: "Acesso desligado." })}
-${s.ligado ? `<div class="cartao"><h2>Acesso ligado</h2><p>No celular, com o Tailscale ligado, abra:</p><p class="endereco"><a href="${esc(s.url)}">${esc(s.url)}</a></p><form method="post" action="/painel/celular/desligar"><button>Desligar o acesso</button></form></div>` : ""}
-${s.ligado || !s.temSenha ? "" : '<div class="cartao"><h2>Ligar o acesso</h2><p>O celular precisa ter o aplicativo Tailscale, com a mesma conta deste computador.</p><form method="post" action="/painel/celular/ligar"><button>Ligar o acesso</button></form></div>'}
-${senha}`,
+    `<h1>Usar no celular e em outros computadores</h1><p>O celular, ou um computador com Windows, entra por um caminho privado do Tailscale, e cada pessoa usa o próprio nome e senha. Nada fica aberto na internet. Este computador precisa estar ligado.</p>
+${avisos(q, { ligado: "Acesso ligado.", desligado: "Acesso desligado." })}
+${s.ligado ? `<div class="cartao"><h2>Acesso ligado</h2><p>No outro aparelho, com o Tailscale ligado, abra:</p><p class="endereco"><a href="${esc(s.url)}">${esc(s.url)}</a></p><h3>Para virar aplicativo</h3><ul><li><strong>Android:</strong> no Chrome, toque nos três pontos e em <strong>Instalar app</strong>.</li><li><strong>iPhone:</strong> no Safari, toque em Compartilhar e em <strong>Adicionar à Tela de Início</strong>.</li><li><strong>Windows:</strong> no Edge ou no Chrome, clique no ícone de instalar, no fim da barra de endereço.</li></ul><form method="post" action="/painel/celular/desligar"><button>Desligar o acesso</button></form></div>` : '<div class="cartao"><h2>Ligar o acesso</h2><p>O outro aparelho precisa ter o Tailscale, com a mesma conta deste computador.</p><form method="post" action="/painel/celular/ligar"><button>Ligar o acesso</button></form></div>'}`,
+    "ajustes",
+  );
+}
+
+const horaDe = (ms) => {
+  const d = new Date(ms),
+    hoje = new Date().toDateString() === d.toDateString();
+  return `${hoje ? "hoje" : d.toLocaleDateString("pt-BR")}, às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+};
+export async function paginaSincronia(q) {
+  const s = await sincronia.situacao(),
+    u = s.ultima;
+  const estado = !u
+    ? ""
+    : u.ok
+      ? `<p class="aviso" role="status">Última sincronia: ${horaDe(u.quando)}.</p>${u.aparelhos?.length ? `<p>Outros computadores: ${u.aparelhos.map((a) => `<strong>${esc(a.nome)}</strong> (${a.quando ? horaDe(a.quando) : "sem data"})`).join(", ")}.</p>` : "<p>Nenhum outro computador apareceu ainda.</p>"}`
+      : `<p class="aviso falhou" role="status">A sincronia de ${horaDe(u.quando)} não funcionou: ${esc(u.erro)}</p>`;
+  return casca(
+    "Sincronização",
+    `<h1>Sincronização</h1><p>Deixa o seu diário igual em todos os computadores, pela sua nuvem. Cada computador guarda uma cópia inteira e funciona sem internet; quando a internet volta, eles se acertam. Se a mesma coisa mudou em dois lugares, fica a mudança mais nova. O que um computador apaga vai para a Lixeira dos outros. Tudo vai para a nuvem trancado com a sua senha.</p>
+${avisos(q, { ligada: "Sincronização ligada.", agora: "Sincronizado.", desligada: "Sincronização desligada." })}${estado}
+${
+  s.ligada
+    ? `<div class="cartao"><h2>Ligada</h2><p>Nuvem: <strong>${esc(s.onde)}</strong></p><p>Acontece sozinha a cada 5 minutos e logo depois de salvar.</p><form method="post" action="/painel/sincronia/agora"><button>Sincronizar agora</button></form><form method="post" action="/painel/sincronia/desligar"><button class="leve">Desligar</button></form></div>
+<div class="cartao"><h2>Num computador novo</h2><ol><li>Instale o Meu Diário.</li><li>Na primeira tela, clique em <strong>Trazer o meu diário</strong>.</li><li>Entre com o seu nome e senha e conecte a mesma nuvem.</li></ol><p><a href="/painel/manual?parte=1#sincronização-entre-computadores">Veja no manual</a></p></div>`
+    : `<form class="ficha cartao nuvem-form" method="post" action="/painel/sincronia/ligar" data-base="/painel/sincronia"><h2>Ligar</h2><label>Sua senha<input type="password" name="senha" required maxlength="200" autocomplete="current-password"><small>O que vai para a nuvem fica trancado com ela: sem a senha, ninguém lê.</small></label><p>Escolha a nuvem. O botão abre uma aba para você entrar na conta e permitir.</p>${botoesNuvem()}</form>`
+}
+<p>Só o diário do perfil principal sincroniza, com a senha e o e-mail de recuperação. Os perfis das outras pessoas ficam só neste computador.</p>`,
+    "ajustes",
+  );
+}
+
+// Todos os ajustes, em grupos, com uma frase para cada um.
+export function paginaAjustes() {
+  return casca(
+    "Ajustes",
+    `<h1>Ajustes</h1>${gruposAjustes()
+      .map(
+        ([g, itens]) =>
+          `<section class="grupo-ajustes"><h2>${esc(g)}</h2><ul>${itens
+            .map(([u, n, frase]) => `<li><a href="/painel/${u}"><b>${esc(n)}</b><span>${esc(frase)}</span></a></li>`)
+            .join("")}</ul></section>`,
+      )
+      .join("")}`,
+    "ajustes",
+  );
+}
+
+// Atualizações e versões: como procurar versões novas e qual versão usar (Windows); no Linux, só a versão em uso.
+export async function paginaVersoes(q) {
+  const instalada = await sincronia.versaoInstalada();
+  const ok = {
+    modo: "Pronto, guardado.",
+    procurada: "Procurei agora. Se houver versão nova, ela aparece abaixo.",
+    fixada: "Pronto. O diário fica nesta versão até você liberar.",
+    solta: "Pronto. As versões novas voltam a ser oferecidas.",
+  }[q.get("ok")];
+  if (process.platform !== "win32")
+    return casca(
+      "Atualizações e versões",
+      `<h1>Atualizações e versões</h1>${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}
+<p>Versão em uso: <b>Meu Diário ${esc(sincronia.rotulo(instalada))}</b>.</p>
+<p>Este computador é o que cria as versões: elas chegam aqui pelo GitHub (<code>git pull</code>) e vão sozinhas para o Windows pela sincronização. O que mudou em cada uma está no arquivo <code>CHANGELOG.md</code> da pasta do blog.</p>`,
+      "ajustes",
+    );
+  const [p, guardadas, nova, s] = await Promise.all([
+    atualizacoes.preferencias(),
+    sincronia.versoesGuardadas(),
+    atualizacoes.novaParaOferecer(),
+    sincronia.situacao(),
+  ]);
+  const modos = [
+    ["auto", "Automático", "Instala sozinho a versão mais nova quando o diário fica 15 minutos parado."],
+    ["perguntar", "Perguntar antes", 'Mostra o aviso "Atualizar agora" e espera você clicar.'],
+    ["manual", "Só quando eu mandar", "Nada aparece; você procura e instala aqui, quando quiser."],
+  ];
+  const lista = [...new Set([instalada, ...guardadas.map((v) => v.versao)])].sort((a, b) =>
+    sincronia.maisNova(a, b) ? -1 : 1,
+  );
+  return casca(
+    "Atualizações e versões",
+    `<h1>Atualizações e versões</h1>${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}
+<p>Versão em uso: <b>Meu Diário ${esc(sincronia.rotulo(instalada))}</b>${p.fixa ? " (fixada: nenhuma outra é instalada nem oferecida)" : ""}.</p>
+<p>As versões novas chegam pela sincronização${s.ligada ? "" : ', que está <a href="/painel/sincronia">desligada</a>'}. Nenhuma atualização apaga as suas anotações, e antes de cada uma o diário guarda uma cópia em <a href="/painel/copia">Cópia de segurança</a>.</p>
+${nova ? `<p class="aviso" role="status">A versão <b>${esc(sincronia.rotulo(nova.versao))}</b> está pronta para instalar.</p>` : ""}
+<section class="ficha cartao"><h2>Como procurar versões novas</h2><form method="post" action="/painel/versoes/modo">${modos
+      .map(
+        ([v, n, frase]) =>
+          `<label class="marca opcao"><input type="radio" name="modo" value="${v}"${p.modo === v ? " checked" : ""}><span><b>${n}</b><br><small>${frase}</small></span></label>`,
+      )
+      .join("")}<div class="acoes"><button>Guardar</button></div></form>
+<form method="post" action="/painel/versoes/procurar"><button class="leve">Procurar atualizações agora</button></form></section>
+<section class="ficha cartao"><h2>Qual versão usar</h2><p>Estas são as versões guardadas neste computador. Pode usar qualquer uma: voltar para uma mais antiga fixa o diário nela, até você liberar.</p>
+<ul class="versoes">${lista
+      .map((v) => {
+        const atual = v === instalada,
+          tem = guardadas.some((g) => g.versao === v);
+        return `<li><span><b>${esc(sincronia.rotulo(v))}</b>${atual ? " <small>em uso</small>" : sincronia.maisNova(v, instalada) ? " <small>mais nova</small>" : " <small>anterior</small>"}</span>${
+          atual
+            ? p.fixa
+              ? '<form method="post" action="/painel/versoes/soltar"><button class="leve">Voltar a receber versões novas</button></form>'
+              : '<form method="post" action="/painel/versoes/fixar"><button class="leve">Usar só esta</button></form>'
+            : tem
+              ? `<form method="post" action="/painel/versoes/instalar" onsubmit="return confirm('Usar a versão ${esc(sincronia.rotulo(v))}? A janela fecha e abre de novo; as anotações ficam.')"><input type="hidden" name="versao" value="${esc(v)}"><button>Usar esta versão</button></form>`
+              : ""
+        }</li>`;
+      })
+      .join("")}</ul>
+<p><small>Ficam guardadas a versão em uso e as 3 mais novas. Uma versão instalada pelo arquivo também entra na lista.</small></p></section>`,
     "ajustes",
   );
 }

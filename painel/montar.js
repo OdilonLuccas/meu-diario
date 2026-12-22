@@ -2,14 +2,14 @@
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { RAIZ } from "./comum.js";
+import { RAIZ, trocarNome } from "./comum.js";
 
 export const PREVIA = path.join(RAIZ, "_previa");
 
 export async function montar() {
   // monta ao lado e só troca no fim: se algo falhar, o blog anterior continua no ar
   const nova = PREVIA + "-nova";
-  await fs.rm(nova, { recursive: true, force: true });
+  await fs.rm(nova, { recursive: true, force: true, maxRetries: 5 });
   await new Promise((ok, falha) =>
     execFile(
       process.execPath,
@@ -18,8 +18,8 @@ export async function montar() {
       (e, _o, se) => (e ? falha(new Error(se || e.message)) : ok()),
     ),
   );
-  await fs.rm(PREVIA, { recursive: true, force: true });
-  await fs.rename(nova, PREVIA);
+  await fs.rm(PREVIA, { recursive: true, force: true, maxRetries: 5 });
+  await trocarNome(nova, PREVIA);
 }
 let fila = Promise.resolve(); // uma gravação por vez
 export const naFila = (f) => (fila = fila.catch(() => {}).then(f));

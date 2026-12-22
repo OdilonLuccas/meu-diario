@@ -351,6 +351,7 @@ button.leve {
   font-weight: 500;
 }
 .ficha input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"]),
+.ficha select,
 .ficha textarea {
   width: 100%;
   font: 1.05rem/1.5 var(--texto);
@@ -361,6 +362,7 @@ button.leve {
   padding: 0.7rem 0.85rem;
 }
 .ficha input:focus,
+.ficha select:focus,
 .ficha textarea:focus {
   outline: 3px solid var(--link);
   outline-offset: 0;
@@ -1995,4 +1997,326 @@ main section {
 }
 .nestedia a:hover span {
   text-decoration: underline;
+}
+
+/* dicas discretas no canto (js/dicas.js) */
+.dica {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.35rem 0.4rem 0.35rem 0.85rem;
+  border: 1px solid var(--linha);
+  border-radius: 99px;
+  background: var(--papel);
+  box-shadow: 0 2px 10px #0000001a;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.dica.aparece {
+  opacity: 0.92;
+  transform: none;
+}
+.dica a {
+  color: var(--tinta);
+  text-decoration: none;
+}
+.dica a:hover {
+  text-decoration: underline;
+}
+.dica button {
+  padding: 0 0.45rem;
+  border: 0;
+  background: none;
+  color: var(--suave);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+body:has(.player:not([hidden])) .dica {
+  bottom: 5.5rem; /* acima da barra de música */
+}
+@media (prefers-reduced-motion: reduce) {
+  .dica {
+    transition: none;
+  }
+}
+@media print {
+  .dica {
+    display: none;
+  }
+}
+
+/* a lista de cópias deste computador */
+.copias {
+  list-style: none;
+  padding: 0;
+}
+.copias li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+.copias form {
+  margin: 0;
+}
+.copias + form {
+  margin-bottom: 2.5rem;
+}
+.aviso-canto {
+  border-color: var(--acao);
+  border-radius: 0.8rem;
+  opacity: 1;
+  font-weight: 600;
+}
+.aviso-canto.aparece {
+  opacity: 1;
+}
+.aviso-canto form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.aviso-canto .atualizar {
+  padding: 0.2rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+/* exportar para PDF (painel/tela-exportar.js) */
+.exportar {
+  max-width: 42rem;
+  margin: 2rem auto 0;
+  line-height: 1.6;
+}
+.exportado {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--linha);
+}
+.exportado .quando {
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+.exportado img {
+  max-width: 100%;
+  height: auto;
+}
+.capa-exportar {
+  text-align: center;
+}
+@media print {
+  .barra,
+  .sub,
+  .nao-imprime,
+  .player,
+  .dica {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .exportar {
+    margin: 0;
+    max-width: none;
+  }
+  .capa-exportar {
+    break-after: page;
+    padding-top: 35vh;
+  }
+  .exportado {
+    break-inside: avoid-page;
+    border-color: #bbb;
+  }
+}
+.versao-app {
+  margin: 0 0 0.5rem;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+
+/* relatório do mês (painel/relatorio.js) */
+.relatorio {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.relatorio li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  background: var(--papel);
+}
+.relatorio b {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.relatorio small {
+  color: var(--suave);
+}
+.relatorio .subiu {
+  color: var(--link);
+}
+.frase-relatorio {
+  font-size: 1.1rem;
+}
+.escolher-mes select {
+  margin-left: 0.4rem;
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  background: var(--fundo);
+  color: inherit;
+  border: 1px solid var(--suave);
+}
+
+/* código de segurança da exportação (painel/tela-pacote.js) */
+.codigo-seguranca {
+  display: inline-block;
+  padding: 0.8rem 1.2rem;
+  border: 2px dashed var(--acao);
+  border-radius: 10px;
+  font: 700 1.6rem/1.2 ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  user-select: all;
+}
+.maneiras {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.maneiras li {
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  background: var(--papel);
+}
+.maneiras h3 {
+  margin: 0 0 0.3rem;
+}
+.maneiras p {
+  margin: 0.3rem 0;
+}
+.saidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.saidas form {
+  margin: 0;
+}
+.de-onde {
+  border: 0;
+  padding: 0;
+  display: flex;
+  gap: 1.2rem;
+}
+
+/* Ajustes em grupos: a caixa do menu e a página "Todos os ajustes" */
+.caixinha.ajustes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(11rem, 1fr));
+  gap: 0.25rem 0.5rem;
+  padding: 0.6rem;
+}
+.caixinha.ajustes .grupo p {
+  margin: 0.3rem 0.9rem 0.2rem;
+  color: var(--suave);
+  font:
+    600 0.72rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.caixinha.ajustes a {
+  padding: 0.5rem 0.9rem;
+}
+.caixinha.ajustes .todos {
+  grid-column: 1 / -1;
+  margin-top: 0.3rem;
+  border-top: 1px solid var(--linha);
+  border-radius: 0 0 6px 6px;
+  color: var(--link);
+  text-align: center;
+}
+@media (max-width: 62rem) {
+  .caixinha.ajustes {
+    grid-template-columns: repeat(2, minmax(10rem, 1fr));
+  }
+}
+@media (max-width: 36rem) {
+  .caixinha.ajustes {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+}
+.grupo-ajustes ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.grupo-ajustes a {
+  display: grid;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  text-decoration: none;
+}
+.grupo-ajustes a:hover,
+.grupo-ajustes a:focus-visible {
+  outline: 2px solid var(--link);
+}
+.grupo-ajustes span {
+  color: var(--suave);
+  font-size: 0.95rem;
+}
+
+/* Atualizações e versões */
+.opcao {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0.4rem 0;
+}
+.versoes {
+  padding: 0;
+  list-style: none;
+}
+.versoes li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+.versoes small {
+  color: var(--suave);
+}
+.versoes form {
+  margin: 0;
 }

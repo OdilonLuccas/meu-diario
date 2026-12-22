@@ -3,7 +3,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const CODIGO = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."); // a pasta do programa
+export const RAIZ = process.env.BLOG_PASTA || CODIGO; // a pasta das anotações de quem está usando
+export const DONO = process.env.BLOG_DONO !== "0"; // a cópia, o lembrete e o celular são só do perfil principal
 
 export const erro = (codigo, msg) => Object.assign(new Error(msg), { codigo });
 export const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -14,13 +16,33 @@ export const lerDados = async (nome) => JSON.parse(await fs.readFile(arquivoDeDa
 export const gravarDados = (nome, dados) => gravar(arquivoDeDados(nome), JSON.stringify(dados, null, 2) + "\n");
 
 // Troca o arquivo de uma vez, para não deixar nada pela metade.
-export async function gravar(arquivo, texto) {
-  await fs.writeFile(arquivo + ".tmp", texto);
-  await fs.rename(arquivo + ".tmp", arquivo);
+export async function gravar(arquivo, texto, mode) {
+  await fs.writeFile(arquivo + ".tmp", texto, { mode });
+  await trocarNome(arquivo + ".tmp", arquivo);
+}
+// No Windows, o antivírus ou a nuvem às vezes seguram um arquivo por um instante: tenta de novo.
+export async function trocarNome(de, para) {
+  for (let i = 0; ; i++)
+    try {
+      return await fs.rename(de, para);
+    } catch (e) {
+      if (i >= 8 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e;
+      await new Promise((r) => setTimeout(r, 150 * (i + 1)));
+    }
 }
 
 // O que é apagado vai para a pasta lixeira.
 export async function guardarNaLixeira(nome, dados) {
   await fs.mkdir(path.join(RAIZ, "lixeira"), { recursive: true });
   await fs.writeFile(path.join(RAIZ, "lixeira", nome), JSON.stringify(dados, null, 2));
+}
+
+export async function lerCorpo(req, limite = 2e6) {
+  const partes = [];
+  let n = 0;
+  for await (const p of req) {
+    if ((n += p.length) > limite) throw erro(413, "Texto grande demais.");
+    partes.push(p);
+  }
+  return new URLSearchParams(Buffer.concat(partes).toString("utf8"));
 }

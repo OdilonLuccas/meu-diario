@@ -15,6 +15,7 @@ title: Retrospectiva
 {%- endmacro %}
 {% set anos = collections.posts | retrospectiva(livros, filmes, musicas, objetivos, ouvidas) -%}
 <div class="retro">
+<p class="nao-imprime"><a href="{{ PAINEL }}/relatorio">Relatório de uso do mês</a>: em quantos dias você escreveu, palavras, sequência e metas.</p>
 {% for a in anos -%}
   {% if loop.first %}<h1>Meu {{ a.ano }}</h1>{% else %}<h2 class="ano">Meu {{ a.ano }}</h2>{% endif %}
   <ul class="numeros">
