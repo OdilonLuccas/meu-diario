@@ -33,16 +33,17 @@ larga: true
   {%- endfor -%}
   </ul>
 {%- endmacro %}
-{% set todos = web | reverse -%}
+{% set cat = site | daCategoria("web") -%}
+{% set todos = web | ordenar("web", site) -%}
 {% set depois = todos | situacao("ver depois") -%}
 {% set vistos = todos | situacao("visto") -%}
 {% set favoritos = todos | favoritos -%}
 {% set videos = todos | videos %}
-<h1 class="sr">Web</h1>
+<h1 class="sr">{{ cat.nome }}</h1>
 {% if previa -%}
   <form class="colar" method="post" action="{{ PAINEL }}/web"><div class="largura"><label for="colar">Guardar um link</label><input type="hidden" name="situacao" value="ver depois"><input type="url" id="colar" name="link" required placeholder="Cole aqui um link do YouTube, Reddit, Instagram ou de qualquer site"><button>Guardar</button></div></form>
 {%- endif %}
-{% if todos.length -%}
+{% if todos.length and cat.fontes -%}
   <div class="fontes"><div class="largura" role="group" aria-label="De onde veio"><span>De onde veio</span><button type="button" data-fonte="" aria-pressed="true">Todas <small>{{ todos.length }}</small></button>{% for f in todos | fontes %}<button type="button" data-fonte="{{ f[0] }}" aria-pressed="false">{{ f[0] }} <small>{{ f[1] }}</small></button>{% endfor %}</div></div>
 {%- endif %}
 <section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
@@ -52,15 +53,15 @@ larga: true
   <div class="largura palco"><div class="dados"><h2>Nada guardado ainda</h2><p class="motivo">Os vídeos, posts e páginas que eu guardar aparecem aqui.</p></div></div>
 {%- endif -%}
 </section>
-<div class="largura acervo">
+<div class="largura acervo" data-tipo="web">
 <p class="nada semfonte">Nada dessa fonte nesta lista.</p>
-{% for p in [["depois", "Ver depois", depois, "Nada na fila."], ["vistos", "Já vi", vistos, "Nada visto ainda."]] -%}
+{% for p in [["depois", cat.secoes.depois, depois, "Nada na fila."], ["vistos", cat.secoes.vistos, vistos, "Nada visto ainda."]] -%}
   {% if p[2].length or previa -%}
     <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2></div>{% if p[2].length %}{{ lista(p[2], previa) }}{% else %}<p class="nada">{{ p[3] }}</p>{% endif %}</section>
   {%- endif %}
 {% endfor -%}
-<section id="videos" data-vista="so" hidden><div class="topico"><h2>Vídeos</h2></div>{% if videos.length %}{{ lista(videos, previa, true) }}{% else %}<p class="nada">Nenhum vídeo guardado.</p>{% endif %}</section>
-<section id="favoritos" data-vista="so" hidden><div class="topico"><h2>Favoritos</h2></div>{% if favoritos.length %}{{ lista(favoritos, previa, true) }}{% else %}<p class="nada">Marque algo como favorito e ele aparece aqui.</p>{% endif %}</section>
+<section id="videos" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.videos }}</h2></div>{% if videos.length %}{{ lista(videos, previa, true) }}{% else %}<p class="nada">Nenhum vídeo guardado.</p>{% endif %}</section>
+<section id="favoritos" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.favoritos }}</h2></div>{% if favoritos.length %}{{ lista(favoritos, previa, true) }}{% else %}<p class="nada">Marque algo como favorito e ele aparece aqui.</p>{% endif %}</section>
 </div>
 <link rel="stylesheet" href="/css/web.css">
 <script type="module" src="/js/web.js"></script>

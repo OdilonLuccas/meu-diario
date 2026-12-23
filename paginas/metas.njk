@@ -1,68 +1,103 @@
 ---
 layout: base.njk
 title: Metas
-description: As metas do ano e como cada uma está andando.
+description: As minhas metas e como cada uma está andando.
 larga: true
 ---
 {% from "pecas.njk" import escolha, comentarios %}
-{% macro leitura(previa, metas, livros) -%}
-  {% set lidos = livros | lidosNo(metas.livros.ano) -%}
-  {% set total = metas.livros.total -%}
-  {% set agora = livros | situacao("lendo") %}
-  <div class="fundo" aria-hidden="true">{% if agora[0] and agora[0].capa %}<img src="/capas/{{ agora[0].capa }}" alt="">{% endif %}</div>
-  <div class="largura palco inteiro"><div class="dados"><p class="linha">Meta de leitura</p><h2>{{ total }} livros em {{ metas.livros.ano }}</h2>
-  <p class="quem">{{ lidos.length }} de {{ total }} {{ "lido" if lidos.length == 1 else "lidos" }}</p><progress value="{{ lidos.length }}" max="{{ total }}" aria-label="Livros lidos"></progress>
-  {% if total <= 24 -%}
-    <ol class="vagas" aria-label="Livros da meta">
-    {%- for n in range(0, total) -%}
-      {% set l = lidos[n] -%}
-      <li>
-      {%- if l -%}
-        {% if l.capa -%}
-          <img src="/capas/{{ l.capa }}" alt="{{ l.titulo }}">
-        {%- else -%}
-          <span>{{ l.titulo }}</span>
-        {%- endif -%}
-      {% else -%}
-        <span aria-hidden="true">{{ n + 1 }}</span>
-      {%- endif -%}
-      </li>
-    {%- endfor -%}
-    </ol>
-  {%- endif %}
-  <div class="comandos"><a class="principal" href="/biblioteca/">Ir à biblioteca</a>{% if previa %}<a href="{{ PAINEL }}/metas/lista#leitura">Mudar a meta</a>{% endif %}</div></div></div>
-{%- endmacro %}
-{% macro meta(m, previa) -%}
-  <div class="fundo" aria-hidden="true"></div><div class="largura palco inteiro"><div class="dados"><p class="linha">{{ "Meta até " + (m.prazo | textoData) if m.prazo else "Meta" }}</p><h2>{{ m.titulo }}</h2>
-  {{ escolha(m, "metas", "situacao", ["em andamento", "ainda não comecei", "pausada", "concluída"], m.situacao, "Situação", previa) }}{% if m.detalhes %}<p class="motivo solto">{{ m.detalhes }}</p>{% endif %}
-  {% if previa -%}
-    <div class="comandos"><a href="{{ PAINEL }}/metas?editar={{ m.id }}">Editar</a></div>
+{% macro resumo(m, p) -%}
+  {%- if p -%}
+    {{ p.feito }} de {{ p.alvo }}{% if p.unidade %} {{ p.unidade }}{% endif %}
+  {%- else -%}
+    {{ m.situacao | nivel("metas") }}
   {%- endif -%}
-  </div>
+{%- endmacro %}
+{% macro meta(m, p, previa, livros, cat) -%}
+  {% set agora = livros | situacao("lendo") if p and p.conta == "livros lidos" else [] %}
+  <div class="fundo" aria-hidden="true">{% if agora[0] and agora[0].capa %}<img src="/capas/{{ agora[0].capa }}" alt="">{% endif %}</div>
+  <div class="largura palco inteiro"><div class="dados"><p class="linha">{{ ["Meta", ("até " + (m.prazo | textoData)) if m.prazo] | juntar }}</p>
+  <h2>{% if m.icone %}<span class="icone" aria-hidden="true">{{ m.icone }}</span> {% endif %}{{ m.titulo }}</h2>
+  {% if p -%}
+    <p class="quem">{{ resumo(m, p) }} · {{ p.porcento }}%</p><progress value="{{ p.feito if p.feito < p.alvo else p.alvo }}" max="{{ p.alvo }}" aria-label="Quanto já andou"></progress>
+    {% if p.pronto -%}
+      <p class="ritmo">Meta alcançada! 🎉</p>
+    {%- elif p.ritmo and cat.ritmo -%}
+      <p class="ritmo">{% if p.ritmo.emDia %}No ritmo: até hoje o combinado era {{ p.ritmo.esperado }}{% else %}Faltam {{ p.ritmo.falta }} para ficar em dia{% endif %}{% if p.ritmo.dias > 0 %}, e ainda há {{ p.ritmo.dias }} {{ "dia" if p.ritmo.dias == 1 else "dias" }} até o prazo{% endif %}.</p>
+    {%- endif %}
+    {% if p.conta == "livros lidos" and p.alvo <= 24 -%}
+      <ol class="vagas" aria-label="Livros da meta">
+      {%- for n in range(0, p.alvo) -%}
+        {% set l = p.itens[n] -%}
+        <li>
+        {%- if l -%}
+          {% if l.capa %}<img src="/capas/{{ l.capa }}" alt="{{ l.titulo }}">{% else %}<span>{{ l.titulo }}</span>{% endif %}
+        {%- else -%}
+          <span aria-hidden="true">{{ n + 1 }}</span>
+        {%- endif -%}
+        </li>
+      {%- endfor -%}
+      </ol>
+    {%- endif %}
+    {% if p.etapas -%}
+      <ul class="etapas" aria-label="Etapas">
+      {%- for e in p.etapas -%}
+        <li>
+        {%- if previa -%}
+          <form method="post" action="{{ PAINEL }}/metas/etapa"><input type="hidden" name="id" value="{{ m.id }}"><input type="hidden" name="etapa" value="{{ e.texto }}"><button name="valor" value="{{ '' if e.feita else 'sim' }}" aria-pressed="{{ 'true' if e.feita else 'false' }}">{{ e.texto }}</button></form>
+        {%- else -%}
+          <span class="{{ 'feita' if e.feita }}">{{ e.texto }}</span>
+        {%- endif -%}
+        </li>
+      {%- endfor -%}
+      </ul>
+    {%- endif %}
+  {%- endif %}
+  {% if previa and m.formato == "contador" -%}
+    <div class="contador"><form method="post" action="{{ PAINEL }}/metas/somar" aria-label="Somar à meta"><input type="hidden" name="id" value="{{ m.id }}"><button name="somar" value="1">+1</button>{% if p and p.feito > 0 %}<button name="somar" value="-1">−1</button>{% endif %}</form>
+    <form method="post" action="{{ PAINEL }}/metas/somar"><input type="hidden" name="id" value="{{ m.id }}"><label>Outro valor<input type="number" name="somar" step="1" min="-9999999" max="9999999" required placeholder="ex.: 5 ou -2"></label><button>Somar</button></form></div>
+  {%- endif %}
+  {{ escolha(m, "metas", "situacao", ["em andamento", "ainda não comecei", "pausada", "concluída"], m.situacao, "Situação", previa) }}{% if m.detalhes %}<p class="motivo solto">{{ m.detalhes }}</p>{% endif %}
+  <div class="comandos">
+  {%- if p and p.conta == "livros lidos" %}<a class="principal" href="/biblioteca/">Ir à biblioteca</a>{% elif p and p.conta == "filmes e séries vistos" %}<a class="principal" href="/locadora/">Ir à locadora</a>{% elif p and p.conta and previa %}<a class="principal" href="{{ PAINEL }}/diario">Escrever no diário</a>{% endif -%}
+  {%- if previa %}<a href="{{ PAINEL }}/metas?editar={{ m.id }}">Editar</a>{% endif -%}
+  </div></div>
   {{ comentarios(m, "metas", previa, "Como está andando", "", [], "Nenhuma anotação ainda. Conte aqui cada avanço: ele fica guardado com a data.") }}</div>
 {%- endmacro %}
-{% set todas = objetivos | reverse -%}
+{% set cat = site | daCategoria("metas") -%}
+{% set todas = objetivos | ordenar("metas", site, livros, filmes, collections.posts) -%}
 {% set andamento = todas | situacao("em andamento") -%}
 {% set depois = (todas | situacao("ainda não comecei")).concat(todas | situacao("pausada")) -%}
-{% set concluidas = todas | situacao("concluída") %}
+{% set concluidas = todas | situacao("concluída") -%}
+{% set principal = (andamento | metasNoTopo)[0] or andamento[0] or depois[0] or concluidas[0] %}
 <h1 class="sr">Metas</h1>
-<section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">{{ leitura(previa, metas, livros) }}</section>
-<div class="largura acervo">
-{% for p in [["andamento","Em andamento",andamento,""],["depois","Para depois",depois,"Nenhuma meta esperando."],["concluidas","Concluídas",concluidas,"Nenhuma meta concluída ainda."]] -%}
-  {% if p[2].length or previa or loop.first -%}
+<section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
+{%- if principal -%}
+  {{ meta(principal, principal | progressoMeta(livros, filmes, collections.posts), previa, livros, cat) }}
+{%- else -%}
+  <div class="fundo" aria-hidden="true"></div><div class="largura palco inteiro"><div class="dados"><p class="linha">Metas</p><h2>Nenhuma meta por enquanto</h2>
+  {% if previa -%}
+    <p class="motivo solto">Crie a sua do jeito que quiser: só com anotações, com um contador (km, horas, reais), com uma lista de etapas ou contando sozinha o que já está no diário (livros lidos, filmes vistos, dias escritos). Abaixo há ideias prontas para começar.</p>
+    <div class="comandos"><a class="principal" href="{{ PAINEL }}/metas">Adicionar meta</a></div>
+  {%- endif %}
+  </div></div>
+{%- endif -%}
+</section>
+<div class="largura acervo" data-tipo="metas">
+{% for p in [["andamento",cat.secoes.andamento,andamento,"Nenhuma meta em andamento."],["depois",cat.secoes.depois,depois,"Nenhuma meta esperando."],["concluidas",cat.secoes.concluidas,concluidas,"Nenhuma meta concluída ainda."]] -%}
+  {% if p[2].length or (previa and todas.length) -%}
     <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2></div>
-    {% if p[2].length or loop.first -%}
+    {% if p[2].length -%}
       <ul class="cartoes">
-      {%- if loop.first -%}
-        {% set n = livros | lidosEm(metas.livros.ano) -%}
-        <li><button data-cena="cleitura"><strong>Ler {{ metas.livros.total }} livros em {{ metas.livros.ano }}</strong><span>{{ n }} de {{ metas.livros.total }} lidos</span><progress value="{{ n }}" max="{{ metas.livros.total }}" aria-label="Livros lidos"></progress></button><template id="cleitura">{{ leitura(previa, metas, livros) }}</template></li>
-      {%- endif %}
-      {% for m in p[2] -%}
-        <li><button data-cena="c{{ m.id }}"><strong>{{ m.titulo }}</strong><span>{{ m.situacao | nivel("metas") }}{% if m.prazo %}, até {{ m.prazo | textoData }}{% endif %}</span>
+      {%- for m in p[2] -%}
+        {% set pr = m | progressoMeta(livros, filmes, collections.posts) -%}
+        <li><button data-cena="c{{ m.id }}"><strong>{% if m.icone %}<span aria-hidden="true">{{ m.icone }}</span> {% endif %}{{ m.titulo }}</strong><span>{{ resumo(m, pr) }}{% if m.prazo %}, até {{ m.prazo | textoData }}{% endif %}</span>
+        {%- if pr -%}
+          <progress value="{{ pr.feito if pr.feito < pr.alvo else pr.alvo }}" max="{{ pr.alvo }}" aria-label="Quanto já andou"></progress>
+        {%- endif -%}
         {%- if m.sentimentos and m.sentimentos.length -%}
           <span>Última anotação em {{ (m.sentimentos | last).data.slice(0, 10) | textoData }}</span>
         {%- endif -%}
-        </button><template id="c{{ m.id }}">{{ meta(m, previa) }}</template></li>
+        </button><template id="c{{ m.id }}">{{ meta(m, pr, previa, livros, cat) }}</template></li>
       {%- endfor -%}
       </ul>
     {%- else -%}
@@ -71,4 +106,12 @@ larga: true
     </section>
   {%- endif -%}
 {% endfor %}
+{% if previa and cat.ideias -%}
+  <section id="ideias" data-vista><details class="ideias"{% if not todas.length %} open{% endif %}><summary>Ideias de metas prontas</summary><p class="dica">Clique numa ideia para abrir o formulário já preenchido. Dá para mudar tudo antes de salvar.</p>
+  <ul class="cartoes">
+  {%- for s in "" | sugestoesMetas -%}
+    <li><a class="ideia" href="{{ PAINEL }}/metas?{% for k, v in s %}{{ k }}={{ v | urlencode }}{% if not loop.last %}&amp;{% endif %}{% endfor %}"><strong><span aria-hidden="true">{{ s.icone }}</span> {{ s.titulo }}</strong><span>{{ s.formato | capitalize }}{% if s.conta %}: {{ s.conta }}{% endif %}</span></a></li>
+  {%- endfor -%}
+  </ul></details></section>
+{%- endif %}
 </div>

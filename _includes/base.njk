@@ -21,14 +21,14 @@
     {% if site.mostrarLivros -%}
       {% for l in livros | situacao("lendo") | reverse -%}
         {% if loop.first -%}
-          <li><a href="/biblioteca/#c{{ l.id }}"><span class="quadro">{% if l.capa %}<img src="/capas/{{ l.capa }}" alt="">{% else %}<span class="semarte capinha" style="{{ l | lombada(site) }}" aria-hidden="true">{{ l.titulo }}</span>{% endif %}</span><small>Lendo agora</small><strong>{{ l.titulo }}</strong></a></li>
+          <li><a href="/biblioteca/#c{{ l.id }}"><span class="quadro alto">{% if l.capa %}<img src="/capas/{{ l.capa }}" alt="">{% else %}<span class="semarte capinha" style="{{ l | lombada(site) }}" aria-hidden="true">{{ l.titulo }}</span>{% endif %}</span><small>Lendo agora</small><strong>{{ l.titulo }}</strong></a></li>
         {%- endif -%}
       {% endfor -%}
     {% endif %}
     {% if site.mostrarFilmes != false -%}
       {% for m in filmes | situacao("assistindo") | reverse -%}
         {% if loop.first -%}
-          <li><a href="/locadora/#c{{ m.id }}"><span class="quadro">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% else %}<span class="semarte capinha" style="{{ m | lombada(site) }}" aria-hidden="true">{{ m.titulo }}</span>{% endif %}</span><small>Assistindo{% if m.episodio %}, T{{ m.temporada or 1 }} E{{ m.episodio }}{% endif %}</small><strong>{{ m.titulo }}</strong></a></li>
+          <li><a href="/locadora/#c{{ m.id }}"><span class="quadro alto">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% else %}<span class="semarte capinha" style="{{ m | lombada(site) }}" aria-hidden="true">{{ m.titulo }}</span>{% endif %}</span><small>Assistindo{% if m.episodio %}, T{{ m.temporada or 1 }} E{{ m.episodio }}{% endif %}</small><strong>{{ m.titulo }}</strong></a></li>
         {%- endif -%}
       {% endfor -%}
     {% endif %}
@@ -46,7 +46,10 @@
       {% endfor -%}
     {% endif %}
     {% if site.mostrarMeta -%}
-      <li><a href="/metas/"><span class="quadro conta"><b>{{ livros | lidosEm(metas.livros.ano) }}</b>de {{ metas.livros.total }}</span><small>Meta de leitura</small><strong>{{ metas.livros.total }} livros em {{ metas.livros.ano }}</strong></a></li>
+      {% for m in objetivos | reverse | metasNoTopo -%}
+        {% set p = m | progressoMeta(livros, filmes, collections.posts) -%}
+        <li><a href="/metas/#c{{ m.id }}"><span class="quadro conta">{% if p %}<b>{{ p.feito }}</b>de {{ p.alvo }}{% if p.unidade and p.unidade.length <= 8 %} {{ p.unidade }}{% endif %}{% else %}<b aria-hidden="true">{{ m.icone or "🎯" }}</b>{% endif %}</span><small>Meta</small><strong>{{ m.titulo }}</strong></a></li>
+      {%- endfor %}
     {%- endif %}
     </ul>
   {%- endif -%}
@@ -59,6 +62,7 @@
 {%- endif %}
 {{ content | safe }}</main>
 <script type="module" src="/js/vistas.js"></script>
+<script type="module" src="/js/achar.js"></script>
 {% if previa %}<script src="/js/dicas.js" defer data-dicas="{{ site.dicas or 'sempre' }}"></script>{% endif %}
 </body>
 </html>

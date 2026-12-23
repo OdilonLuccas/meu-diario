@@ -43,7 +43,24 @@ const ACOES = {
   desfazer: () => manda("undo"),
   refazer: () => manda("redo"),
   foto: () => foto.click(),
+  foco: () => focar(!document.body.classList.contains("foco")),
 };
+// Modo foco: só a folha na tela (o padrão vem de Personalizar o diário)
+function focar(liga) {
+  document.body.classList.toggle("foco", liga);
+  barra.querySelector('[data-acao="foco"]')?.setAttribute("aria-pressed", String(liga));
+}
+focar(f.hasAttribute("data-foco"));
+addEventListener("keydown", (e) => e.key === "Escape" && document.body.classList.contains("foco") && focar(false));
+// Ideia para escrever: "Outra ideia" passa para a próxima da lista
+const caixaIdeia = document.querySelector(".ideia-escrever");
+caixaIdeia?.querySelector("#outra-ideia").addEventListener("click", () => {
+  const lista = JSON.parse(caixaIdeia.dataset.ideias),
+    agora = document.getElementById("ideia"),
+    i = (lista.indexOf(agora.textContent) + 1) % lista.length;
+  agora.textContent = lista[i];
+  folha.dataset.vazio = lista[i];
+});
 // A citação é montada aqui, e não pelo navegador: cada um faz de um jeito, e o Firefox não sai dela.
 const daFolha = (n) => {
   while (n && n.parentNode !== folha) n = n.parentNode;
@@ -209,13 +226,21 @@ function mostraDia() {
     p = (o) => (isNaN(d) ? "" : new Intl.DateTimeFormat("pt-BR", o).format(d)),
     num = Object.assign(document.createElement("span"), { className: "num", textContent: p({ day: "numeric" }) }),
     resto = document.createElement("span");
+  const dia = document.getElementById("dia");
+  if (dia.classList.contains("simples")) return (dia.textContent = p({ dateStyle: "full" }));
   resto.append(p({ weekday: "long" }), document.createElement("br"), p({ month: "long", year: "numeric" }));
-  document.getElementById("dia").replaceChildren(num, resto);
+  dia.replaceChildren(num, resto);
 }
 f.elements.data.addEventListener("input", mostraDia);
 function confere() {
   const n = folha.innerText.split(/\s+/).filter(Boolean).length;
-  document.getElementById("conta").textContent = n === 1 ? "1 palavra" : `${n} palavras`;
+  const conta = document.getElementById("conta"),
+    meta = +conta.dataset.meta || 0;
+  conta.textContent = meta
+    ? `${n} de ${meta} palavras${n >= meta ? " ✓ meta do texto alcançada" : ""}`
+    : n === 1
+      ? "1 palavra"
+      : `${n} palavras`;
   folha.classList.toggle("vazia", !n && !folha.querySelector("img,li,h1,h2,h3,blockquote,hr"));
 }
 folha.addEventListener("input", () => {

@@ -9,6 +9,9 @@
 //   obrigatorio  true se não puder ficar vazio
 //   so           só aparece quando a situação for esta
 //   formatos     só aparece para estes formatos, separados por vírgula
+//   zero         (number) aceita 0
+//   curto        tamanho máximo do texto
+import { CONTAS, FORMATOS } from "../config/metas.js";
 import { lerDados } from "./comum.js";
 
 export const NIVEIS = await lerDados("niveis");
@@ -90,9 +93,23 @@ export const TIPOS = {
     arquivo: "objetivos",
     campos: [
       { id: "titulo", rotulo: "Meta", obrigatorio: true },
+      { id: "icone", rotulo: "Ícone (opcional: um emoji, como 📚 🏃 💰 🎓)", curto: 8 },
+      { id: "formato", rotulo: "Como acompanhar", opcoes: FORMATOS },
+      { id: "conta", rotulo: "O que contar", opcoes: Object.keys(CONTAS), formatos: "conta sozinho" },
+      { id: "alvo", rotulo: "Quanto quero alcançar", tipo: "number", formatos: "contador,conta sozinho" },
+      { id: "unidade", rotulo: "De quê (ex.: km, horas, reais, páginas)", curto: 30, formatos: "contador" },
+      { id: "feito", rotulo: "Quanto já fiz", tipo: "number", zero: true, formatos: "contador" },
+      { id: "etapas", rotulo: "Etapas (uma por linha)", tipo: "texto", formatos: "lista de etapas" },
+      {
+        id: "desde",
+        rotulo: "Começo (opcional, serve para o ritmo; nas que contam sozinhas, vazio é 1º de janeiro)",
+        tipo: "date",
+        formatos: "contador,conta sozinho,lista de etapas",
+      },
       { id: "situacao", rotulo: "Situação", opcoes: ["em andamento", "ainda não comecei", "pausada", "concluída"] },
       { id: "prazo", rotulo: "Prazo (opcional)", tipo: "date" },
-      { id: "detalhes", rotulo: "Como está andando", tipo: "texto" },
+      { id: "inicio", rotulo: "Mostrar no topo do diário", tipo: "marca" },
+      { id: "detalhes", rotulo: "Por que essa meta importa (opcional)", tipo: "texto" },
     ],
   },
   web: {
@@ -115,7 +132,7 @@ export const NA_PAGINA = {
   musicas: ["sentir", "esquecer", "atualizar", "nivel", "ouvido"],
   livros: ["sentir", "esquecer", "nivel", "nota", "situacao"],
   filmes: ["sentir", "esquecer", "nivel", "nota", "situacao", "andar"],
-  metas: ["sentir", "esquecer", "situacao"],
+  metas: ["sentir", "esquecer", "situacao", "somar", "etapa"],
   web: ["nivel", "situacao"],
 };
 
@@ -124,7 +141,7 @@ export const PARTES = {
   usarLivros: ["Biblioteca", "Livros que quero ler, estou lendo e já li.", "livros", "mostrarLivros"],
   usarFilmes: ["Locadora", "Filmes e séries.", "filmes", "mostrarFilmes"],
   usarMusicas: ["Discoteca", "Músicas, álbuns, artistas e podcasts.", "musicas", "mostrarMusicas"],
-  usarMetas: ["Metas", "Metas do ano, como a de leitura.", "metas", "mostrarMeta"],
+  usarMetas: ["Metas", "Metas suas: leitura, hábitos, cursos, dinheiro, o que quiser.", "metas", "mostrarMeta"],
   usarWeb: ["Web", "Links para ver depois.", "web", null],
 };
 
@@ -133,5 +150,5 @@ export const MOSTRAR = {
   mostrarLivros: "O livro que estou lendo",
   mostrarFilmes: "A série que estou assistindo",
   mostrarMusicas: "As músicas do momento",
-  mostrarMeta: "A meta de leitura",
+  mostrarMeta: 'As metas marcadas com "Mostrar no topo do diário"',
 };

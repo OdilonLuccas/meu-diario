@@ -1,5 +1,6 @@
 // A tela de escrever no diário: uma folha em que o texto já aparece como vai ficar.
-import { agora, erro, esc } from "./comum.js";
+import { doDiario, ideiaDoDia } from "../config/personalizar.js";
+import { agora, erro, esc, lerDados } from "./comum.js";
 import { listar } from "./dados.js";
 import { opcoesDeHumor } from "./humores.js";
 import { lerPendente } from "./pendente.js";
@@ -24,6 +25,7 @@ const BARRA = [
     ],
     ["citacao", "Citação", p("M4 7h6v6l-2 4H5.5l1.5-4H4zM14 7h6v6l-2 4h-2.5l1.5-4h-3z")],
   ],
+  [["foco", "Modo foco: só a folha na tela", p("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5")]],
   [
     ["desfazer", "Desfazer", p("M8.5 13.5L4 9l4.5-4.5M4 9h10.5a5.2 5.2 0 0 1 0 10.5H11"), "Ctrl+Z"],
     ["refazer", "Refazer", p("M15.5 13.5L20 9l-4.5-4.5M20 9H9.5a5.2 5.2 0 0 0 0 10.5H13"), "Ctrl+Shift+Z"],
@@ -43,7 +45,9 @@ export async function paginaEscrever(q) {
   const id = q.get("editar"),
     edita = id && (await listar("diario")).find((i) => i.id === id);
   if (id && !edita) throw erro(404, "Esse texto não existe mais.");
-  const salvo = edita || { data: agora().slice(0, 10), onde: "pagina", privado: true, humor: [] };
+  const d = doDiario(await lerDados("site").catch(() => ({})));
+  const salvo = edita || { data: agora().slice(0, 10), onde: d.guardarComo, privado: d.soParaMim, humor: [] };
+  const ideia = !edita && d.ideias ? ideiaDoDia(d) : "";
   const volta = await lerPendente(id); // o que ficou sem salvar da última vez
   const v = { ...salvo, ...volta };
   return casca(
@@ -54,15 +58,19 @@ ${
     ? `<form class="recuperado" id="descartar" method="post" action="/painel/diario/descartar"><input type="hidden" name="id" value="${esc(edita?.id)}"><p role="status">Este texto não foi salvo. Guardei em ${esc(volta.quando.slice(0, 10).split("-").reverse().join("/"))}, às ${esc(volta.quando.slice(11))}.</p><button class="leve">${edita ? "Voltar ao texto salvo" : "Começar outro do zero"}</button></form>`
     : ""
 }
-<form class="escrever" id="escrever" method="post" action="/painel/diario">
+<form class="escrever" id="escrever" method="post" action="/painel/diario"${d.foco ? " data-foco" : ""}>
 <input type="hidden" name="id" value="${esc(edita?.id)}"><textarea name="texto" hidden>\n${esc(v.texto)}</textarea>
 <div class="papel">
 <div class="formatar"><div class="grupos" role="toolbar" aria-label="Formatar o texto">${BARRA.map((g) => `<div>${g.map(botao).join("")}</div>`).join("")}<div><button type="button" data-acao="foto" class="comnome">${ic('<path d="M4 5h16v14H4zM4 16l4.5-4.5 4 4 3-3L20 17"/><circle cx="15.5" cy="9" r="1.3"/>')}Foto</button></div></div><button class="salvar">Salvar</button></div>
-<div class="pagina"><p class="dia" id="dia"></p>
+<div class="pagina"><p class="dia${d.data === "simples" ? " simples" : ""}" id="dia"></p>
 <textarea name="titulo" rows="1" maxlength="200" placeholder="Título" aria-label="Título (opcional)">\n${esc(v.titulo)}</textarea>
-<div class="texto" id="folha" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto" data-vazio="Comece a escrever…">${paraFolha(v.texto)}</div></div>
-<p class="rodinha"><span id="conta"></span><span id="guardado"></span><span id="diz" role="status"></span></p></div>
-<aside class="detalhes" aria-label="Detalhes do texto">
+<div class="texto" id="folha" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto" data-vazio="${esc(ideia || "Comece a escrever…")}">${paraFolha(v.texto)}</div></div>
+<p class="rodinha"><span id="conta"${d.metaPalavras ? ` data-meta="${d.metaPalavras}"` : ""}></span><span id="guardado"></span><span id="diz" role="status"></span></p></div>
+<aside class="detalhes" aria-label="Detalhes do texto">${
+      ideia
+        ? `<div class="ideia-escrever" data-ideias="${esc(JSON.stringify(d.ideiasEmUso))}"><p><small>Ideia para escrever</small><span id="ideia">${esc(ideia)}</span></p><button type="button" class="leve" id="outra-ideia">Outra ideia</button></div>`
+        : ""
+    }
 <fieldset class="onde"><legend>Guardar como</legend><div>${ONDE.filter(([o]) => o !== "dia" || v.onde === "dia")
       .map(
         ([o, nome, diz]) =>

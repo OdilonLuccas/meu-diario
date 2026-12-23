@@ -8,26 +8,36 @@ layout: base.njk
   {%- endfor -%}
   </ul>
 {%- endmacro %}
+{% set dd = site | doDiario -%}
 <div class="diario">
 <section id="textos" data-vista aria-label="Dia a dia">
 {% if previa -%}
   <form class="rapido" id="rapido" method="post" action="{{ PAINEL }}/diario/rapido">
-  <label for="hoje">Como foi hoje?</label>
-  <textarea id="hoje" name="texto" rows="2" required placeholder="Uma frase já basta."></textarea>
-  <fieldset><legend class="sr">Como me senti</legend><div class="humor" data-humores>{% for h in humores %}<label><input type="checkbox" name="humor" value="{{ h }}">{{ h }}</label>{% endfor %}<button type="button" class="maisop" data-mais aria-expanded="false">Mais opções</button><span class="outro"><input type="text" data-novo maxlength="24" placeholder="Escrever outro" aria-label="Escrever outro sentimento"><button type="button" data-juntar>Incluir</button></span></div></fieldset>
+  <label for="hoje">{{ dd.pergunta }}</label>
+  <textarea id="hoje" name="texto" rows="2" required placeholder="{{ dd.dica }}"></textarea>
+  {% if dd.sentimentosNoRapido %}<fieldset><legend class="sr">Como me senti</legend><div class="humor" data-humores>{% for h in humores %}<label><input type="checkbox" name="humor" value="{{ h }}">{{ h }}</label>{% endfor %}<button type="button" class="maisop" data-mais aria-expanded="false">Mais opções</button><span class="outro"><input type="text" data-novo maxlength="24" placeholder="Escrever outro" aria-label="Escrever outro sentimento"><button type="button" data-juntar>Incluir</button></span></div></fieldset>{% endif %}
   <p><button>Guardar</button><a href="{{ PAINEL }}/diario">Escrever uma página</a></p>
   </form>
 {%- endif %}
-{% if previa %}{% set lembrancas = collections.posts | nesteDia %}{% if lembrancas.length -%}
+{% if previa and dd.redes %}{% set rh = redes | redesHoje(site) -%}
+  <form class="redes-hoje" id="redes" method="post" action="{{ PAINEL }}/redes"><label for="min-redes">Tempo nas redes sociais hoje</label>
+  <span class="campo"><input type="number" id="min-redes" name="minutos" min="0" max="1440" step="1" inputmode="numeric" required value="{{ rh.hoje }}" placeholder="0"> min</span><button>Anotar</button>
+  <small>{% if rh.ganho %}Nos últimos 7 dias você ganhou {{ rh.ganho }} longe das redes.{% elif not dd.redesAntes %}Diga em <a href="{{ PAINEL }}/personalizar#s-redes">Personalizar</a> quanto usava antes, para ver o tempo que ganhou.{% else %}Anote um pouco a cada dia; o Relatório do mês junta tudo.{% endif %}</small></form>
+{%- endif %}
+{% set anoRetro = "" | anoDaRetrospectiva %}{% if previa and anoRetro and collections.posts.length -%}
+  <a class="chamada-retro" href="/retrospectiva/"><b>Meu {{ anoRetro }}</b><span>A retrospectiva do ano está pronta: o que você escreveu, leu, assistiu e sentiu.</span></a>
+{%- endif %}
+{% if previa and dd.nesteDia %}{% set lembrancas = collections.posts | nesteDia %}{% if lembrancas.length -%}
   <aside class="nestedia" aria-label="Neste dia"><h2>Neste dia</h2><ul>{% for l in lembrancas %}<li><a href="{{ l.p.url }}"><strong>{{ l.ha }}</strong><span>{{ l.p | nomeDaPagina }}</span></a></li>{% endfor %}</ul></aside>
 {%- endif %}{% endif %}
-{% for p in collections.posts | foraRascunhos -%}
+{% set lista = collections.posts | foraRascunhos -%}
+{% for p in (lista | reverse if dd.ordem == "antigos" else lista) -%}
   <article class="folha">
   {% set quando = p.date -%}
   <a class="dialink" href="{{ p.url }}">{% include "dia.njk" %}</a>
   {% if p.data.title %}<h2><a href="{{ p.url }}">{{ p.data.title }}</a></h2>{% endif %}
   {% if p.data.humor and p.data.humor.length %}<p class="humordia">{{ p.data.humor | juntar }}</p>{% endif %}
-  {% if p | onde == "pagina" %}<p class="texto">{{ p | resumo(220) }}</p><p><a class="ler" href="{{ p.url }}">Abrir a página</a></p>{% else %}<div class="texto">{{ p.content | safe }}</div>{% endif %}
+  {% if dd.textos == "resumo" or (dd.textos == "misto" and p | onde == "pagina") %}<p class="texto">{{ p | resumo(220) }}</p><p><a class="ler" href="{{ p.url }}">{{ "Abrir a página" if p | onde == "pagina" else "Ler inteiro" }}</a></p>{% else %}<div class="texto">{{ p.content | safe }}</div>{% endif %}
   {% if previa -%}
     <p class="rodape"><a class="editar" href="{{ PAINEL }}/diario?editar={{ p.inputPath | arquivo | urlencode }}">Editar</a></p>
   {%- endif %}

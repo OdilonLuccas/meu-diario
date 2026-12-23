@@ -30,15 +30,20 @@ pessoas/          o diário das outras pessoas; só neste computador
 lixeira/          o que foi apagado (só neste computador)
 app/              o aplicativo: ícones, ficha de instalação, aviso de "sem ligação" e o instalador do Linux
 app/windows/      o instalador do Windows: instalador.nsi; montar-pacote.sh cria dist/MeuDiario-Instalador.exe
-app/android/      o aplicativo do celular: janela (Principal.java), serviço que liga o diário (Servico.java);
-                  montar-apk.sh cria dist/MeuDiario-<versão>A.apk
+app/android/      o aplicativo do celular: janela (Principal.java), serviço que liga o diário (Servico.java),
+                  lembrete diário (Lembrete.java) e entrega da versão nova ao instalador (Arquivos.java);
+                  montar-apk.sh cria dist/MeuDiario-<versão>A.apk e dist/MeuDiario-Android.json
 
 config/
   endereco.js     endereço e porta
   menu.js         menu de cima e submenus, usados no blog e no painel
+  itens.js        as partes do menu e os nomes das seções (o navegador também lê, em Personalizar)
   aparencia.js    paletas, letras, tamanhos e o cálculo das cores
   humores.js      sentimentos que aparecem para marcar
   retrospectiva.js junta o que aconteceu em cada mês e ano
+  personalizar.js escolhas do diário e de cada parte (nomes, ordem, capas) e o estilo delas
+  tempo-redes.js  tempo nas redes sociais: tempo ganho e o que daria para fazer com ele
+  metas.js        jeitos de acompanhar uma meta, progresso, ritmo e ideias prontas
   diario.js       separa páginas, rascunhos e frases do dia
   redes.js        sites que abrem dentro do blog, na página Web
   ouvir.js        Apple Music, Spotify e YouTube Music
@@ -59,6 +64,7 @@ css/
 js/
   vistas.js       abas, troca do destaque e salvar sem recarregar
   dicas.js        as dicas discretas no canto, que levam ao manual
+  achar.js        o campo Procurar dentro de cada parte (Biblioteca, Locadora, Discoteca, Metas e Web)
   humores.js      "Mais opções" nos sentimentos
   tocador.js      o som e a barra de baixo, que continuam ao mudar de página
   web.js          abre o vídeo ou post depois do clique
@@ -78,6 +84,7 @@ painel/
   texto.js        mostra na folha o texto guardado
   humores.js      sentimentos mais usados primeiro, com os que você escreveu
   tela-aparencia.js
+  tela-personalizar.js Personalizar: o diário e cada parte (as opções e o estilo estão em config/personalizar.js)
   web.js          título e imagem de um link
   pendente.js     guarda o texto que ainda não foi salvo
   lembrete.js     o aviso diário para escrever
@@ -118,12 +125,12 @@ botão de voltar acompanham. Sem nada tocando, as páginas abrem do jeito comum.
 Cada item tem um `id` único, que não deve mudar. Os campos seguem `painel/tipos.js`. Alguns são
 preenchidos sozinhos:
 
-| Campo | O que é |
-| --- | --- |
-| `capa`, `tom` | arquivo em `capas` e a cor tirada dela |
-| `nivel` | favorito ou nível de gosto |
-| `sentimentos` | os comentários, com data e humor |
-| `ouvidos` | nomes dos episódios já ouvidos |
+| Campo                     | O que é                                                                 |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `capa`, `tom`             | arquivo em `capas` e a cor tirada dela                                  |
+| `nivel`                   | favorito ou nível de gosto                                              |
+| `sentimentos`             | os comentários, com data e humor                                        |
+| `ouvidos`                 | nomes dos episódios já ouvidos                                          |
 | `ref`, `faixas`, `previa` | número na Apple ou no Deezer, músicas ou episódios, e trecho para tocar |
 
 Os textos do diário se chamam `AAAA-MM-DD-HHMMSS-titulo.md`. A hora define a ordem no mesmo dia. O nome é
@@ -195,4 +202,3 @@ bibliotecas de que dependem ganham nomes próprios (`libmd*.so`, ajustados com o
   uma WebView que abre os links de fora no navegador.
 - No Android, `process.platform` é `android`: o programa esconde o Tailscale, o lembrete e a cópia no GitHub
   (`LINUX` e `ANDROID` em `painel/comum.js`) e troca "este computador" por "este celular" nas telas.
-

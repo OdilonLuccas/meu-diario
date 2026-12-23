@@ -36,12 +36,15 @@ function resumo(quando, { textos, livros, filmes, itens, ouvidas }) {
   return r;
 }
 
-export function retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvidas }) {
+import { tempoNasRedes } from "./tempo-redes.js";
+
+export function retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvidas, redes, antes }) {
   const textos = posts.map((p) => ({
     url: p.url,
     data: p.date.toISOString().slice(0, 10),
     titulo: p.data.title,
     humor: Array.isArray(p.data.humor) ? p.data.humor : [],
+    palavras: (String(p.rawInput || "").match(/[\p{L}\p{N}]+/gu) || []).length,
   }));
   const tudo = { textos, livros, filmes, ouvidas, itens: [...livros, ...filmes, ...musicas, ...objetivos] };
   const datas = [
@@ -52,11 +55,42 @@ export function retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvid
     ...Object.keys(ouvidas.tempo),
   ];
   const anos = [...new Set(datas.filter(Boolean).map((d) => d.slice(0, 4)))].sort().reverse();
-  return anos.map((ano) => ({
-    ano,
-    ...resumo(ano, tudo),
-    meses: MESES.map((nome, i) => ({ nome, ...resumo(`${ano}-${String(i + 1).padStart(2, "0")}`, tudo) }))
-      .filter((m) => !m.vazio)
-      .reverse(),
-  }));
+  return anos.map((ano) => {
+    const r = { ano, ...resumo(ano, tudo) },
+      meses = MESES.map((nome, i) => ({ nome, ...resumo(`${ano}-${String(i + 1).padStart(2, "0")}`, tudo) }));
+    r.meses = meses.filter((m) => !m.vazio).reverse();
+    r.destaques = destaques(ano, r, meses, objetivos);
+    r.redes = tempoNasRedes(
+      redes,
+      ano,
+      antes,
+      r.textos.map((t) => t.data),
+    );
+    return r;
+  });
+}
+
+// Os números que resumem o ano: dias escritos, maior sequência, palavras, mês mais ativo, metas e preferidos
+function destaques(ano, r, meses, objetivos) {
+  const dias = [...new Set(r.textos.map((t) => t.data))].sort();
+  let maior = 0,
+    seguidos = 0,
+    antes = null;
+  for (const d of dias) {
+    const t = Date.parse(d + "T12:00:00Z");
+    seguidos = antes !== null && t - antes === 86_400_000 ? seguidos + 1 : 1;
+    maior = Math.max(maior, seguidos);
+    antes = t;
+  }
+  const ativo = meses.reduce((a, m) => (m.textos.length > (a?.textos.length || 0) ? m : a), null),
+    metas = objetivos.filter((m) => m.situacao === "concluída" && (m.concluida || m.prazo || "").startsWith(ano)),
+    gostei = (i) => i.nivel === "favorito" || +i.nota === 5;
+  return {
+    dias: dias.length,
+    sequencia: maior,
+    palavras: r.textos.reduce((s, t) => s + t.palavras, 0),
+    mesAtivo: ativo ? { nome: ativo.nome, textos: ativo.textos.length } : null,
+    metas: metas.map((m) => ({ id: m.id, titulo: m.titulo, icone: m.icone })),
+    preferidos: { livros: r.livros.filter(gostei), filmes: r.filmes.filter(gostei) },
+  };
 }

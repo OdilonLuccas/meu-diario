@@ -4,6 +4,39 @@ A versão principal tem o número puro (0.12); o instalador do Windows, de teste
 celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+## 0.18 (23/12/2026)
+
+- **Metas do seu jeito:** a meta de leitura deixou de ser obrigatória e virou uma meta comum, que dá para mudar ou
+  apagar. Cada meta escolhe como acompanhar: só anotações, **contador** (km, horas, reais...), **lista de etapas** ou
+  **conta sozinho** (livros lidos, filmes vistos, textos ou dias escritos no diário). Ícone, começo e prazo opcionais.
+- Barra de progresso e **ritmo** (em dia ou quanto falta) em cada meta; ao chegar no alvo, ela vai para Concluídas.
+- Botões **+1 / −1** e **Outro valor** no contador e etapas para marcar, direto na página da meta.
+- **Ideias de metas prontas** para quem está começando: um clique abre o formulário preenchido.
+- **Personalizar o diário** (Ajustes): papel das páginas (pautado, quadriculado, pontilhado, envelhecido), letra e
+  tamanho só dos textos, pergunta do “Como foi hoje?”, ideias para escrever (lista sua), meta de palavras por texto,
+  padrão de página ou rascunho e de “Só para mim”, sentimentos próprios (com emoji), textos inteiros ou em resumo,
+  ordem, jeito de mostrar a data e “Neste dia” ligado ou não. Prévia ao vivo.
+- **Modo foco** na escrita: só a folha na tela.
+- Topo do diário com dois modelos de cartões: **Cartões iguais** (mesmo tamanho, nomes alinhados, grade no celular) ou
+  **Capas soltas** (o jeito de antes). Escolha em Aparência > Topo.
+- **Personalizar cada parte:** Biblioteca, Locadora, Discoteca, Metas e Web ganharam a sua aba em Personalizar: nomes
+  do menu e das seções, ordem, tamanho das capas e o que mostrar.
+- **Aparência em abas** (Cores, Letras, Página, Topo, Partes e dicas), com prévia ao lado e a barra de Salvar sempre à
+  vista. **Ajustes** com ícones e busca.
+- As explicações das telas de ajuste voltaram a aparecer (estavam escondidas pelo estilo das dicas do canto).
+- Formulários salvam com um clique só (um segundo clique criava uma cópia).
+- **Prévia com os seus itens** nas abas de cada parte do Personalizar (capas, ordem e nomes mudando na hora).
+- **Procurar dentro de cada parte**: Biblioteca, Locadora, Discoteca, Metas e Web ganharam um campo de busca.
+- **Retrospectiva** com os destaques do ano (dias escritos, maior sequência, palavras, mês mais ativo, metas cumpridas e
+  preferidos) e um convite no início do diário de 15/12 a 31/01.
+- **Longe das redes sociais:** anote os minutos do dia no início do diário; o Relatório e a Retrospectiva mostram o tempo
+  ganho e o que daria para fazer com ele.
+- **Celular:** lembrete diário nas notificações do Android e **atualização pela nuvem** (Ajustes > Atualizações e
+  versões > Atualizar agora).
+- Salvar a Aparência fica na mesma aba, em vez de voltar ao início do diário.
+- O topo do diário mostra as metas marcadas com "Mostrar no topo do diário" (até duas), e o relatório do mês fala de
+  todas as metas, não só da de leitura.
+
 ## 0.17 (23/12/2026)
 
 - **Aplicativo do celular (Android):** o diário inteiro guardado no celular, que funciona sem internet e com o computador

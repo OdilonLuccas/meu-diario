@@ -38,8 +38,17 @@ function iniciar() {
     mudou = true;
     atualiza();
   });
-  f.addEventListener("submit", () => {
+  // um clique só: a busca dos episódios de um podcast demora, e o segundo clique salvava outra cópia
+  const salvar = f.querySelector(".acoes button:not([data-apagar])");
+  f.addEventListener("submit", (e) => {
+    if (f.dataset.enviando) return e.preventDefault();
+    f.dataset.enviando = "1";
+    if (salvar) salvar.textContent = "Salvando…";
     mudou = false;
+  });
+  addEventListener("pageshow", () => {
+    delete f.dataset.enviando; // ao voltar pelo navegador, dá para salvar de novo
+    if (salvar) salvar.textContent = "Salvar";
   });
   addEventListener("beforeunload", (e) => {
     if (mudou) e.preventDefault();
@@ -127,7 +136,7 @@ function iniciar() {
                   .filter(Boolean)
                   .join(", "),
               ),
-              el("h2", "", titulo),
+              el("h2", "", (tipo === "metas" && campo("icone") ? campo("icone") + " " : "") + titulo),
               campo("autor") ? el("p", "quem", campo("autor")) : "",
               el(
                 "p",

@@ -5,7 +5,8 @@ description: Os filmes e séries que quero assistir, os que já vi e o que achei
 larga: true
 ---
 {% from "pecas.njk" import obra, cartazes, vazio %}
-{% set todos = filmes | reverse -%}
+{% set cat = site | daCategoria("filmes") -%}
+{% set todos = filmes | ordenar("filmes", site) -%}
 {% set quero = todos | situacao("quero assistir") -%}
 {% set vendo = todos | situacao("assistindo") -%}
 {% set series = todos | formato("série") -%}
@@ -13,7 +14,7 @@ larga: true
 {% set vistos = todos | situacao("já vi") -%}
 {% set favoritos = todos | favoritos -%}
 {% set m = vendo[0] or todos[0] %}
-<h1 class="sr">Locadora</h1>
+<h1 class="sr">{{ cat.nome }}</h1>
 <section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
 {%- if m -%}
   {{ obra(m, "filmes", previa, site, humores) }}
@@ -21,8 +22,8 @@ larga: true
   {{ vazio("Nada por aqui ainda", "Os filmes e séries que eu quero assistir e os que já vi aparecem aqui, com a capa, a nota e o que senti.") }}
 {%- endif -%}
 </section>
-<div class="largura acervo">
-{% for p in [["assistindo","Assistindo",vendo,"assistindo","Nenhuma série em andamento."],["quero","Quero assistir",quero,"quero assistir","Nada na fila ainda."],["vistos","Já vi",vistos,"já vi","Nada assistido ainda."]] -%}
+<div class="largura acervo" data-tipo="filmes">
+{% for p in [["assistindo",cat.secoes.assistindo,vendo,"assistindo","Nenhuma série em andamento."],["quero",cat.secoes.quero,quero,"quero assistir","Nada na fila ainda."],["vistos",cat.secoes.vistos,vistos,"já vi","Nada assistido ainda."]] -%}
   {% if p[2].length or previa -%}
     <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2>
     {%- if previa -%}
@@ -41,7 +42,7 @@ larga: true
     </section>
   {%- endif -%}
 {% endfor %}
-{% for p in [["filmes","Filmes",soFilmes,"filme","Adicionar filme","Nenhum filme ainda."],["series","Séries",series,"série","Adicionar série","Nenhuma série ainda."]] -%}
+{% for p in [["filmes",cat.secoes.filmes,soFilmes,"filme","Adicionar filme","Nenhum filme ainda."],["series",cat.secoes.series,series,"série","Adicionar série","Nenhuma série ainda."]] -%}
   {% if p[2].length or previa -%}
     <section id="{{ p[0] }}" data-vista="so" hidden><div class="topico"><h2>{{ p[1] }}</h2>{% if previa %}<p><a href="{{ PAINEL }}/filmes?formato={{ p[3] | urlencode }}">{{ p[4] }}</a></p>{% endif %}</div>
     {%- if p[2].length -%}
@@ -53,7 +54,7 @@ larga: true
   {%- endif -%}
 {% endfor %}
 {% if favoritos.length or previa -%}
-  <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>Favoritos</h2></div>
+  <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.favoritos }}</h2></div>
   {%- if favoritos.length -%}
     {{ cartazes(favoritos, "filmes", previa, site, humores, true) }}
   {%- else -%}
@@ -61,8 +62,8 @@ larga: true
   {%- endif -%}
   </section>
 {%- endif %}
-<section id="prateleiras" data-vista="so" hidden><div class="topico"><h2>Prateleiras</h2></div><div class="loja">
-{% for p in [["Assistindo",vendo,"assistindo"],["Quero assistir",quero,"quero assistir"],["Já vi",vistos,"já vi"]] -%}
+<section id="prateleiras" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.prateleiras }}</h2></div><div class="loja">
+{% for p in [[cat.secoes.assistindo,vendo,"assistindo"],[cat.secoes.quero,quero,"quero assistir"],[cat.secoes.vistos,vistos,"já vi"]] -%}
   {% if p[1].length or p[2] != "assistindo" -%}
     <section><h3 class="placa">{{ p[0] }} <small>{{ p[1].length }}{{ " título" if p[1].length == 1 else " títulos" }}</small></h3><ul class="gondola">
     {%- for i in p[1] -%}

@@ -10,7 +10,7 @@ const DICAS = [
   ["Esqueceu a senha? Um código chega no seu e-mail.", "perfis"],
   ["Na Discoteca, o som continua ao mudar de página.", "discoteca"],
   ["Rascunhos guardam o que ainda não está pronto.", "escrever-um-texto"],
-  ["As Metas mostram quantos livros faltam no ano.", "metas"],
+  ["Nas Metas você cria o que quiser acompanhar: livros, dias escrevendo, km, etapas de um curso.", "metas"],
   ["Na Web, guarde links e separe por site.", "web"],
   ["Página parecendo antiga? Aperte Ctrl + F5.", "algo-deu-errado"],
 ];

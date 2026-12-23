@@ -88,14 +88,15 @@ larga: true
   {%- endfor -%}
   </ul>
 {%- endmacro %}
-{% set todos = musicas | reverse -%}
+{% set cat = site | daCategoria("musicas") -%}
+{% set todos = musicas | ordenar("musicas", site, niveis) -%}
 {% set artistas = todos | formato("Artista") -%}
 {% set podcasts = todos | formato("Podcast") -%}
 {% set discos = todos | formato("outros") %}
 {% set agora = discos | situacao("ouvindo agora") -%}
 {% set antes = discos | situacao("ouvi antes") -%}
 {% set m = agora[0] or podcasts[0] or artistas[0] or antes[0] %}
-<h1 class="sr">Discoteca</h1>
+<h1 class="sr">{{ cat.nome }}</h1>
 <section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
 {%- if m -%}
   {{ destaque(m, previa, site, humores, niveis) }}
@@ -103,10 +104,10 @@ larga: true
   <div class="largura palco"><div class="dados"><h2>Nada tocando ainda</h2><p class="motivo">Os artistas, álbuns, músicas e podcasts que eu estiver ouvindo aparecem aqui.</p></div></div>
 {%- endif -%}
 </section>
-<div class="largura acervo">
+<div class="largura acervo" data-tipo="musicas">
 {% set favoritos = todos | favoritos -%}
 {% if favoritos.length or previa -%}
-  <section id="favoritos" data-vista="{{ '' if favoritos.length else 'so' }}"><div class="topico"><h2>Favoritos</h2></div>
+  <section id="favoritos" data-vista="{{ '' if favoritos.length else 'so' }}"><div class="topico"><h2>{{ cat.secoes.favoritos }}</h2></div>
   {%- if favoritos.length -%}
     {{ grade(favoritos, previa, site, humores, niveis, true) }}
   {%- else -%}
@@ -114,7 +115,7 @@ larga: true
   {%- endif -%}
   </section>
 {%- endif %}
-{% for p in [["agora","Ouvindo agora",agora,"música","ouvindo agora","Adicionar música","Nenhuma música por aqui ainda."],["artistas","Artistas",artistas,"Artista","ouvindo agora","Adicionar artista","Nenhum artista por aqui ainda."],["podcasts","Podcasts",podcasts,"Podcast","ouvindo agora","Adicionar podcast","Nenhum podcast por aqui ainda."],["antes","Ouvi antes",antes,"música","ouvi antes","Adicionar aqui","Nenhuma música por aqui ainda."]] -%}
+{% for p in [["agora",cat.secoes.agora,agora,"música","ouvindo agora","Adicionar música","Nenhuma música por aqui ainda."],["artistas",cat.secoes.artistas,artistas,"Artista","ouvindo agora","Adicionar artista","Nenhum artista por aqui ainda."],["podcasts",cat.secoes.podcasts,podcasts,"Podcast","ouvindo agora","Adicionar podcast","Nenhum podcast por aqui ainda."],["antes",cat.secoes.antes,antes,"música","ouvi antes","Adicionar aqui","Nenhuma música por aqui ainda."]] -%}
   {% if p[2].length or previa -%}
     <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2>
     {% if previa -%}

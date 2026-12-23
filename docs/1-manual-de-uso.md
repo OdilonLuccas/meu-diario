@@ -44,14 +44,14 @@ Clique em **Escrever no diário**. O texto já aparece na folha como vai ficar.
 
 ![Folha de escrever](manual-escrever.png)
 
-| Botão | O que faz |
-| --- | --- |
-| **B** e *I* | Negrito e itálico |
-| **H** | Transforma a linha em subtítulo |
-| Pontinhos e números | Lista comum e lista numerada |
-| Aspas | Citação. Para sair dela, aperte `Enter` numa linha vazia |
-| Setas | Desfazer e refazer |
-| **Foto** | Coloca uma imagem onde está o cursor |
+| Botão               | O que faz                                                |
+| ------------------- | -------------------------------------------------------- |
+| **B** e _I_         | Negrito e itálico                                        |
+| **H**               | Transforma a linha em subtítulo                          |
+| Pontinhos e números | Lista comum e lista numerada                             |
+| Aspas               | Citação. Para sair dela, aperte `Enter` numa linha vazia |
+| Setas               | Desfazer e refazer                                       |
+| **Foto**            | Coloca uma imagem onde está o cursor                     |
 
 - **Fotos:** também dá para arrastar ou colar a imagem na folha. Ela é diminuída, e a localização gravada pelo celular é
   retirada.
@@ -78,7 +78,9 @@ Para mudar um texto, clique em **Editar** embaixo dele.
 ## Retrospectiva
 
 Em **Diário**, **Retrospectiva** resume cada mês e cada ano: textos, livros, filmes, como você se sentiu e o que mais
-ouviu. Ela se preenche sozinha.
+ouviu. Ela se preenche sozinha. Cada ano também traz os **destaques**: em quantos dias você escreveu, a maior sequência de
+dias seguidos, quantas palavras, o mês em que mais escreveu, as metas cumpridas e os preferidos do ano (favoritos e 5
+estrelas). De 15 de dezembro a 31 de janeiro, um cartão no início do diário avisa que a retrospectiva do ano está pronta.
 
 ![Retrospectiva](manual-retrospectiva.png)
 
@@ -89,13 +91,26 @@ quantos dias você escreveu, a maior sequência de dias seguidos, quantos textos
 tempo ouvindo, como você se sentiu e o dia da semana em que mais escreve. Cada número vem comparado com o mês anterior
 (▲ subiu, ▼ desceu). Se houver uma meta de livros para o ano, ele diz se ela está em dia.
 
+Com **Longe das redes sociais** ligado (veja abaixo), o relatório também mostra a média de tempo nas redes, o tempo que
+você ganhou de volta, o que daria para fazer com ele (páginas de leitura, filmes) e em quantos dos dias com menos redes
+você escreveu.
+
 Nos primeiros 7 dias de cada mês, um aviso no canto lembra que o relatório do mês que passou está pronto; depois de
 aberto, ele não aparece mais. Troque o mês na caixa do topo para ver os anteriores, e **Salvar como PDF** guarda o
 relatório num arquivo.
 
+## Longe das redes sociais
+
+Em **Ajustes > Personalizar**, aba **Diário**, ligue **Acompanhar o tempo nas redes sociais** e diga quanto tempo você
+passava por dia nas redes antes (um chute serve; o celular mostra em **Bem-estar digital**). Aparece no início do
+diário o campo **Tempo nas redes sociais hoje**: escreva os minutos e toque em **Anotar** (pode anotar de novo no mesmo
+dia, que vale o último). Ali mesmo aparece quanto você ganhou nos últimos 7 dias; o Relatório do mês e a Retrospectiva
+juntam tudo.
+
 ## Guardar livros, filmes e músicas
 
-Funciona igual na Biblioteca, na Locadora e na Discoteca.
+Funciona igual na Biblioteca, na Locadora e na Discoteca. Em cada parte há também o campo **Procurar**, no alto da lista:
+escreva um pedaço do nome, do autor ou do artista e só fica o que combina (acentos e maiúsculas não importam).
 
 1. Clique em **Adicionar** e escreva o nome.
 2. Clique em **Procurar capa e informações** (na Discoteca, **Procurar na internet**) e escolha o certo.
@@ -143,10 +158,23 @@ Episódios longos voltam de onde pararam.
 
 ## Metas
 
-A meta de leitura se preenche sozinha: ela conta os livros em **Já li** com a data em **Terminei em** dentro do ano da
-meta. Para mudar a quantidade ou o ano, clique em **Mudar a meta**.
+As metas são todas suas: nenhuma é obrigatória. Clique em **Adicionar meta**, dê um nome, escolha um ícone (um emoji,
+se quiser) e o jeito de acompanhar:
 
-As outras metas são suas: adicione, anote cada avanço e mude a situação quando quiser.
+- **Só anotações:** você muda a situação e anota cada avanço, com a data.
+- **Contador:** para km, horas, reais, páginas, o que for. Diga quanto quer alcançar e, na página da meta, use **+1**,
+  **−1** ou **Outro valor** para somar (um número negativo tira).
+- **Lista de etapas:** escreva uma etapa por linha (Módulo 1, Módulo 2...) e vá marcando na página da meta.
+- **Conta sozinho:** conta o que já está no diário: livros em **Já li** (pela data em **Terminei em**), filmes e séries
+  em **Já vi**, textos escritos ou dias em que escreveu. Conta a partir do **Começo**; se ficar vazio, desde 1º de
+  janeiro do ano do prazo.
+
+Com **Começo** e **Prazo**, a meta mostra o ritmo: se está em dia ou quanto falta para ficar. Ao chegar no alvo (ou marcar
+todas as etapas), ela vai sozinha para **Concluídas**. Marque **Mostrar no topo do diário** para ela aparecer no alto da
+página inicial (até duas). Se não tiver ideia por onde começar, a página Metas tem **Ideias de metas prontas**: um
+clique abre o formulário já preenchido, e dá para mudar tudo antes de salvar.
+
+A antiga meta de leitura virou uma meta comum: dá para mudar, pausar ou apagar como qualquer outra.
 
 ## Web
 
@@ -169,24 +197,65 @@ Em **De onde veio**, escolha uma fonte, como YouTube ou Reddit, para ver só os 
 Clique em **Buscar** e escreva uma ou mais palavras, com ou sem acento. A busca olha textos, livros, filmes, músicas,
 metas, links, comentários e episódios.
 
+## Ajustes
+
+**Ajustes**, no alto à direita, mostra tudo o que dá para mudar, em grupos e com um ícone para cada um. Não achou? Escreva
+no campo **Procurar um ajuste** (por exemplo “cor”, “senha” ou “celular”).
+
 ## Aparência
 
-Em **Ajustes**, **Aparência** muda cores, letra, tamanho, claro ou escuro, o nome do blog, a frase de abertura, o que
-aparece no topo do diário, as **partes do diário** que você usa e quando aparecem as **dicas**. As mudanças aparecem na
-hora, mas só valem depois de **Salvar**.
+Em **Ajustes > Aparência** ficam as cores, as letras e o desenho do diário, separados em **abas**. Ao lado há uma
+**prévia** que muda na hora, e embaixo, sempre à vista, a barra com **Salvar** e **Desfazer** (ela avisa quando há
+mudanças ainda não salvas).
 
-A página tem atalhos no alto para cada seção:
+- **Cores:** claro ou escuro e 31 paletas em três grupos. As **claras** ligam o modo claro, as **profundas** (Noite,
+  Aurora, Musgo, Neon e Carvão) ligam o escuro, e as **vivas** servem para os dois. Em **Usar uma cor minha** dá para
+  escolher a sua própria cor.
+- **Letras:** sete estilos de letra, cada um mostrado com a própria letra, o tamanho e o espaço entre as linhas.
+- **Página:** largura, cantos arredondados ou retos, fundo (liso, pontinhos, linhas de caderno ou quadriculado) e menos
+  animações.
+- **Topo:** o nome do diário e a frase de abertura, o fundo do topo (degradê, uma cor só ou listras), o que aparece nele
+  (livro, série, músicas e metas) e o modelo dos cartões: **Cartões iguais** (todos do mesmo tamanho, com os nomes
+  alinhados) ou **Capas soltas** (cada capa no seu formato, como um mural).
+- **Partes e dicas:** as partes do diário que você usa, quando aparecem as dicas e onde ouvir música.
 
-- **Cores:** 31 paletas em três grupos. As **claras** ligam o modo claro, as **profundas** (Noite, Aurora, Musgo, Neon e
-  Carvão) ligam o escuro, e as **vivas** servem para os dois. Também dá para usar a sua própria cor.
-- **Letras e leitura:** sete estilos de letra, cada um mostrado com a própria letra (de livro, limpa, caderno,
-  arredondada, clássica, de revista e máquina de escrever), e o tamanho.
-- **Formato da página:** espaço entre as linhas, largura da página, cantos arredondados ou retos, fundo (liso,
-  pontinhos, linhas de caderno ou quadriculado), o topo do diário (degradê, uma cor só ou listras) e menos animações.
-- **O que mostrar:** partes do diário, o topo, as dicas e onde ouvir música.
+Desligar Biblioteca, Locadora, Discoteca, Metas ou Web tira a parte do menu (e o cartão dela do topo). Nada do que foi
+guardado nela é apagado: ligue de novo e tudo volta.
 
-Em **Partes do diário que vou usar**, desligar Biblioteca, Locadora, Discoteca, Metas ou Web tira a parte do menu (e o
-cartão dela do topo). Nada do que foi guardado nela é apagado: ligue de novo e tudo volta.
+## Personalizar o diário
+
+Em **Ajustes > Personalizar**, na aba **Diário**, ficam as escolhas só dos textos do diário. A prévia no alto da página muda na
+hora.
+
+- **Folha e letra:** o papel das páginas (liso, pautado como caderno, quadriculado, pontilhado ou envelhecido), uma
+  letra só para os textos e o tamanho do texto.
+- **Ao escrever:** a pergunta e o texto de apoio do “Como foi hoje?”, se um texto novo começa como página ou rascunho e
+  como “Só para mim”, uma meta de palavras por texto (a contagem embaixo da folha mostra “120 de 300 palavras”) e as
+  **ideias para escrever**: uma por dia na folha em branco, com o botão **Outra ideia**. A lista de ideias é sua: mude,
+  tire ou acrescente, uma por linha.
+- **Modo foco:** o botão de quatro cantos na barra da folha deixa só o texto na tela (a tecla Esc sai). Dá para abrir
+  sempre no modo foco.
+- **Sentimentos:** a sua própria lista, um por linha, com emoji se quiser (“😌 Calma”), na ordem que escolher ou com os
+  mais usados primeiro. Vale também para os comentários. Vazia, usa a lista pronta.
+- **Como o diário aparece:** textos inteiros ou em resumo no Dia a dia, mais novos ou mais antigos primeiro, a data com
+  o número grande ou numa linha só, e o “Neste dia” ligado ou desligado.
+
+**Voltar tudo ao padrão** desfaz todas essas escolhas (pede um segundo clique).
+
+### Personalizar cada parte
+
+No alto de **Personalizar** há uma aba para cada parte ligada: **Biblioteca, Locadora, Discoteca, Metas e Web**. Em
+cada uma dá para:
+
+- **Mudar os nomes:** o nome no menu (por exemplo, “Biblioteca” vira “Estante”) e o de cada seção (“Lendo agora” vira
+  “Na cabeceira”). Em branco, fica o nome de sempre.
+- **Escolher a ordem:** os adicionados por último, os primeiros, pelo nome, pelo autor ou artista, pela nota, pela data
+  em que terminou, pelo ano, pelo quanto gosta (Discoteca) ou pelo prazo e pelo quanto já andou (Metas).
+- **Tamanho das capas:** médias, pequenas (cabem mais) ou grandes.
+- **O que mostrar:** o nome embaixo das capas, as notas e os favoritos; na Web, a faixa “De onde veio”; nas Metas, o
+  ritmo e as ideias de metas prontas.
+
+**Voltar ao padrão** desfaz as escolhas só daquela parte.
 
 ## Primeiros passos
 
@@ -248,8 +317,11 @@ rascunhos**.
 
 ## Lembrete
 
-Em **Ajustes**, **Lembrete** liga um aviso por dia na tela do computador, no horário que você escolher. Ele só aparece se
-você ainda não escreveu nada naquele dia, e clicar nele abre o blog. **Testar agora** mostra como é.
+Em **Ajustes**, **Lembrete** liga um aviso por dia, no horário que você escolher: na tela do computador (Linux) ou nas
+notificações do celular (aplicativo Android). Ele só aparece se você ainda não escreveu nada naquele dia, e clicar
+(ou tocar) nele abre o diário. **Testar agora** mostra como é. No celular, na primeira vez o Android pergunta se o Meu
+Diário pode mostrar notificações: toque em **Permitir**. O aviso continua valendo depois de desligar e ligar o celular;
+para poupar bateria, o Android pode atrasá-lo alguns minutos.
 
 ## Perfis
 
@@ -351,8 +423,11 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 - **PDF:** **Salvar em PDF** abre a impressão do Android; escolha **Salvar como PDF**.
 - **Links de fora** (livros, filmes, a página da nuvem) abrem no navegador do celular.
 
-**Atualizar:** instale o arquivo novo por cima, do mesmo jeito. O diário guardado no celular continua igual. A versão do
-celular tem um **A** no fim (0.17A).
+**Atualizar:** com a sincronização ligada, a versão nova chega sozinha pela nuvem (o computador principal publica,
+trancada com a sua senha, e o celular confere que é do seu diário). Em **Ajustes > Atualizações e versões** aparece
+**Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
+instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.18A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o
@@ -429,19 +504,19 @@ próxima vez que você abrir o diário.
 
 ## Algo deu errado
 
-| O que aconteceu | O que fazer |
-| --- | --- |
-| Esqueci a senha | Na tela de entrar, clique em **Esqueci a senha**. Sem e-mail: `npm run nova-senha -- "Nome"` |
-| A sincronização falhou | Veja o motivo em **Ajustes**, **Sincronização**. Confira a internet e clique em **Sincronizar agora** |
-| A aba da nuvem não abriu | Libere as janelas novas (pop-ups) para o diário e clique de novo |
-| O código não chegou | Veja a caixa de spam. Confira o e-mail em **Meu perfil** e se o envio está ligado |
-| O Windows não abre o diário | Abra o ícone de novo. Se continuar, o motivo está no arquivo `%TEMP%\meudiario.log` |
-| A página não abre | Abra pelo atalho **Meu Diário**, que também liga o blog se ele estiver parado |
-| Nem o atalho resolve | Reinicie o computador. Se continuar, rode `./abrir.sh --religar` na pasta do blog: ele mostra o motivo |
-| A página parece antiga | Aperte `Ctrl` + `F5` |
-| A busca de capas não respondeu | Espere um minuto, confira a internet e tente de novo |
-| Um link da Web não abre no blog | Use **Abrir no site**. A rede ou o próprio site pode estar bloqueando |
-| A cópia de segurança falhou | Confira a internet e clique em **Fazer uma cópia agora** |
-| O celular ou o Windows não entra | Veja se o Tailscale está ligado nos dois e se este computador está ligado |
-| O ícone sumiu do menu | Rode `./app/instalar-linux.sh` na pasta do blog |
-| Parou depois de uma mudança no código | Veja [Se algo quebrar](2-como-modificar.md#se-algo-quebrar) |
+| O que aconteceu                       | O que fazer                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Esqueci a senha                       | Na tela de entrar, clique em **Esqueci a senha**. Sem e-mail: `npm run nova-senha -- "Nome"`           |
+| A sincronização falhou                | Veja o motivo em **Ajustes**, **Sincronização**. Confira a internet e clique em **Sincronizar agora**  |
+| A aba da nuvem não abriu              | Libere as janelas novas (pop-ups) para o diário e clique de novo                                       |
+| O código não chegou                   | Veja a caixa de spam. Confira o e-mail em **Meu perfil** e se o envio está ligado                      |
+| O Windows não abre o diário           | Abra o ícone de novo. Se continuar, o motivo está no arquivo `%TEMP%\meudiario.log`                    |
+| A página não abre                     | Abra pelo atalho **Meu Diário**, que também liga o blog se ele estiver parado                          |
+| Nem o atalho resolve                  | Reinicie o computador. Se continuar, rode `./abrir.sh --religar` na pasta do blog: ele mostra o motivo |
+| A página parece antiga                | Aperte `Ctrl` + `F5`                                                                                   |
+| A busca de capas não respondeu        | Espere um minuto, confira a internet e tente de novo                                                   |
+| Um link da Web não abre no blog       | Use **Abrir no site**. A rede ou o próprio site pode estar bloqueando                                  |
+| A cópia de segurança falhou           | Confira a internet e clique em **Fazer uma cópia agora**                                               |
+| O celular ou o Windows não entra      | Veja se o Tailscale está ligado nos dois e se este computador está ligado                              |
+| O ícone sumiu do menu                 | Rode `./app/instalar-linux.sh` na pasta do blog                                                        |
+| Parou depois de uma mudança no código | Veja [Se algo quebrar](2-como-modificar.md#se-algo-quebrar)                                            |

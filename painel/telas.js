@@ -1,5 +1,6 @@
 // As telas do painel: a moldura, os formulários de adicionar e editar e a lista de organizar.
 import { estilo } from "../config/aparencia.js";
+import { cssDoDiario } from "../config/personalizar.js";
 import { ICONE } from "../config/icone.js";
 import { menu } from "../config/menu.js";
 import { agora, erro, esc, lerDados } from "./comum.js";
@@ -11,17 +12,17 @@ function campo(c, v) {
   const at = `name="${c.id}"${c.obrigatorio ? " required" : ""}`,
     so = c.so ? ` data-so="${c.so}"` : c.formatos ? ` data-formatos="${c.formatos}"` : "";
   if (c.tipo === "marca")
-    return `<label class="marca"><input type="checkbox" ${at} value="sim"${v ? " checked" : ""}>${c.rotulo}</label>`;
+    return `<label class="marca"${so}><input type="checkbox" ${at} value="sim"${v ? " checked" : ""}>${c.rotulo}</label>`;
   if (c.opcoes === NOTAS)
     return `<fieldset${so}><legend>${c.rotulo}</legend><div class="notas">${NOTAS.map((n) => `<label${n ? "" : ' class="zero"'}><input type="radio" name="${c.id}" value="${n}" aria-label="${n ? `Nota ${n} de 5` : "Sem nota"}"${String(v || "") === n ? " checked" : ""}>${n ? "<i></i>" : "Sem nota"}</label>`).join("")}</div></fieldset>`;
   if (c.opcoes) {
     const atual = c.opcoes.includes(v) ? v : c.opcoes[0];
-    return `<fieldset><legend>${c.rotulo}</legend><div class="pilulas">${c.opcoes.map((o) => `<label><input type="radio" name="${c.id}" value="${o}"${o === atual ? " checked" : ""}>${o === "lido" ? "Já li" : o[0].toUpperCase() + o.slice(1)}</label>`).join("")}</div></fieldset>`;
+    return `<fieldset${so}><legend>${c.rotulo}</legend><div class="pilulas">${c.opcoes.map((o) => `<label><input type="radio" name="${c.id}" value="${o}"${o === atual ? " checked" : ""}>${o === "lido" ? "Já li" : o[0].toUpperCase() + o.slice(1)}</label>`).join("")}</div></fieldset>`;
   }
   const h =
     c.tipo === "texto"
       ? `<textarea ${at}>\n${esc(v)}</textarea>`
-      : `<input type="${c.tipo || "text"}" ${at} value="${esc(v)}">`;
+      : `<input type="${c.tipo || "text"}" ${at}${c.curto ? ` maxlength="${c.curto}"` : ""}${c.tipo === "number" ? ` min="${c.zero ? 0 : 1}" max="9999999"` : ""} value="${esc(v)}">`;
   return `<label${so}>${c.rotulo}${h}</label>`;
 }
 
@@ -29,7 +30,7 @@ function campo(c, v) {
 export const casca = async (titulo, corpo, atual) => {
   const site = await lerDados("site").catch(() => ({ titulo: "Blog" }));
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(titulo)} · Edição</title><link rel="icon" href="${ICONE}"><style id="cores">${estilo(site)}</style><link rel="stylesheet" href="/blog/css/estilo.css"><link rel="stylesheet" href="/blog/css/ambientes.css"><link rel="stylesheet" href="/blog/css/musica.css"></head><body class="painel">
+<title>${esc(titulo)} · Edição</title><link rel="icon" href="${ICONE}"><style id="cores">${estilo(site)}</style><style id="estilo-diario">${cssDoDiario(site)}</style><link rel="stylesheet" href="/blog/css/estilo.css"><link rel="stylesheet" href="/blog/css/ambientes.css"><link rel="stylesheet" href="/blog/css/musica.css"></head><body class="painel">
 ${menu(site, atual, true, "/blog")}<main class="largura">${corpo}</main><script src="/blog/js/dicas.js" defer data-so-avisos></script></body></html>`;
 };
 const botaoApagar = (tipo, id) =>
@@ -56,7 +57,7 @@ ${
         .join("")}</ul>`
     : "<p>Nada por aqui ainda.</p>"
 }
-${tipo === "metas" ? `<div style="max-width:40rem;margin-top:3rem">${await formLeitura()}</div>` : ""}<script type="module" src="/painel/editor.js"></script>`,
+<script type="module" src="/painel/editor.js"></script>`,
     t.ver.slice(5),
   );
 }
@@ -69,6 +70,10 @@ export async function pagina(tipo, q) {
       data: agora().slice(0, 10),
       situacao: q.get("situacao"),
       formato: q.get("formato"),
+      // as sugestões da página Metas abrem o formulário já preenchido
+      ...(tipo === "metas"
+        ? Object.fromEntries(t.campos.filter((c) => q.get(c.id)).map((c) => [c.id, q.get(c.id)]))
+        : {}),
     },
     capa = TEM_CAPA.includes(tipo),
     site = await lerDados("site");
@@ -97,11 +102,4 @@ ${capa ? `${["novaCapa", "tom", "previa", "ref", "capaPropria", "anoDisco", "gen
 <script type="module" src="/painel/editor.js"></script>`,
     t.ver.slice(5),
   );
-}
-
-async function formLeitura() {
-  const { ano, total } = (await lerDados("metas")).livros;
-  return `<h2 id="leitura">Meta de leitura</h2><form class="ficha" method="post" action="/painel/metas/leitura" style="background:var(--papel);padding:1.5rem;border-radius:12px">
-<label>Quantos livros<input type="number" name="total" min="1" max="999" required value="${esc(total)}"></label>
-<label>Em que ano<input type="number" name="ano" min="2000" max="2100" required value="${esc(ano)}"></label><div class="acoes"><button>Salvar meta de leitura</button></div></form>`;
 }

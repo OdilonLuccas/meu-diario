@@ -173,4 +173,7 @@ rm -f dist/MeuDiario-*A.apk
 "$BT/apksigner" sign --ks "$CHAVE/assinatura.jks" --ks-pass "file:$CHAVE/senha.txt" \
   --ks-key-alias meudiario --out "$apk" "$tmp/alinhado.apk"
 rm -f "$apk.idsig"
+# para a sincronização levar a versão nova aos celulares (painel/sincronia.js, PROGRAMAS.android)
+printf '{"versao":"%s","rotulo":"%s","sha256":"%s","arquivo":"%s"}\n' "$versao" "$rotulo" \
+  "$(sha256sum "$apk" | cut -d" " -f1)" "MeuDiario-$rotulo.apk" >dist/MeuDiario-Android.json
 echo "Pronto: dist/MeuDiario-$rotulo.apk ($(du -h "$apk" | cut -f1))"

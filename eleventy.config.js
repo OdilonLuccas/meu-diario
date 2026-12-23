@@ -7,6 +7,9 @@ import { menu } from "./config/menu.js";
 import { ENDERECO } from "./config/endereco.js";
 import { fontes, rede } from "./config/redes.js";
 import { retrospectiva } from "./config/retrospectiva.js";
+import { progresso, sugestoes } from "./config/metas.js";
+import { horas } from "./config/tempo-redes.js";
+import { cssDasCategorias, cssDoDiario, daCategoria, doDiario, ideiaDoDia, ordenar } from "./config/personalizar.js";
 import { ondeOuvir } from "./config/ouvir.js";
 
 // Mais novo primeiro. O nome do arquivo guarda a hora; sem hora, fica como o primeiro do dia.
@@ -54,11 +57,27 @@ export default function (cfg) {
   cfg.addFilter("rede", rede);
   cfg.addFilter("fontes", fontes);
   cfg.addFilter("videos", (l) => l.filter((i) => ["video", "pe"].includes(rede(i.link).em)));
-  cfg.addFilter("retrospectiva", (posts, livros, filmes, musicas, objetivos, ouvidas) =>
-    retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvidas }),
+  cfg.addFilter("retrospectiva", (posts, livros, filmes, musicas, objetivos, ouvidas, redes, site) =>
+    retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvidas, redes, antes: doDiario(site).redesAntes }),
   );
+  // o campo "redes sociais hoje" do início do diário: os minutos de hoje e o que ganhou nos últimos 7 dias
+  cfg.addFilter("redesHoje", (redes, site) => {
+    const hoje = new Date().toLocaleString("sv-SE").slice(0, 10),
+      semana = new Date(Date.now() - 6 * 864e5).toLocaleString("sv-SE").slice(0, 10),
+      antes = doDiario(site).redesAntes,
+      dias = Object.entries(redes?.dias || {}).filter(([d]) => d >= semana && d <= hoje),
+      ganho = antes ? dias.reduce((s, [, m]) => s + Math.max(0, antes - m), 0) : 0;
+    return { hoje: redes?.dias?.[hoje] ?? "", ganho: ganho ? horas(ganho) : "", dias: dias.length };
+  });
+  // de 15/12 a 31/01, o diário lembra que a retrospectiva do ano está pronta
+  cfg.addFilter("anoDaRetrospectiva", () => {
+    const d = new Date();
+    return d.getMonth() === 11 && d.getDate() >= 15 ? d.getFullYear() : d.getMonth() === 0 ? d.getFullYear() - 1 : "";
+  });
   cfg.addFilter("ondeOuvir", ondeOuvir);
-  cfg.addFilter("estilo", estilo);
+  cfg.addFilter("estilo", (site) => estilo(site) + cssDoDiario(site) + cssDasCategorias(site));
+  cfg.addFilter("doDiario", doDiario); // as escolhas de Personalizar o diário, com os padrões
+  cfg.addFilter("ideiaDoDia", (d) => ideiaDoDia(d));
   cfg.addFilter("formato", (l, f) =>
     l.filter((m) =>
       f === "filmes"
@@ -141,13 +160,31 @@ export default function (cfg) {
       ];
     });
   });
-  // "terminado" é AAAA-MM-DD
-  const lidosNo = (livros, ano) =>
-    livros
-      .filter((l) => l.situacao === "lido" && (l.terminado || "").startsWith(String(ano)))
-      .sort((a, b) => a.terminado.localeCompare(b.terminado));
-  cfg.addFilter("lidosNo", lidosNo);
-  cfg.addFilter("lidosEm", (livros, ano) => lidosNo(livros, ano).length);
+  // quanto cada meta já andou (config/metas.js); os textos vêm da coleção dos posts
+  const progressoDe = (m, livros, filmes, posts) =>
+    progresso(m, {
+      livros,
+      filmes,
+      textos: (posts || []).map((p) => ({ data: p.date.toISOString().slice(0, 10), onde: p.data.onde })),
+    });
+  cfg.addFilter("progressoMeta", progressoDe);
+  // Personalizar > cada parte: nomes, ordem e o que mostrar (config/personalizar.js)
+  cfg.addFilter("daCategoria", (site, tipo) => daCategoria(site, tipo));
+  // Discoteca: ordenar(..., niveis). Metas: ordenar(..., livros, filmes, posts), para saber o quanto andou.
+  cfg.addFilter("ordenar", (lista, tipo, site, a, b, c) => {
+    const extra = tipo === "musicas" ? { niveis: a } : {};
+    if (tipo === "metas")
+      extra.pct = (m) => {
+        const p = progressoDe(m, a, b, c);
+        return p && p.alvo ? p.feito / p.alvo : null;
+      };
+    return ordenar(lista, tipo, site, extra);
+  });
+  cfg.addFilter("sugestoesMetas", () => sugestoes());
+  // as metas marcadas para o topo do diário que ainda não terminaram (no máximo 2, as mais novas)
+  cfg.addFilter("metasNoTopo", (metas) =>
+    (metas || []).filter((m) => m.inicio && m.situacao !== "concluída").slice(0, 2),
+  );
   cfg.addFilter("textoData", (t) =>
     new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(t)),
   );

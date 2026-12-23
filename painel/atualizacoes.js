@@ -33,7 +33,7 @@ export const soltar = async () => guardar({ ...(await preferencias()), fixa: nul
 
 // A versão nova a oferecer agora: a mais nova guardada, se for mais nova que a instalada e nada estiver fixado.
 export async function novaParaOferecer() {
-  if (process.platform !== "win32") return null;
+  if (process.platform !== "win32" && process.platform !== "android") return null;
   const p = await preferencias();
   if (p.fixa) return null;
   const [nova] = await versoesGuardadas();
@@ -43,6 +43,7 @@ export async function novaParaOferecer() {
 // Instala uma versão guardada (mais nova ou mais antiga). O instalador desliga o diário, troca o programa, deixa as
 // anotações e abre o diário de novo. Chamar fora da fila de gravação: a cópia usa a própria fila.
 export async function instalar(versao, naFila) {
+  // no celular quem instala é o próprio Android (a página chama o aplicativo: MeuDiarioApp.instalar)
   if (process.platform !== "win32") throw erro(400, "Neste computador o programa é atualizado pelo GitHub.");
   const v = (await versoesGuardadas()).find((x) => x.versao === versao);
   if (!v) throw erro(404, "Essa versão não está guardada neste computador.");
@@ -69,6 +70,7 @@ export async function limparVersoes() {
 
 // No modo automático: instala quando há versão nova e o diário está parado há 15 minutos.
 export async function talvezInstalarSozinho(ultimoUso, naFila) {
+  if (process.platform !== "win32") return false; // o Android sempre pede a confirmação da pessoa
   if ((await preferencias()).modo !== "auto" || Date.now() - ultimoUso < PARADO) return false;
   const nova = await novaParaOferecer();
   if (!nova) return false;

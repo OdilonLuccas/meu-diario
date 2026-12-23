@@ -13,7 +13,7 @@ title: Retrospectiva
 {% macro sentimentos(humores) -%}
   <ul class="sentidos">{% for h in humores %}<li>{{ h.nome }} <span>{{ quantos(h.vezes, "vez", "vezes") }}</span></li>{% endfor %}</ul>
 {%- endmacro %}
-{% set anos = collections.posts | retrospectiva(livros, filmes, musicas, objetivos, ouvidas) -%}
+{% set anos = collections.posts | retrospectiva(livros, filmes, musicas, objetivos, ouvidas, redes, site) -%}
 <div class="retro">
 <p class="nao-imprime"><a href="{{ PAINEL }}/relatorio">Relatório de uso do mês</a>: em quantos dias você escreveu, palavras, sequência e metas.</p>
 {% for a in anos -%}
@@ -24,6 +24,18 @@ title: Retrospectiva
     <li><b>{{ a.filmes.length }}</b> {{ "filme ou série" if a.filmes.length == 1 else "filmes e séries" }}</li>
     <li><b>{{ a.ouviTotal or "0 min" }}</b> ouvindo</li>
   </ul>
+  {% set d = a.destaques -%}
+  {% if d.dias -%}
+  <ul class="numeros destaques">
+    <li><b>{{ d.dias }}</b> {{ "dia em que escrevi" if d.dias == 1 else "dias em que escrevi" }}</li>
+    {% if d.sequencia > 1 %}<li><b>{{ d.sequencia }}</b> dias seguidos escrevendo, a maior sequência</li>{% endif %}
+    <li><b>{{ d.palavras.toLocaleString("pt-BR") }}</b> {{ "palavra escrita" if d.palavras == 1 else "palavras escritas" }}</li>
+  </ul>
+  {% if d.mesAtivo %}<p class="mais-escrevi">{{ d.mesAtivo.nome }} foi o mês em que mais escrevi: {{ quantos(d.mesAtivo.textos, "texto", "textos") }}.</p>{% endif %}
+  {%- endif %}
+  {% if a.redes and a.redes.ganho %}<p class="mais-escrevi">Longe das redes sociais, ganhei {{ a.redes.ganhoTexto }} de volta: dá para umas {{ a.redes.paginas.toLocaleString("pt-BR") }} páginas de leitura.</p>{% endif %}
+  {% if d.metas.length %}<section><h3>Metas que cumpri</h3><ul class="metas-feitas">{% for m in d.metas %}<li><a href="/metas/#c{{ m.id }}">{% if m.icone %}<span aria-hidden="true">{{ m.icone }}</span> {% endif %}{{ m.titulo }}</a></li>{% endfor %}</ul></section>{% endif %}
+  {% if d.preferidos.livros.length or d.preferidos.filmes.length %}<section><h3>Os preferidos do ano</h3><p class="nada">Os favoritos e os que ganharam 5 estrelas.</p>{{ capas(d.preferidos.livros, "biblioteca", site) }}{{ capas(d.preferidos.filmes, "locadora", site) }}</section>{% endif %}
   {% if a.livros.length %}<section><h3>Livros que li</h3>{{ capas(a.livros, "biblioteca", site) }}</section>{% endif %}
   {% if a.filmes.length %}<section><h3>Filmes e séries que vi</h3>{{ capas(a.filmes, "locadora", site) }}</section>{% endif %}
   <div class="duas">

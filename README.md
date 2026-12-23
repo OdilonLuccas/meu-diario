@@ -10,30 +10,34 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 - **Diário:** uma frase rápida por dia com o humor, ou textos com fotos numa folha que já mostra como vai ficar.
 - **Páginas do diário:** os textos maiores, um por vez, como num caderno. O que não está pronto fica em Rascunhos.
 - **Salvamento automático:** se o navegador fechar sem salvar, o texto volta quando você abrir de novo.
-- **Lembrete (Linux):** um aviso por dia, só se você ainda não escreveu nada.
+- **Lembrete (Linux e Android):** um aviso por dia, só se você ainda não escreveu nada.
 - **Neste dia:** o que você escreveu há um mês, há 6 meses ou em outros anos.
-- **Retrospectiva:** o resumo de cada mês e de cada ano.
+- **Retrospectiva:** o resumo de cada mês e de cada ano, com os destaques: dias escritos, maior sequência, palavras,
+  metas cumpridas e preferidos.
 - **Biblioteca:** o que quero ler, estou lendo e já li, com notas e uma estante com as lombadas.
 - **Locadora:** filmes e séries, com temporada e episódio.
 - **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir. Nos podcasts, episódios
   completos, velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes.
 - **Web:** links para ver depois. YouTube, Instagram, Reddit, TikTok, X, Vimeo e Spotify abrem ali mesmo. Dá para filtrar
   pela fonte.
-- **Metas:** a meta de leitura se preenche sozinha.
+- **Metas do seu jeito:** só anotações, contador, lista de etapas ou contadas sozinhas (livros lidos, textos escritos...),
+  com progresso, ritmo e ideias prontas.
 - **Relatório do mês:** em quantos dias você escreveu, sequência, palavras e metas, comparado com o mês anterior.
+- **Longe das redes sociais (opcional):** anote o tempo do dia e veja quanto tempo ganhou de volta.
 - **Busca, lixeira e cópia de todo dia:** achar, restaurar e voltar o diário para como estava num dos últimos 7 dias.
 - **Perfis:** cada pessoa da casa com o próprio diário e senha, com "esqueci a senha" por e-mail e "sair sozinho".
 - **Aplicativo:** abre numa janela própria no Linux e no Windows (instalador .exe). No **Android**, um aplicativo (.apk)
-  guarda o diário no próprio celular e funciona sem internet.
+  guarda o diário no próprio celular, funciona sem internet e se atualiza pela nuvem.
 - **Sincronização (opcional):** o diário igual em vários computadores e no celular pelo OneDrive, Google Drive ou Dropbox, trancado
   com a sua senha (AES-256).
 - **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
 - **Exportar para PDF**, **atualizações** (automáticas, perguntando ou manuais) e escolha da versão no Windows.
 - **Celular pelo navegador (opcional):** acesso com senha, por um caminho privado do [Tailscale](https://tailscale.com).
-- **Aparência:** paletas, letras, tamanhos, claro e escuro.
+- **Aparência e Personalizar:** paletas, letras, tamanhos, claro e escuro; papel e letra dos textos, ideias para
+  escrever, sentimentos próprios, modo foco; e, em cada parte, nomes, ordem, tamanho das capas e busca.
 
-| Estante | Um livro | Aparência |
-| --- | --- | --- |
+| Estante                      | Um livro                    | Aparência                        |
+| ---------------------------- | --------------------------- | -------------------------------- |
 | ![Estante](docs/estante.png) | ![Um livro](docs/livro.png) | ![Aparência](docs/aparencia.png) |
 
 ## Instalar
@@ -77,8 +81,8 @@ pela nuvem**. Para criar o .apk você mesmo, no Linux: `./app/android/montar-apk
 
 ## Versões
 
-A versão principal tem o número puro (0.17); o instalador do Windows leva um W (0.17W) e o aplicativo do celular um A
-(0.17A). O que mudou em cada uma está no
+A versão principal tem o número puro (0.18); o instalador do Windows leva um W (0.18W) e o aplicativo do celular um A
+(0.18A). O que mudou em cada uma está no
 [Histórico de versões](CHANGELOG.md).
 
 ## Privacidade

@@ -131,7 +131,7 @@ e `--tabua` é a grossura da tábua.
 ## Mexer nos dados à mão
 
 As anotações ficam em `_data`: `livros.json`, `filmes.json`, `musicas.json`, `objetivos.json` (metas),
-`metas.json` (meta de leitura), `web.json` (links), `ouvidas.json` (tempo ouvido) e `site.json` (aparência). É mais seguro mudar pelo blog.
+`metas.json` (só a marca de que a antiga meta de leitura já virou uma meta comum), `web.json` (links), `ouvidas.json` (tempo ouvido) e `site.json` (aparência). É mais seguro mudar pelo blog.
 
 Para recuperar algo apagado, use **Ajustes** e **Lixeira**.
 
@@ -160,7 +160,7 @@ Para o blog ligar sozinho com o computador, rode `./sempre-ligado.sh ligar`. Par
 ## Lançar uma versão nova
 
 Regra das versões: a principal tem o número puro (**0.12**), a deste computador e do GitHub; o instalador do Windows é a
-versão de teste e leva um **W** no fim (**0.12W**); o aplicativo do celular leva um **A** (**0.17A**). Por dentro vale
+versão de teste e leva um **W** no fim (**0.12W**); o aplicativo do celular leva um **A** (**0.18A**). Por dentro vale
 sempre o número, que o Windows usa para saber se há atualização.
 
 1. Mude `"version"` em `package.json` (por exemplo, `0.12.0`). O `.0` do fim não aparece: a versão mostrada é `0.12`.

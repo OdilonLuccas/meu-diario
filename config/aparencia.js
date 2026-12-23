@@ -321,6 +321,13 @@ export const FORMATO = {
     nome: "Topo do diário",
     opcoes: { degrade: { nome: "Degradê" }, liso: { nome: "Uma cor só" }, listras: { nome: "Listras" } },
   },
+  momento: {
+    nome: "Cartões do topo",
+    opcoes: {
+      cartoes: { nome: "Cartões iguais", frase: "Todos do mesmo tamanho, com os nomes alinhados." },
+      capas: { nome: "Capas soltas", frase: "Cada capa no seu formato, como um mural." },
+    },
+  },
   movimento: {
     nome: "Animações",
     opcoes: { normal: { nome: "Normais" }, menos: { nome: "Menos movimento na tela" } },
@@ -352,6 +359,18 @@ function formato(site) {
     r.push(
       "html body .capa{background:repeating-linear-gradient(135deg,var(--capa) 0 28px,color-mix(in srgb,var(--capa) 82%,var(--capa2)) 28px 56px)}",
     );
+  if (qual(site, "momento") === "capas") {
+    // o modelo antigo: cada capa no seu formato, alinhadas por baixo; no celular, rolam para o lado
+    const m = "html body .momento";
+    r.push(
+      `${m} .quadro{width:auto;height:8.5rem;aspect-ratio:auto;align-items:flex-end;justify-content:flex-start;padding:0;background:none}`,
+      `${m} .quadro img,${m} .quadro.alto img{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:auto;object-fit:fill;border-radius:6px}`,
+      `${m} .quadro .capinha,${m} .quadro.alto .capinha{width:auto;height:100%}`,
+      `${m} .quadro.conta{width:8.5rem;align-items:flex-start;justify-content:center;padding:1rem;background:var(--papel);border-radius:6px}`,
+      `${m} strong{display:block;min-height:0;-webkit-line-clamp:none;line-clamp:none}`,
+      `@media(max-width:44rem){${m}{display:flex;flex-wrap:nowrap;overflow-x:auto;padding-bottom:.75rem}${m} li{flex:none;width:8.5rem}}`,
+    );
+  }
   if (qual(site, "movimento") === "menos")
     r.push(
       "html body *,html body *::before,html body *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}",

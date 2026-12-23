@@ -1,1 +1,5 @@
+{% if (site | doDiario).data == "simples" -%}
+<time class="dia simples" datetime="{{ quando | dataISO }}">{{ quando | parte("weekday") }}, {{ quando | parte("day") }} de {{ quando | parte("month") }} de {{ quando | parte("year") }}</time>
+{%- else -%}
 <time class="dia" datetime="{{ quando | dataISO }}"><span class="num">{{ quando | parte("day") }}</span> <span>{{ quando | parte("weekday") }}<br>{{ quando | parte("month") }} de {{ quando | parte("year") }}</span></time>
+{%- endif %}

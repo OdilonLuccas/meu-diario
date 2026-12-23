@@ -3,112 +3,20 @@ import { ENDERECO } from "./endereco.js";
 const PAINEL = ENDERECO + "/painel";
 const ic = (d) =>
   `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-// subs: [âncora da seção, nome]. somar: [caminho no painel, nome]. A âncora é o id da seção na página.
-const ITENS = [
-  {
-    url: "/",
-    nome: "Diário",
-    tipo: "diario",
-    d: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6",
-    subs: [
-      ["", "Dia a dia"],
-      ["/caderno/", "Páginas do diário"],
-      ["arquivo", "Todos por mês"],
-      ["rascunhos", "Rascunhos", true],
-      ["/retrospectiva/", "Retrospectiva", true], // começa com barra: é uma página, não uma seção
-    ],
-    somar: [["diario", "Escrever no diário"]],
-  },
-  {
-    url: "/biblioteca/",
-    nome: "Biblioteca",
-    tipo: "livros",
-    d: "M4 4h4v16H4zM8 6h4v14H8zM13.5 6.5l4-1 3.2 13.5-4 1z",
-    subs: [
-      ["", "Tudo"],
-      ["lendo", "Lendo agora"],
-      ["quero", "Quero ler"],
-      ["lidos", "Já li"],
-      ["favoritos", "Favoritos"],
-      ["estante", "Estante"],
-    ],
-    somar: [["livros", "Adicionar livro"]],
-  },
-  {
-    url: "/locadora/",
-    nome: "Locadora",
-    tipo: "filmes",
-    d: "M3 5h18v14H3zM7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4",
-    subs: [
-      ["", "Tudo"],
-      ["assistindo", "Assistindo"],
-      ["quero", "Quero assistir"],
-      ["vistos", "Já vi"],
-      ["filmes", "Filmes"],
-      ["series", "Séries"],
-      ["favoritos", "Favoritos"],
-      ["prateleiras", "Prateleiras"],
-    ],
-    somar: [
-      ["filmes?formato=filme", "Filme"],
-      ["filmes?formato=s%C3%A9rie", "Série"],
-    ],
-  },
-  {
-    url: "/discoteca/",
-    nome: "Discoteca",
-    tipo: "musicas",
-    d: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M12 6a6 6 0 0 1 6 6",
-    subs: [
-      ["", "Tudo"],
-      ["agora", "Ouvindo agora"],
-      ["artistas", "Artistas"],
-      ["podcasts", "Podcasts"],
-      ["favoritos", "Favoritos"],
-      ["antes", "Ouvi antes"],
-    ],
-    somar: [
-      ["musicas?formato=m%C3%BAsica", "Música"],
-      ["musicas?formato=CD", "Álbum"],
-      ["musicas?formato=Artista", "Artista"],
-      ["musicas?formato=Podcast", "Podcast"],
-    ],
-  },
-  {
-    url: "/metas/",
-    nome: "Metas",
-    tipo: "metas",
-    d: "M5 21V4M5 5h13l-3 4 3 4H5",
-    subs: [
-      ["", "Tudo"],
-      ["andamento", "Em andamento"],
-      ["depois", "Para depois"],
-      ["concluidas", "Concluídas"],
-    ],
-    somar: [["metas", "Adicionar meta"]],
-  },
-  {
-    url: "/web/",
-    nome: "Web",
-    tipo: "web",
-    d: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18",
-    subs: [
-      ["", "Tudo"],
-      ["depois", "Ver depois"],
-      ["videos", "Vídeos"],
-      ["favoritos", "Favoritos"],
-      ["vistos", "Já vi"],
-    ],
-    somar: [["web", "Adicionar link"]],
-  },
-];
+import { ITENS } from "./itens.js";
+export { ITENS };
 // Os ajustes, em grupos. Cada item: [endereço, nome, frase da página "Todos os ajustes", só do perfil principal?, só no Linux?]
 export const GRUPOS_AJUSTES = [
   [
     "Conta e aparência",
     [
       ["perfil", "Meu perfil", "Nome, senha, e-mail de recuperação e sair sozinho."],
-      ["aparencia", "Aparência", "Cores, letras, tamanho, partes do diário, dicas e o nome do blog."],
+      ["aparencia", "Aparência", "Cores, letras, desenho da página, topo do diário e o que aparece no menu."],
+      [
+        "personalizar",
+        "Personalizar",
+        "O diário (papel, ideias, sentimentos) e cada parte: nomes, ordem, capas e o que mostrar.",
+      ],
       ["comecar", "Primeiros passos", "As primeiras escolhas, passo a passo: nome, aparência, partes e dicas."],
     ],
   ],
@@ -131,7 +39,7 @@ export const GRUPOS_AJUSTES = [
   [
     "Avisos e acesso",
     [
-      ["lembrete", "Lembrete", "Um aviso por dia na tela, se você ainda não escreveu.", true, true],
+      ["lembrete", "Lembrete", "Um aviso por dia, se você ainda não escreveu.", true, "ou-android"],
       ["celular", "Celular e outros PCs", "Abrir o diário de longe, pelo Tailscale.", true, true],
     ],
   ],
@@ -153,7 +61,9 @@ export const gruposAjustes = () =>
   GRUPOS_AJUSTES.map(([g, itens]) => [
     g,
     itens.filter(
-      ([, , , dono, linux]) => (!dono || process.env.BLOG_DONO !== "0") && (!linux || process.platform === "linux"),
+      ([, , , dono, linux]) =>
+        (!dono || process.env.BLOG_DONO !== "0") &&
+        (!linux || process.platform === "linux" || (linux === "ou-android" && process.platform === "android")),
     ),
   ]).filter(([, itens]) => itens.length);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -168,9 +78,13 @@ const DESLIGA = {
 const ligada = (site, i) => !DESLIGA[i.tipo] || site[DESLIGA[i.tipo]] !== false;
 
 export function menu(site, atual, edicao, base = "") {
+  // os nomes que a pessoa escolheu em Personalizar (site.categorias), no lugar dos de cima
+  const meu = (i) => site?.categorias?.[i.tipo] || {},
+    nomeDe = (i) => esc(meu(i).nome || i.nome);
   const links = (i) =>
     i.subs
       .filter((s) => edicao || !s[2])
+      .map(([h, n]) => [h, h && !h.startsWith("/") && meu(i).secoes?.[h] ? esc(meu(i).secoes[h]) : n])
       .map(([h, n]) =>
         h.startsWith("/")
           ? `<a href="${base}${h}"${atual === h ? ' aria-current="true"' : ""}>${n}</a>`
@@ -189,7 +103,7 @@ export function menu(site, atual, edicao, base = "") {
 <nav aria-label="Principal">${ITENS.filter((i) => ligada(site, i) || i === aqui)
     .map(
       (i) =>
-        `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""}>${ic(`<path d="${i.d}"/>`)}<span>${i.nome}</span></a><div class="caixinha">${links(i).join("")}</div></div>`,
+        `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""}>${ic(`<path d="${i.d}"/>`)}<span>${nomeDe(i)}</span></a><div class="caixinha">${links(i).join("")}</div></div>`,
     )
     .join("")}</nav>
 ${
@@ -202,5 +116,5 @@ ${
         .join("")}<a class="todos" href="${PAINEL}/ajustes">Todos os ajustes</a></div></details></div>`
     : ""
 }</div></header>
-${aqui ? `<div class="sub"><div class="largura"><nav aria-label="Dentro de ${aqui.nome}">${links(aqui).join("")}${edicao ? `<a class="organizar" href="${PAINEL}/${aqui.tipo}/lista">Organizar lista</a>` : ""}</nav>${somar}</div></div>` : ""}`;
+${aqui ? `<div class="sub"><div class="largura"><nav aria-label="Dentro de ${nomeDe(aqui)}">${links(aqui).join("")}${edicao ? `<a class="organizar" href="${PAINEL}/${aqui.tipo}/lista">Organizar lista</a>` : ""}</nav>${somar}</div></div>` : ""}`;
 }

@@ -11,10 +11,10 @@ import * as nuvens from "./nuvens.js";
 import { conferirSenhaDoDono, emailDe, entrar, limitar } from "./pessoas.js";
 import * as email from "./email.js";
 import * as sincronia from "./sincronia.js";
-import { agora, CODIGO, doAparelho, DONO, erro, esc, LINUX, lerCorpo, RAIZ } from "./comum.js";
+import { agora, ANDROID, CODIGO, doAparelho, DONO, erro, esc, LINUX, lerCorpo, RAIZ } from "./comum.js";
 import { copiar } from "./copia.js";
 import { copiaDoDia, restaurarCopia } from "./copia-local.js";
-import { apagar, salvar, salvarAparencia, salvarFoto, salvarLeitura, salvarRapido, somarOuvido } from "./dados.js";
+import { apagar, salvar, salvarAparencia, salvarFoto, salvarRapido, salvarRedes, somarOuvido } from "./dados.js";
 import { restaurar } from "./lixeira.js";
 import { avisar, desligarLembrete, ligarLembrete } from "./lembrete.js";
 import { montar, naFila, PREVIA } from "./montar.js";
@@ -22,6 +22,7 @@ import { naPagina } from "./na-pagina.js";
 import { guardarPendente, tirarPendente } from "./pendente.js";
 import { paginaAparencia, paginaComecar } from "./tela-aparencia.js";
 import { paginaEscrever } from "./tela-escrever.js";
+import { paginaPersonalizar, salvarPersonalizar } from "./tela-personalizar.js";
 import { paginaExportar } from "./tela-exportar.js";
 import { paginaCodigo, paginaPacote } from "./tela-pacote.js";
 import * as pacote from "./pacote.js";
@@ -49,6 +50,8 @@ const SCRIPTS = {
   "editor.js": "painel/navegador/editor.js",
   "escrever.js": "painel/navegador/escrever.js",
   "imagem.js": "painel/navegador/imagem.js",
+  "itens.js": "config/itens.js",
+  "personalizar.js": "config/personalizar.js",
   "turndown.js": "node_modules/turndown/lib/turndown.browser.es.js",
 };
 // Só do perfil principal; e o que depende de programas do Linux (systemd, git, Tailscale).
@@ -58,6 +61,7 @@ const SO_DO_DONO = ["lembrete", "celular", "sincronia", "versoes"],
 const COM_GITHUB = DONO && LINUX;
 const TELAS = {
   aparencia: paginaAparencia,
+  personalizar: paginaPersonalizar,
   comecar: paginaComecar,
   procurar: paginaProcurar,
   lixeira: paginaLixeira,
@@ -194,6 +198,14 @@ async function outrosPedidos(caminho, req) {
       });
       return "/painel/copia?ok=restaurada";
     }
+    case "/painel/redes": {
+      const f = await form();
+      await naFila(async () => {
+        await salvarRedes(f);
+        await montar();
+      });
+      return "/blog/?ok=salvo#redes";
+    }
     case "/painel/diario/rapido": {
       const f = await form();
       await naFila(async () => {
@@ -231,6 +243,7 @@ async function outrosPedidos(caminho, req) {
       await lerCorpo(req);
       const a = DONO && (await atualizacoes.novaParaOferecer());
       if (!a) throw erro(404, "Não há versão nova para instalar.");
+      if (ANDROID) return "/painel/versoes"; // no celular, o botão de lá pede ao Android para instalar
       // o instalador desliga o diário, troca o programa e abre o diário de novo; as anotações ficam
       await atualizacoes.instalar(a.versao, naFila);
       return "/painel/atualizar";
@@ -300,13 +313,25 @@ const responde = async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
     const [, area, tipo, acao] = url.pathname.split("/");
-    const leitura = tipo === "metas" && acao === "leitura";
     const fala = Object.hasOwn(NA_PAGINA, tipo || "") && NA_PAGINA[tipo].includes(acao);
     const cara = area === "painel" && (tipo === "aparencia" || tipo === "comecar") && !acao;
-    if ((!DONO && SO_DO_DONO.includes(tipo)) || (!LINUX && SO_LINUX.includes(tipo)))
+    if (
+      (!DONO && SO_DO_DONO.includes(tipo)) ||
+      (!LINUX && SO_LINUX.includes(tipo) && !(ANDROID && tipo === "lembrete"))
+    )
       throw erro(404, "Página não encontrada.");
     if (req.method === "POST") {
       if (noCelular && ["celular", "lembrete"].includes(tipo)) throw erro(403, "Isso só muda no computador.");
+      if (url.pathname === "/painel/personalizar") {
+        const form = await lerCorpo(req, 64_000);
+        let parte = "";
+        await naFila(async () => {
+          parte = await salvarPersonalizar(form);
+          await montar();
+        });
+        agenda(15_000);
+        return vai(`/painel/personalizar?${parte ? `parte=${parte}&` : ""}ok=salvo`);
+      }
       if (url.pathname === "/painel/sincronia/conectar") {
         const f = await lerCorpo(req, 2000);
         return json(
@@ -374,10 +399,7 @@ const responde = async (req, res) => {
         agenda(15_000);
         return vai(destino);
       }
-      if (
-        !cara &&
-        (area !== "painel" || !Object.hasOwn(TIPOS, tipo) || (acao && acao !== "apagar" && !leitura && !fala))
-      )
+      if (!cara && (area !== "painel" || !Object.hasOwn(TIPOS, tipo) || (acao && acao !== "apagar" && !fala)))
         throw erro(404, "Página não encontrada.");
       const form = await lerCorpo(req);
       const feito = await naFila(async () => {
@@ -385,11 +407,9 @@ const responde = async (req, res) => {
           ? naPagina(tipo, form, acao)
           : cara
             ? salvarAparencia(form)
-            : leitura
-              ? salvarLeitura(form)
-              : acao
-                ? apagar(tipo, form.get("id"))
-                : salvar(tipo, form));
+            : acao
+              ? apagar(tipo, form.get("id"))
+              : salvar(tipo, form));
         if (tipo === "diario") await tirarPendente(form.get("id")); // já está salvo
         await montar();
         return r;
@@ -400,7 +420,9 @@ const responde = async (req, res) => {
           ? `/painel/${tipo}/lista?ok=apagado`
           : tipo === "diario" && feito
             ? `/blog/posts/${encodeURIComponent(feito.replace(/\.md$/, ""))}/?ok=salvo`
-            : `${cara ? "/blog/" : TIPOS[tipo].ver}?ok=salvo${leitura ? "#cleitura" : feito && !cara ? `#c${feito}` : ""}`,
+            : tipo === "aparencia"
+              ? `/painel/aparencia?ok=salvo${/^[a-z]{1,12}$/.test(form.get("aba") || "") ? "#" + form.get("aba") : ""}` // fica na mesma aba
+              : `${cara ? "/blog/" : TIPOS[tipo].ver}?ok=salvo${feito && !cara ? `#c${feito}` : ""}`,
       );
     }
     if (url.pathname === "/") return vai("/blog/");

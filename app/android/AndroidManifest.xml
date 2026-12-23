@@ -9,6 +9,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- o lembrete volta a ser agendado depois que o celular liga -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- o lembrete na hora certa (o aplicativo não é da Play Store, então pode usar o despertador exato) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- instalar a versão nova que chegou pela nuvem (o Android sempre pede a confirmação da pessoa) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:label="Meu Diário"
@@ -40,5 +47,22 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Mantém o diário pessoal ligado no aparelho enquanto ele está aberto e durante a conexão com a nuvem." />
         </service>
+
+        <!-- o aviso diário para escrever (Ajustes > Lembrete) -->
+        <receiver
+            android:name=".Lembrete"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- entrega ao instalador do Android a versão nova baixada pela sincronização -->
+        <provider
+            android:name=".Arquivos"
+            android:authorities="app.meudiario.android.arquivos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

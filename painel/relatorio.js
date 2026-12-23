@@ -2,6 +2,9 @@
 // A Retrospectiva mostra o que aconteceu; o relatório mostra o hábito.
 import { agora, esc, lerDados } from "./comum.js";
 import { listar, lerItens } from "./dados.js";
+import { progresso } from "../config/metas.js";
+import { doDiario } from "../config/personalizar.js";
+import { MINUTOS_POR_FILME, PAGINAS_POR_HORA, tempoNasRedes } from "../config/tempo-redes.js";
 import { casca } from "./telas.js";
 
 const MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(" ");
@@ -21,16 +24,19 @@ const tempo = (seg) => {
 };
 
 async function tudo() {
-  const [textos, livros, filmes, musicas, web, metas, ouvidas] = await Promise.all([
+  const [textos, livros, filmes, musicas, web, metas, ouvidas, redes, site] = await Promise.all([
     listar("diario"),
     lerItens("livros"),
     lerItens("filmes"),
     lerItens("musicas"),
     lerItens("web"),
-    lerDados("metas").catch(() => ({})),
+    lerItens("metas").catch(() => []),
     lerDados("ouvidas").catch(() => ({ tempo: {} })),
+    lerDados("redes").catch(() => ({ dias: {} })),
+    lerDados("site").catch(() => ({})),
   ]);
-  return { textos, livros, filmes, itens: [...livros, ...filmes, ...musicas, ...web], metas, ouvidas };
+  const antes = doDiario(site).redesAntes;
+  return { textos, livros, filmes, itens: [...livros, ...filmes, ...musicas, ...web], metas, ouvidas, redes, antes };
 }
 
 // Os números de um mês ("AAAA-MM").
@@ -87,6 +93,26 @@ const compara = (agora, antes, unidade = "") => {
   return `<small class="${dif > 0 ? "subiu" : "desceu"}">${dif > 0 ? "▲" : "▼"} ${Math.abs(dif)}${unidade} que no mês anterior</small>`;
 };
 
+// Longe das redes sociais: o que a pessoa anotou no mês e o que isso rendeu
+function redes(mes, d) {
+  const escritos = d.textos.filter((t) => t.onde !== "rascunho").map((t) => t.data),
+    r = tempoNasRedes(d.redes, mes, d.antes, escritos);
+  if (!r) return "";
+  const c = r.comparacao,
+    partes = [
+      `<p>Você anotou ${r.dias} ${r.dias === 1 ? "dia" : "dias"}, com ${r.mediaTexto} por dia, em média.</p>`,
+      d.antes && r.ganho
+        ? `<p class="ganho"><b>${r.ganhoTexto}</b> ganhos de volta, comparando com os ${d.antes} min por dia de antes.</p><p>Esse tempo dá para ler umas ${r.paginas.toLocaleString("pt-BR")} páginas (${PAGINAS_POR_HORA} por hora)${r.filmes ? ` ou ver ${r.filmes} ${r.filmes === 1 ? "filme" : "filmes"} (${MINUTOS_POR_FILME} min cada)` : ""}.</p>`
+        : d.antes
+          ? `<p>Neste mês o tempo nas redes ficou igual ou acima dos ${d.antes} min por dia de antes.</p>`
+          : `<p>Diga em <a href="/painel/personalizar#s-redes">Personalizar</a> quanto usava antes, para ver o tempo que ganhou.</p>`,
+      c
+        ? `<p>Nos dias com menos redes, você escreveu em ${c.escreveuMenos} de ${c.menos}; nos dias com mais, em ${c.escreveuMais} de ${c.mais}.</p>`
+        : "",
+    ];
+  return `<h2>Longe das redes sociais</h2>${partes.join("")}`;
+}
+
 export async function paginaRelatorio(q) {
   const d = await tudo();
   const datas = [
@@ -95,6 +121,7 @@ export async function paginaRelatorio(q) {
     ...d.filmes.map((f) => f.visto),
     ...d.itens.flatMap((i) => (i.sentimentos || []).map((c) => c.data)),
     ...Object.keys(d.ouvidas.tempo || {}),
+    ...Object.keys(d.redes.dias || {}),
   ];
   const meses = [
     ...new Set(datas.filter((x) => typeof x === "string" && /^\d{4}-\d{2}/.test(x)).map((x) => x.slice(0, 7))),
@@ -109,17 +136,24 @@ export async function paginaRelatorio(q) {
     temAntes = meses.includes(mesAnterior(mes));
   const ant = (k) => (temAntes ? a[k] : undefined);
 
-  // a meta de livros: o total do ano dividido pelos 12 meses
-  const meta = d.metas?.livros,
-    porMes = meta && +meta.ano === +mes.slice(0, 4) && meta.total ? meta.total / 12 : 0;
-  const lidosNoAno = d.livros.filter(
-    (l) =>
-      l.situacao === "lido" &&
-      typeof l.terminado === "string" &&
-      l.terminado.slice(0, 7) <= mes &&
-      l.terminado.startsWith(mes.slice(0, 4)),
-  ).length;
-  const esperado = Math.round(porMes * +mes.slice(5));
+  // as metas: as que contam sozinhas, até o fim do mês do relatório; as outras, só no mês atual (guardam o valor de hoje)
+  const hoje = agora().slice(0, 10),
+    fimDoMes = `${mes}-${String(diasNoMes(mes)).padStart(2, "0")}`,
+    ate = fimDoMes < hoje ? fimDoMes : hoje;
+  const metas = d.metas
+    .filter((m) => m.situacao !== "pausada" && (m.formato === "conta sozinho" || mes === hoje.slice(0, 7)))
+    .map((m) => ({ m, p: progresso(m, d, ate) }))
+    .filter(({ m, p }) => p && (!p.de || p.de <= ate) && (!m.prazo || m.prazo.slice(0, 7) >= mes));
+  const linhaDaMeta = ({ m, p }) =>
+    `<li>${m.icone ? `${esc(m.icone)} ` : ""}<b>${esc(m.titulo)}</b>: ${p.feito} de ${p.alvo}${p.unidade ? ` ${esc(p.unidade)}` : ""}${
+      p.pronto
+        ? ". Meta alcançada!"
+        : p.ritmo
+          ? p.ritmo.emDia
+            ? `. Em dia (o combinado era ${p.ritmo.esperado}).`
+            : `. Faltam ${p.ritmo.falta} para ficar em dia.`
+          : "."
+    }</li>`;
 
   const frase =
     n.dias === 0
@@ -149,7 +183,8 @@ ${cartao(n.filmes.length, n.filmes.length === 1 ? "filme ou série" : "filmes e 
 ${cartao(n.seg ? tempo(n.seg) : "0 min", "ouvindo na Discoteca")}
 ${cartao(n.comentarios, n.comentarios === 1 ? "comentário" : "comentários")}
 </ul>
-${porMes ? `<h2>Meta de livros de ${esc(meta.ano)}</h2><p>Até o fim de ${MESES[+mes.slice(5) - 1]}, o combinado era ler <b>${esperado}</b>; você leu <b>${lidosNoAno}</b>. ${lidosNoAno >= esperado ? "Meta em dia." : `Faltam ${esperado - lidosNoAno} para ficar em dia.`}</p>` : ""}
+${metas.length ? `<h2>Metas</h2><ul class="metas-relatorio">${metas.map(linhaDaMeta).join("")}</ul>` : ""}
+${redes(mes, d)}
 ${n.humores.length ? `<h2>Como você se sentiu</h2><p>${n.humores.map(([h, v]) => `${esc(h)} (${v} ${v === 1 ? "vez" : "vezes"})`).join(", ")}.</p>` : ""}
 ${n.diaPreferido ? `<h2>Seu dia de escrever</h2><p>Você mais escreveu às ${n.diaPreferido}s${n.diaPreferido === "sábado" || n.diaPreferido === "domingo" ? "" : "-feiras"}.</p>` : ""}
 ${n.livros.length || n.filmes.length ? `<h2>O que terminou</h2><p>${[...n.livros.map((l) => `📖 ${esc(l.titulo)}`), ...n.filmes.map((f) => `🎬 ${esc(f.titulo)}`)].join("<br>")}</p>` : ""}

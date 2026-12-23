@@ -5,13 +5,14 @@ description: Os livros que li, o que achei deles e os que ainda quero ler.
 larga: true
 ---
 {% from "pecas.njk" import obra, cartazes, vazio %}
-{% set todos = livros | reverse -%}
+{% set cat = site | daCategoria("livros") -%}
+{% set todos = livros | ordenar("livros", site) -%}
 {% set lendo = todos | situacao("lendo") -%}
 {% set lidos = todos | situacao("lido") -%}
 {% set quero = todos | situacao("quero ler") -%}
 {% set favoritos = todos | favoritos -%}
 {% set m = lendo[0] or lidos[0] or quero[0] %}
-<h1 class="sr">Biblioteca</h1>
+<h1 class="sr">{{ cat.nome }}</h1>
 <section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
 {%- if m -%}
   {{ obra(m, "livros", previa, site, humores) }}
@@ -19,8 +20,8 @@ larga: true
   {{ vazio("Nenhum livro ainda", "Os livros que eu estiver lendo, já tiver lido ou quiser ler aparecem aqui.") }}
 {%- endif -%}
 </section>
-<div class="largura acervo">
-{% for p in [["lendo","Lendo agora",lendo,"lendo","Nenhum livro aberto agora."],["quero","Quero ler",quero,"quero ler","Nenhum livro na fila ainda."],["lidos","Já li",lidos,"lido","Nenhum livro terminado ainda."]] -%}
+<div class="largura acervo" data-tipo="livros">
+{% for p in [["lendo",cat.secoes.lendo,lendo,"lendo","Nenhum livro aberto agora."],["quero",cat.secoes.quero,quero,"quero ler","Nenhum livro na fila ainda."],["lidos",cat.secoes.lidos,lidos,"lido","Nenhum livro terminado ainda."]] -%}
   {% if p[2].length or previa -%}
     <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2>
     {%- if previa -%}
@@ -36,7 +37,7 @@ larga: true
   {%- endif -%}
 {% endfor %}
 {% if favoritos.length or previa -%}
-  <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>Favoritos</h2></div>
+  <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.favoritos }}</h2></div>
   {%- if favoritos.length -%}
     {{ cartazes(favoritos, "livros", previa, site, humores, true) }}
   {%- else -%}
@@ -46,8 +47,8 @@ larga: true
 {%- endif %}
 {# Em "Lendo agora", os livros ficam de frente até chegar a este número; daí em diante, todos de lado. #}
 {%- set deFrente = 3 -%}
-<section id="estante" data-vista="so" hidden><div class="topico"><h2>Estante</h2></div><div class="movel">
-{% for p in [["Lendo agora",lendo,"lendo"],["Quero ler",quero,"quero ler"],["Já li",lidos,"lido"]] -%}
+<section id="estante" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.estante }}</h2></div><div class="movel">
+{% for p in [[cat.secoes.lendo,lendo,"lendo"],[cat.secoes.quero,quero,"quero ler"],[cat.secoes.lidos,lidos,"lido"]] -%}
   <section><h3 class="placa">{{ p[0] }} <small>{{ p[1].length }}{{ " livro" if p[1].length == 1 else " livros" }}</small></h3><ul class="fileira">
   {%- for i in p[1] -%}
     <li>

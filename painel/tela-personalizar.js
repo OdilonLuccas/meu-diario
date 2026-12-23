@@ -1,0 +1,222 @@
+// A tela Personalizar: uma aba para o diário (papel, letra, escrita, sentimentos e como os textos aparecem)
+// e uma para cada parte (Biblioteca, Locadora, Discoteca, Metas e Web: nomes, ordem, capas e o que mostrar).
+import { HUMORES } from "../config/humores.js";
+import { LETRAS, lombada } from "../config/aparencia.js";
+import { ITENS } from "../config/menu.js";
+import {
+  CATEGORIAS,
+  daCategoria,
+  doDiario,
+  ESCOLHAS,
+  lerCategoria,
+  lerFormulario,
+  MARCAS,
+  marcasDe,
+  padraoDoMenu,
+  TAMANHOS_CAPA,
+  TEXTOS,
+} from "../config/personalizar.js";
+import { erro, esc, gravarDados, lerDados } from "./comum.js";
+import { casca } from "./telas.js";
+import { TIPOS } from "./tipos.js";
+
+const opcoes = (d, k) => {
+  const e = ESCOLHAS[k];
+  return `<fieldset><legend>${e.nome}</legend>${Object.entries(e.opcoes)
+    .map(([v, nome]) => {
+      const l = k === "letra" && LETRAS[v];
+      const rotulo = l
+        ? `<span><span style="font-family:${esc(l.titulo)};font-size:${l.escala}em">${esc(nome)}</span><br><small style="font-family:${esc(l.texto)}">Hoje acordei cedo e escrevi um pouco.</small></span>`
+        : esc(nome);
+      return `<label class="marca"><input type="radio" name="${k}" value="${v}"${d[k] === v ? " checked" : ""}>${rotulo}</label>`;
+    })
+    .join("")}</fieldset>`;
+};
+const marca = (d, k) => {
+  const [nome, frase] = MARCAS[k];
+  return `<label class="marca"><input type="checkbox" name="${k}" value="sim"${d[k] ? " checked" : ""}><span>${nome}<br><small>${frase}</small></span></label>`;
+};
+const texto = (d, k) => {
+  const [nome, max, padrao] = TEXTOS[k];
+  return `<label>${nome}<input type="text" name="${k}" maxlength="${max}" value="${esc(d[k])}" placeholder="${esc(padrao)}"></label>`;
+};
+
+const USAR = { livros: "usarLivros", filmes: "usarFilmes", musicas: "usarMusicas", metas: "usarMetas", web: "usarWeb" };
+const ic = (d) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+// As abas: o diário e as partes ligadas em Aparência
+const abas = (site, atual) =>
+  `<nav class="abas" aria-label="O que personalizar">${ITENS.filter(
+    (i) => i.tipo === "diario" || (CATEGORIAS[i.tipo] && site[USAR[i.tipo]] !== false),
+  )
+    .map(
+      (i) =>
+        `<a href="/painel/personalizar${i.tipo === "diario" ? "" : "?parte=" + i.tipo}"${i.tipo === atual ? ' aria-current="page"' : ""}>${ic(i.d)}<span>${esc(i.tipo === "diario" ? "Diário" : daCategoria(site, i.tipo).nome)}</span></a>`,
+    )
+    .join("")}</nav>`;
+const radios = (nome, legenda, opcoes, atual) =>
+  `<fieldset><legend>${legenda}</legend>${Object.entries(opcoes)
+    .map(
+      ([v, t]) =>
+        `<label class="marca"><input type="radio" name="${nome}" value="${v}"${atual === v ? " checked" : ""}>${esc(t)}</label>`,
+    )
+    .join("")}</fieldset>`;
+
+// A prévia: até 8 itens da própria pessoa, com a ordem, o tamanho das capas e o que mostrar mudando na hora
+async function previa(site, tipo, d) {
+  if (!CATEGORIAS[tipo].capas) return "";
+  const todos = await lerDados(TIPOS[tipo].arquivo || tipo).catch(() => []),
+    itens = (Array.isArray(todos) ? todos : []).slice(-8),
+    niveis = tipo === "musicas" ? await lerDados("niveis").catch(() => []) : [],
+    secao = Object.keys(d.secoes)[0];
+  if (!itens.length) return "";
+  const campos = ["id", "titulo", "autor", "artista", "nota", "terminado", "visto", "ano", "nivel", "prazo"],
+    dados = itens.map((i) => Object.fromEntries(campos.filter((k) => i[k] != null).map((k) => [k, i[k]])));
+  const li = (i) => {
+    const sub = i.autor || i.artista || i.ano || "",
+      notas = (i.nivel === "favorito" ? "♥ " : "") + (i.nota ? "★".repeat(Math.min(5, +i.nota || 0)) : "");
+    return `<li data-id="${esc(i.id)}"><span class="peca" style="${esc(lombada(i, site))}">${i.capa ? `<img src="/capas/${esc(i.capa)}" alt="">` : `<span class="semarte">${esc(i.titulo)}</span>`}</span>${notas.trim() ? `<p class="marcanivel">${esc(notas.trim())}</p>` : ""}<h3>${esc(i.titulo)}</h3><p>${esc(sub)}</p></li>`;
+  };
+  return `<aside class="amostra-cat" aria-label="Prévia"><p class="rotulo">Prévia, com os seus itens</p><div class="acervo" data-tipo="${tipo}"><p class="amostra-secao" data-secao="${secao}">${esc(d.secoes[secao])}</p><ul class="grade">${itens.map(li).join("")}</ul></div>
+<script type="application/json" id="dados-cat">${JSON.stringify({ tipo, itens: dados, niveis }).replaceAll("<", "\\u003c")}</script></aside>`;
+}
+
+async function telaCategoria(site, tipo) {
+  const d = daCategoria(site, tipo),
+    c = CATEGORIAS[tipo],
+    menu = padraoDoMenu(tipo),
+    url = ITENS.find((i) => i.tipo === tipo).url;
+  return `<form class="ficha personalizar categoria" method="post" action="/painel/personalizar"><input type="hidden" name="parte" value="${tipo}">
+<div class="cabeca"><h2>${esc(d.nome)}</h2><p class="dica">Vale só para esta parte. <a href="/blog${url}">Ver como está</a></p></div>
+${await previa(site, tipo, d)}
+<fieldset><legend>Nomes</legend><p class="dica">Em branco, fica o nome de sempre.</p><div class="nomes">
+<label>Nome no menu<input type="text" name="nome" maxlength="20" value="${esc(d.nome === menu.nome ? "" : d.nome)}" placeholder="${esc(menu.nome)}"></label>
+${Object.entries(menu.secoes)
+  .map(
+    ([h, n]) =>
+      `<label>${esc(n)}<input type="text" name="secao.${h}" maxlength="24" value="${esc(d.secoes[h] === n ? "" : d.secoes[h])}" placeholder="${esc(n)}"></label>`,
+  )
+  .join("")}</div></fieldset>
+${radios("ordem", "Em que ordem aparecem", c.ordens, d.ordem)}
+${c.capas ? radios("capas", "Tamanho das capas", TAMANHOS_CAPA, d.capas) : ""}
+<fieldset><legend>O que mostrar</legend>${Object.entries(marcasDe(tipo))
+    .map(
+      ([k, [nome, frase]]) =>
+        `<label class="marca"><input type="checkbox" name="${k}" value="sim"${d[k] ? " checked" : ""}><span>${esc(nome)}<br><small>${esc(frase)}</small></span></label>`,
+    )
+    .join("")}</fieldset>
+<div class="acoes"><button>Salvar</button><a href="/painel/personalizar?parte=${tipo}">Desfazer mudanças</a><button class="leve" name="padrao" value="sim" id="padrao" formnovalidate>Voltar ao padrão</button></div></form>
+<style id="estilo-cats"></style>
+<script type="module">
+import { cssDasCategorias, ordenar } from "/painel/personalizar.js";
+const f = document.querySelector("form.categoria"), caixa = document.getElementById("dados-cat");
+if (caixa) {
+  const { tipo, itens, niveis } = JSON.parse(caixa.textContent),
+    lista = f.querySelector(".amostra-cat .grade"),
+    titulo = f.querySelector(".amostra-secao");
+  const muda = () => {
+    const c = { ordem: f.elements.ordem.value, capas: f.elements.capas?.value };
+    for (const k of ["legenda", "notas"]) c[k] = !!f.elements[k]?.checked;
+    const site = { categorias: { [tipo]: c } };
+    document.getElementById("estilo-cats").textContent = cssDasCategorias(site);
+    for (const i of ordenar(itens, tipo, site, { niveis })) lista.append(lista.querySelector(\`[data-id="\${CSS.escape(i.id)}"]\`));
+    const s = f.elements["secao." + titulo.dataset.secao];
+    titulo.textContent = s.value.trim() || s.placeholder;
+  };
+  f.addEventListener("input", muda);
+  muda();
+}
+</script>`;
+}
+
+export async function paginaPersonalizar(q) {
+  const site = await lerDados("site"),
+    d = doDiario(site),
+    parte = Object.hasOwn(CATEGORIAS, q.get("parte") || "") ? q.get("parte") : "diario";
+  const ok =
+    q.get("ok") === "salvo" ? '<p class="aviso" role="status">Salvo. O diário já está com as suas escolhas.</p>' : "";
+  const topo = `<a class="voltar" href="/painel/ajustes">Voltar para os ajustes</a><h1>Personalizar</h1>${ok}
+<p>Escolhas para cada parte do diário. As cores e as letras de tudo ficam em <a href="/painel/aparencia">Aparência</a>.</p>
+${abas(site, parte)}`;
+  const segundoClique = `<script>
+// "Voltar ao padrão" pede um segundo clique
+document.getElementById("padrao").addEventListener("click", (e) => {
+  const b = e.currentTarget;
+  if (b.dataset.certeza) return;
+  e.preventDefault();
+  b.dataset.certeza = "1";
+  b.textContent = "Clique de novo para voltar ao padrão";
+});
+</script>`;
+  if (parte !== "diario")
+    return casca("Personalizar", topo + (await telaCategoria(site, parte)) + segundoClique, "ajustes");
+  return casca(
+    "Personalizar",
+    `${topo}
+<h2 class="sr">Diário</h2>
+<nav class="secoes" aria-label="Partes desta página"><a href="#s-folha">Folha e letra</a><a href="#s-escrever">Ao escrever</a><a href="#s-sentimentos">Sentimentos</a><a href="#s-aparece">Como aparece</a></nav>
+<form class="ficha personalizar" id="personalizar" method="post" action="/painel/personalizar">
+<h2 id="s-folha">Folha e letra</h2>
+<div class="amostra" aria-label="Prévia"><p class="rotulo">Prévia</p><article class="folha"><time class="dia" id="amostra-dia" data-grande='<span class="num">23</span> <span>quarta-feira<br>dezembro de 2026</span>'><span class="num">23</span> <span>quarta-feira<br>dezembro de 2026</span></time><h2>Um dia comum</h2><div class="texto"><p>Hoje acordei cedo, fiz café e fiquei olhando a chuva pela janela. Pensei em tudo o que quero fazer no ano que vem.</p></div></article></div>
+${opcoes(d, "papel")}${opcoes(d, "letra")}${opcoes(d, "tamanho")}
+<h2 id="s-escrever">Ao escrever</h2>
+${texto(d, "pergunta")}${texto(d, "dica")}
+${opcoes(d, "guardarComo")}${marca(d, "soParaMim")}${marca(d, "foco")}
+<label>Meta de palavras por texto (0 = sem meta)<input type="number" name="metaPalavras" min="0" max="20000" step="1" value="${esc(d.metaPalavras)}"></label>
+<p class="dica">Com uma meta, a contagem embaixo da folha mostra “120 de 300 palavras”.</p>
+<fieldset><legend>Ideias para escrever</legend>${marca(d, "ideias")}
+<label>Minhas ideias (uma por linha)<textarea name="listaIdeias" rows="8">\n${esc(d.ideiasEmUso.join("\n"))}</textarea></label>
+<p class="dica">Mude, tire ou acrescente. Para voltar às ideias prontas, apague tudo e salve.</p></fieldset>
+<h2 id="s-sentimentos">Sentimentos</h2>
+<p class="dica">Os botões de “Como foi o dia” e dos comentários. Valem para o diário inteiro.</p>
+<label>Minha lista de sentimentos (um por linha; pode começar com um emoji, como “😌 Calma”)<textarea name="sentimentos" rows="8" placeholder="${esc(HUMORES.slice(0, 8).join("\n"))}">\n${esc(d.sentimentos.join("\n"))}</textarea></label>
+<p class="dica">Vazia, usa a lista pronta (${HUMORES.length} sentimentos). Os já marcados nos textos continuam neles.</p>
+${opcoes(d, "ordemSentimentos")}${marca(d, "sentimentosNoRapido")}
+<h2 id="s-aparece">Como o diário aparece</h2>
+${opcoes(d, "textos")}${opcoes(d, "ordem")}${opcoes(d, "data")}${marca(d, "nesteDia")}
+<fieldset id="s-redes"><legend>Longe das redes sociais</legend>${marca(d, "redes")}
+<label>Antes, quanto tempo eu passava por dia nas redes (minutos)<input type="number" name="redesAntes" min="0" max="1440" step="1" value="${esc(d.redesAntes)}"></label>
+<p class="dica">Um chute serve (o celular mostra em “Bem-estar digital”). É com ele que o Relatório calcula o tempo que você ganhou.</p></fieldset>
+<div class="acoes"><button>Salvar</button><a href="/painel/personalizar">Desfazer mudanças</a><button class="leve" name="padrao" value="sim" id="padrao" formnovalidate>Voltar tudo ao padrão</button></div></form>
+<script type="module">
+import { cssDoDiario } from "/painel/personalizar.js";
+const f = document.getElementById("personalizar"), dia = document.getElementById("amostra-dia");
+f.addEventListener("input", () => {
+  const diario = Object.fromEntries(["papel", "letra", "tamanho", "data"].map((k) => [k, f.elements[k].value]));
+  document.getElementById("estilo-diario").textContent = cssDoDiario({ diario });
+  dia.classList.toggle("simples", diario.data === "simples");
+  dia.innerHTML = diario.data === "simples" ? "quarta-feira, 23 de dezembro de 2026" : dia.dataset.grande;
+});
+f.dispatchEvent(new Event("input"));
+</script>${segundoClique}`,
+    "ajustes",
+  );
+}
+
+// Devolve a parte salva ("" para o diário), para voltar à mesma aba
+export async function salvarPersonalizar(form) {
+  const site = await lerDados("site"),
+    parte = form.get("parte") || "";
+  if (parte) {
+    if (!Object.hasOwn(CATEGORIAS, parte)) throw erro(400, "Parte desconhecida.");
+    const cats = { ...(site.categorias || {}) };
+    if (form.get("padrao") === "sim") delete cats[parte];
+    else {
+      const r = lerCategoria(parte, form);
+      if (r.erro) throw erro(400, r.erro);
+      cats[parte] = r.dados;
+    }
+    if (Object.keys(cats).length) site.categorias = cats;
+    else delete site.categorias;
+    await gravarDados("site", site);
+    return parte;
+  }
+  if (form.get("padrao") === "sim") delete site.diario;
+  else {
+    const r = lerFormulario(form);
+    if (r.erro) throw erro(400, r.erro);
+    site.diario = r.diario;
+  }
+  await gravarDados("site", site);
+  return "";
+}

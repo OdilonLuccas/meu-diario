@@ -917,24 +917,41 @@ main section {
 .capa :focus-visible {
   outline-color: currentColor;
 }
+/* todos os cartões do mesmo tamanho: um quadrado; capas de livro e filme ficam no meio dele */
 .quadro {
   display: flex;
-  align-items: flex-end;
-  height: 8.5rem;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
   margin-bottom: 0.7rem;
+  border-radius: 8px;
 }
 .quadro img {
-  max-width: 100%;
-  max-height: 100%;
-  border-radius: 6px;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
   box-shadow: 0 0.6rem 1.4rem #0004;
+}
+.quadro.alto {
+  padding: 0.55rem 0;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.quadro.alto img,
+.quadro.alto .capinha {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 2/3;
+  border-radius: 5px;
 }
 /* item sem capa: um cartão na cor dele, com o nome */
 .quadro .capinha {
-  width: auto;
+  width: 100%;
+  height: 100%;
   aspect-ratio: 2/3;
   padding: 0.5rem;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 0.85rem;
   box-shadow: 0 0.6rem 1.4rem #0004;
 }
@@ -948,11 +965,9 @@ main section {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  width: 8.5rem;
   padding: 1rem;
   background: var(--papel);
   color: var(--tinta);
-  border-radius: 6px;
   box-shadow: 0 0.6rem 1.4rem #0004;
 }
 .conta b {
@@ -966,6 +981,16 @@ main section {
 }
 .momento small {
   font-size: 0.9rem;
+  opacity: 0.85;
+}
+/* o nome em até duas linhas, para todos terminarem na mesma altura */
+.momento strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.6em;
 }
 .linhas {
   list-style: none;
@@ -1007,14 +1032,23 @@ main section {
   text-transform: uppercase;
 }
 @media (max-width: 44rem) {
+  /* no celular, em grade: nada fica cortado na beirada */
   .momento {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: 100%;
-    padding-bottom: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 1rem 0.75rem;
+    width: 100%;
   }
   .momento li {
-    flex: none;
+    width: auto;
+    min-width: 0;
+  }
+  .momento a,
+  .momento small {
+    font-size: 0.85rem;
+  }
+  .conta b {
+    font-size: 2.4rem;
   }
 }
 @media (max-width: 62rem) {
@@ -2024,7 +2058,7 @@ main section {
 }
 
 /* dicas discretas no canto (js/dicas.js) */
-.dica {
+aside.dica {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
@@ -2046,18 +2080,18 @@ main section {
     opacity 0.35s,
     transform 0.35s;
 }
-.dica.aparece {
+aside.dica.aparece {
   opacity: 0.92;
   transform: none;
 }
-.dica a {
+aside.dica a {
   color: var(--tinta);
   text-decoration: none;
 }
-.dica a:hover {
+aside.dica a:hover {
   text-decoration: underline;
 }
-.dica button {
+aside.dica button {
   padding: 0 0.45rem;
   border: 0;
   background: none;
@@ -2066,16 +2100,16 @@ main section {
   line-height: 1;
   cursor: pointer;
 }
-body:has(.player:not([hidden])) .dica {
+body:has(.player:not([hidden])) aside.dica {
   bottom: 5.5rem; /* acima da barra de música */
 }
 @media (prefers-reduced-motion: reduce) {
-  .dica {
+  aside.dica {
     transition: none;
   }
 }
 @media print {
-  .dica {
+  aside.dica {
     display: none;
   }
 }
@@ -2216,7 +2250,9 @@ body:has(.player:not([hidden])) .dica {
   padding: 0.8rem 1.2rem;
   border: 2px dashed var(--acao);
   border-radius: 10px;
-  font: 700 1.6rem/1.2 ui-monospace, monospace;
+  font:
+    700 1.6rem/1.2 ui-monospace,
+    monospace;
   letter-spacing: 0.12em;
   user-select: all;
 }
@@ -2302,13 +2338,62 @@ body:has(.player:not([hidden])) .dica {
 }
 .grupo-ajustes a {
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 0.2rem 0.85rem;
   height: 100%;
-  padding: 0.9rem 1.1rem;
-  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
   background: var(--papel);
   color: var(--tinta);
   text-decoration: none;
+  border: 1px solid var(--linha);
+}
+.grupo-ajustes i {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--link) 16%, transparent);
+  color: var(--link);
+}
+.grupo-ajustes svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.grupo-ajustes b {
+  font:
+    600 1.05rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.grupo-ajustes h2 {
+  font-size: 1.15rem;
+  color: var(--suave);
+  margin: 2rem 0 0.75rem;
+}
+.procurar-ajuste input {
+  width: 100%;
+  max-width: 34rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--papel);
+  color: inherit;
+  font:
+    1rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.procurar-ajuste input:focus {
+  outline: 3px solid var(--link);
 }
 .grupo-ajustes a:hover,
 .grupo-ajustes a:focus-visible {
@@ -2316,7 +2401,10 @@ body:has(.player:not([hidden])) .dica {
 }
 .grupo-ajustes span {
   color: var(--suave);
-  font-size: 0.95rem;
+  font:
+    0.92rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
 }
 
 /* Atualizações e versões */
@@ -2414,4 +2502,603 @@ body:has(.player:not([hidden])) .dica {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: 1rem 1.5rem;
+}
+.dia.simples {
+  display: inline-block;
+  font-size: 1rem;
+}
+.dia.simples::first-letter {
+  text-transform: uppercase;
+}
+/* Personalizar o diário: ideia para escrever e modo foco */
+.ideia-escrever {
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--link) 10%, var(--papel));
+}
+.ideia-escrever p {
+  margin: 0 0 0.5rem;
+  display: grid;
+  gap: 0.2rem;
+}
+.ideia-escrever small {
+  color: var(--suave);
+  font:
+    600 0.8rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ideia-escrever button {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.9rem;
+}
+body.foco .barra,
+body.foco .sub,
+body.foco .detalhes,
+body.foco aside.dica {
+  display: none;
+}
+body.foco .escrever {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 50rem;
+  margin-inline: auto;
+}
+body.foco .formatar {
+  top: 0;
+}
+.personalizar fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.25rem 1.5rem;
+}
+.personalizar fieldset > :not(.marca) {
+  grid-column: 1 / -1;
+}
+.amostra .folha {
+  margin: 0.5rem 0 1.5rem;
+}
+/* Aparência em abas, com prévia e a barra de salvar sempre à vista */
+.abertura-ajuste {
+  color: var(--suave);
+  margin-top: -0.5rem;
+}
+.abas {
+  position: sticky;
+  top: calc(7.5rem + 2px);
+  z-index: 6;
+  display: flex;
+  gap: 0.35rem;
+  margin: 1.5rem 0 2rem;
+  padding: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+.abas :is(button, a) {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border-radius: 9px;
+  background: none;
+  color: var(--suave);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.abas :is(button, a):hover {
+  filter: none;
+  background: var(--fundo);
+  color: var(--tinta);
+}
+.abas button[aria-selected="true"],
+.abas a[aria-current="page"] {
+  background: var(--acao);
+  color: var(--sobre-acao);
+}
+.abas svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aparencia-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: 2.5rem;
+  align-items: start;
+}
+.painel-aba > h2 {
+  margin: 0 0 0.25rem;
+}
+.painel-aba > .dica {
+  margin: 0 0 1.75rem;
+}
+.painel-aba fieldset {
+  margin-bottom: 1.75rem;
+}
+/* cartões de escolher um, com explicação */
+.escolhas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+.ficha .escolha {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  background: var(--papel);
+  border: 2px solid var(--linha);
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 400;
+}
+.ficha .escolha input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ficha .escolha:has(:checked) {
+  border-color: var(--link);
+  box-shadow: 0 0 0 1px var(--link);
+}
+.escolha b {
+  font-weight: 600;
+}
+.escolha small {
+  color: var(--suave);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+/* desenhos dos dois modelos de cartões do topo */
+.desenho-cartoes,
+.desenho-capas {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  height: 3rem;
+  margin-bottom: 0.4rem;
+}
+.desenho-cartoes i,
+.desenho-capas i {
+  display: block;
+  border-radius: 3px;
+  background: var(--l1);
+}
+.desenho-cartoes i {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.desenho-cartoes i:first-child {
+  background: color-mix(in srgb, var(--tinta) 12%, transparent);
+  box-shadow: inset 0.8rem 0 0 color-mix(in srgb, var(--tinta) 12%, transparent);
+}
+.desenho-capas i:nth-child(1) {
+  width: 1.8rem;
+  height: 2.7rem;
+}
+.desenho-capas i:nth-child(2),
+.desenho-capas i:nth-child(3) {
+  width: 2.7rem;
+  height: 2.7rem;
+  background: var(--l2);
+}
+.desenho-capas i:nth-child(4) {
+  width: 2.7rem;
+  height: 2.7rem;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+}
+.chaves {
+  display: grid;
+  gap: 0.9rem;
+}
+details.mais {
+  margin-bottom: 1.75rem;
+  padding: 0.9rem 1rem;
+  background: var(--papel);
+  border-radius: 10px;
+}
+details.mais summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details.mais[open] summary {
+  margin-bottom: 0.9rem;
+}
+/* a prévia */
+.mini {
+  position: sticky;
+  top: calc(12rem + 2px);
+}
+.mini .rotulo {
+  margin: 0 0 0.5rem;
+  color: var(--suave);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.mini-tela {
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--fundo);
+  font-family: var(--texto);
+  box-shadow: 0 0.75rem 2rem #0002;
+}
+.mini-barra {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+  font: 700 0.75rem/1 var(--titulo);
+}
+.mini-barra b {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mini-barra i {
+  width: 1.4rem;
+  height: 0.35rem;
+  border-radius: 9px;
+  background: var(--linha);
+}
+.mini-capa {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 0.9rem;
+  background: linear-gradient(100deg, var(--capa), var(--capa2));
+  color: var(--sobre-capa);
+}
+.mini-capa b {
+  font: 700 calc(1.35rem * var(--escala)) / 1.1 var(--titulo);
+  overflow-wrap: anywhere;
+}
+.mini-capa small {
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+.mini-cards {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+.mini-cards span {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 4px;
+}
+.mini-conta {
+  display: grid;
+  align-content: center;
+  padding-left: 0.4rem;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 700 1rem/1 var(--titulo);
+}
+.mini-conta small {
+  font-size: 0.55rem;
+  font-weight: 500;
+}
+.mini-fundo {
+  padding: 0.8rem;
+}
+.mini-folha {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.8rem;
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: 8px;
+}
+.mini-folha small {
+  color: var(--suave);
+  font-size: 0.7rem;
+}
+.mini-folha b {
+  font: 700 calc(0.95rem * var(--escala)) / 1.2 var(--titulo);
+}
+.mini-folha p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.mini-botao {
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background: var(--acao);
+  color: var(--sobre-acao);
+  font:
+    600 0.7rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+}
+/* a barra de salvar fica sempre embaixo */
+.barra-salvar {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: 2rem -1rem 0;
+  padding: 0.85rem 1rem;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -0.5rem 1.5rem #0002;
+}
+.barra-salvar span {
+  flex: 1;
+  color: var(--suave);
+  font:
+    0.95rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.barra-salvar span.mudou {
+  color: var(--tinta);
+  font-weight: 600;
+}
+.barra-salvar span.mudou::before {
+  content: "● ";
+  color: var(--link);
+}
+@media (max-width: 60rem) {
+  .aparencia-corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mini {
+    display: none;
+  }
+  .abas span {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 44rem) {
+  .abas {
+    top: 6.5rem;
+  }
+  .abas :is(button, a) {
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.5rem 0.7rem;
+  }
+  .abas span {
+    font-size: 0.75rem;
+  }
+}
+.ficha .chave input[type="checkbox"] {
+  width: 2.6rem;
+  height: 1.5rem;
+}
+.ficha label.chave {
+  display: grid;
+  align-items: start;
+}
+.campos {
+  display: grid;
+  gap: 1.1rem;
+  margin-bottom: 1.75rem;
+}
+.paineis > .painel-aba {
+  margin-top: 0;
+}
+.painel-aba [id] {
+  scroll-margin-top: 13rem;
+}
+@media (max-width: 44rem) {
+  .barra-salvar {
+    margin-inline: 0;
+    gap: 0.9rem;
+  }
+}
+.abas a {
+  text-decoration: none;
+}
+nav.abas {
+  margin-bottom: 2rem;
+}
+.categoria .nomes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+.categoria .nomes label {
+  font-weight: 500;
+}
+.categoria .cabeca h2 {
+  margin: 0 0 0.25rem;
+}
+.categoria .cabeca p,
+.categoria legend + .dica {
+  margin: 0 0 0.75rem;
+}
+.abas a {
+  font:
+    600 1rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+/* Personalizar > cada parte: a prévia com os itens da pessoa */
+.amostra-cat {
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel);
+}
+.amostra-cat .rotulo {
+  margin: 0 0 0.5rem;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+.amostra-cat .amostra-secao {
+  margin: 0 0 0.75rem;
+  font:
+    700 1.15rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.amostra-cat .grade {
+  gap: 1.25rem 1rem;
+}
+.amostra-cat .peca {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2/3;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.amostra-cat [data-tipo="musicas"] .peca,
+.amostra-cat [data-tipo="web"] .peca {
+  aspect-ratio: 1;
+}
+.amostra-cat [data-tipo="web"] .peca {
+  aspect-ratio: 16/9;
+}
+.amostra-cat .peca img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.amostra-cat .marcanivel {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: var(--link);
+}
+.amostra-cat h3 {
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+}
+.amostra-cat h3 + p {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+.amostra-cat .acervo {
+  min-height: 0;
+  padding: 0;
+}
+/* Procurar dentro de cada parte (js/achar.js) */
+.achar {
+  margin-bottom: 2rem;
+}
+.achar input {
+  width: 100%;
+  max-width: 30rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--papel);
+  color: inherit;
+  font:
+    1rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.achar input:focus {
+  outline: 3px solid var(--link);
+}
+.achar .nada {
+  margin-top: 1rem;
+}
+li.nao-achado,
+section.sem-achado {
+  display: none !important;
+}
+body.achando #destaque,
+body.achando .fontes {
+  display: none;
+}
+/* Retrospectiva: destaques do ano e o convite no diário (dezembro e janeiro) */
+.chamada-retro {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0 0 2rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: linear-gradient(120deg, var(--capa), var(--capa2, var(--capa)));
+  color: var(--sobre-capa);
+  text-decoration: none;
+}
+.chamada-retro b {
+  font:
+    700 1.3rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.chamada-retro span {
+  opacity: 0.9;
+}
+.chamada-retro:hover {
+  filter: brightness(1.08);
+}
+.numeros.destaques {
+  margin-top: 1.75rem;
+}
+.mais-escrevi {
+  margin: 1rem 0 2rem;
+  color: var(--suave);
+}
+.metas-feitas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.metas-feitas a {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--linha);
+  border-radius: 99px;
+  text-decoration: none;
+}
+/* Tempo nas redes sociais (início do diário) */
+.redes-hoje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin: 0 0 2rem;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel);
+}
+.redes-hoje label {
+  font:
+    600 1rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.redes-hoje .campo input {
+  width: 5.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--suave);
+  border-radius: 8px;
+  background: var(--fundo);
+  color: inherit;
+  font: inherit;
+}
+.redes-hoje small {
+  flex-basis: 100%;
+  color: var(--suave);
 }

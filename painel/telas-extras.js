@@ -1,4 +1,5 @@
 // As telas de busca, lixeira, cópia de segurança, celular e sincronização.
+import path from "node:path";
 import { situacao } from "./celular.js";
 import { ANDROID, DONO, esc, LINUX } from "./comum.js";
 import { copiasLocais } from "./copia-local.js";
@@ -109,11 +110,17 @@ export async function paginaLembrete(q, noCelular) {
   const ok = {
     ligado: `Pronto. O aviso aparece às ${hora}.`,
     desligado: "Lembrete desligado.",
-    teste: "Enviei um aviso de teste. Ele aparece na tela do computador.",
+    teste: ANDROID
+      ? "Enviei um aviso de teste. Ele aparece nas notificações do celular."
+      : "Enviei um aviso de teste. Ele aparece na tela do computador.",
   }[q.get("ok")];
+  // no celular, o aplicativo agenda (ou cancela) o aviso do Android sempre que esta página abre
+  const app = ANDROID
+    ? `<script>try{window.MeuDiarioApp&&MeuDiarioApp.lembrete(${q.get("ok") === "teste"})}catch(e){}</script>`
+    : "";
   return casca(
     "Lembrete",
-    `<h1>Lembrete</h1><p>Um aviso por dia na tela do computador, só se você ainda não tiver escrito nada. Clicar nele abre o blog em "Como foi hoje?".</p>
+    `<h1>Lembrete</h1><p>Um aviso por dia ${ANDROID ? "nas notificações do celular" : "na tela do computador"}, só se você ainda não tiver escrito nada. ${ANDROID ? "Tocar nele abre o diário." : 'Clicar nele abre o blog em "Como foi hoje?".'}</p>${app}
 ${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}${
       noCelular
         ? "<p>O horário só muda no computador.</p>"
@@ -178,17 +185,63 @@ ${
 }
 
 // Todos os ajustes, em grupos, com uma frase para cada um.
+// Um ícone para cada ajuste (traços de 24x24)
+const ICONES_AJUSTES = {
+  perfil: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0",
+  aparencia:
+    "M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10zM7.5 12h.01M10 7.5h.01M15 7.5h.01",
+  personalizar: "M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16zM13.5 7.5l3 3",
+  comecar: "M5 21V4M5 4h11l-2 4 2 4H5",
+  relatorio: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  exportar: "M7 3h7l5 5v13H7zM14 3v5h5M10 14h6M10 17h4",
+  pacote: "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8",
+  copia: "M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12l2 2 4-4",
+  lixeira: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+  sincronia: "M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4",
+  lembrete: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
+  celular: "M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",
+  versoes: "M12 3v12M7 10l5 5 5-5M5 21h14",
+  manual: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13v2",
+};
 export function paginaAjustes() {
   return casca(
     "Ajustes",
-    `<h1>Ajustes</h1>${gruposAjustes()
-      .map(
-        ([g, itens]) =>
-          `<section class="grupo-ajustes"><h2>${esc(g)}</h2><ul>${itens
-            .map(([u, n, frase]) => `<li><a href="/painel/${u}"><b>${esc(n)}</b><span>${esc(frase)}</span></a></li>`)
-            .join("")}</ul></section>`,
-      )
-      .join("")}`,
+    `<h1>Ajustes</h1><p class="abertura-ajuste">Tudo o que dá para mudar no diário, em grupos.</p>
+<label class="procurar-ajuste"><span class="sr">Procurar um ajuste</span><input type="search" id="procurar-ajuste" placeholder="Procurar um ajuste: cor, senha, cópia, celular…" autocomplete="off"></label>
+<p class="nada" id="sem-ajuste" hidden>Nenhum ajuste com esse nome. Tente outra palavra.</p>
+${gruposAjustes()
+  .map(
+    ([g, itens]) =>
+      `<section class="grupo-ajustes"><h2>${esc(g)}</h2><ul>${itens
+        .map(
+          ([u, n, frase]) =>
+            `<li><a href="/painel/${u}"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ICONES_AJUSTES[u] || "M5 12h14"}"/></svg></i><b>${esc(n)}</b><span>${esc(frase)}</span></a></li>`,
+        )
+        .join("")}</ul></section>`,
+  )
+  .join("")}
+<script>
+{
+  const campo = document.getElementById("procurar-ajuste"),
+    sem = document.getElementById("sem-ajuste"),
+    simples = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  campo.addEventListener("input", () => {
+    const q = simples(campo.value.trim());
+    let algum = false;
+    for (const g of document.querySelectorAll(".grupo-ajustes")) {
+      let tem = false;
+      for (const li of g.querySelectorAll("li")) {
+        const vale = !q || simples(li.textContent).includes(q);
+        li.hidden = !vale;
+        tem ||= vale;
+      }
+      g.hidden = !tem;
+      algum ||= tem;
+    }
+    sem.hidden = algum;
+  });
+}
+</script>`,
     "ajustes",
   );
 }
@@ -202,14 +255,22 @@ export async function paginaVersoes(q) {
     fixada: "Pronto. O diário fica nesta versão até você liberar.",
     solta: "Pronto. As versões novas voltam a ser oferecidas.",
   }[q.get("ok")];
-  if (ANDROID)
+  if (ANDROID) {
+    const [nova, s] = await Promise.all([atualizacoes.novaParaOferecer(), sincronia.situacao()]);
     return casca(
       "Atualizações e versões",
       `<h1>Atualizações e versões</h1>
 <p>Versão em uso: <b>Meu Diário ${esc(sincronia.rotulo(instalada))}</b>.</p>
-<p>No celular, a versão nova chega como um arquivo de instalar (<b>MeuDiario-…A.apk</b>). Abra o arquivo e toque em <b>Atualizar</b>: o diário guardado no celular continua igual.</p>`,
+${
+  nova
+    ? `<div class="cartao"><h2>Versão ${esc(sincronia.rotulo(nova.versao))} pronta</h2><p>Ela chegou pela nuvem e foi conferida: é do seu diário. Toque no botão e depois em <b>Atualizar</b>. O diário guardado no celular continua igual.</p><p class="dica">Na primeira vez, o Android pede para permitir que o Meu Diário instale aplicativos: toque em <b>Configurações</b>, ligue a permissão e volte.</p><button type="button" id="instalar">Atualizar agora</button></div>
+<script>document.getElementById("instalar").onclick=()=>{try{MeuDiarioApp.instalar(${JSON.stringify(path.basename(nova.arquivo))})}catch(e){alert("Abra pelo aplicativo Meu Diário.")}}</script>`
+    : `<p>As versões novas chegam pela sincronização${s.ligada ? "" : ', que está <a href="/painel/sincronia">desligada</a>'}: quando houver uma, ela aparece aqui com o botão <b>Atualizar agora</b>.</p>`
+}
+<p class="dica">Também dá para instalar pelo arquivo (<b>MeuDiario-…A.apk</b>): abra e toque em <b>Atualizar</b>.</p>`,
       "ajustes",
     );
+  }
   if (process.platform !== "win32")
     return casca(
       "Atualizações e versões",

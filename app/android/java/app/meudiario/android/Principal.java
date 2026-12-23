@@ -64,6 +64,7 @@ public class Principal extends Activity {
     @Override
     protected void onCreate(Bundle salvo) {
         super.onCreate(salvo);
+        Lembrete.agendar(this); // se o lembrete estiver ligado, o próximo aviso fica agendado
         raiz = new FrameLayout(this);
         raiz.setBackgroundColor(FUNDO);
         if (Build.VERSION.SDK_INT >= 30) {
@@ -341,6 +342,35 @@ public class Principal extends Activity {
 
     /** O que as páginas podem pedir ao aplicativo. */
     private class Ponte {
+        /** Ajustes > Lembrete chama ao abrir: agenda (ou cancela) o aviso; "testar" mostra um agora. */
+        @JavascriptInterface
+        public void lembrete(boolean testar) {
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                            != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                runOnUiThread(() -> requestPermissions(
+                        new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 7));
+            Lembrete.agendar(Principal.this);
+            if (testar) Lembrete.avisar(Principal.this);
+        }
+
+        /** Ajustes > Atualizações: abre o instalador do Android com a versão nova já conferida. */
+        @JavascriptInterface
+        public void instalar(String nome) {
+            if (Arquivos.arquivo(getFilesDir(), nome) == null) return;
+            Uri u = new Uri.Builder().scheme("content").authority(Arquivos.AUTORIDADE).appendPath(nome).build();
+            Intent i = new Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(u, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            runOnUiThread(() -> {
+                try {
+                    startActivity(i);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(Principal.this, "Não consegui abrir o instalador.", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
         @JavascriptInterface
         public void imprimir() {
             runOnUiThread(() -> {

@@ -5,6 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { FORMATO, LETRAS, MODOS, TAMANHOS, TEMAS } from "../config/aparencia.js";
 import { SERVICOS } from "../config/ouvir.js";
+import { listaDeEtapas, metaDeLeitura } from "../config/metas.js";
 import { AUDIO, episodios, faixas, guardar, maisOuvidas } from "./buscar.js";
 import { agora, erro, gravar, gravarDados, guardarNaLixeira, lerDados, RAIZ } from "./comum.js";
 import { limparHumores } from "./humores.js";
@@ -61,7 +62,9 @@ function conferir(tipo, form) {
     if (c.opcoes && !c.opcoes.includes(v)) throw erro(400, `Valor inválido em ${c.rotulo}.`);
     if (c.tipo === "date" && v && (!/^\d{4}-\d\d-\d\d$/.test(v) || isNaN(new Date(v))))
       throw erro(400, `Data inválida em ${c.rotulo}.`);
-    if (c.tipo === "number" && v && !/^[1-9]\d{0,3}$/.test(v)) throw erro(400, `Use um número em ${c.rotulo}.`);
+    if (c.tipo === "number" && v && !(c.zero ? /^\d{1,7}$/ : /^[1-9]\d{0,6}$/).test(v))
+      throw erro(400, `Use um número inteiro em ${c.rotulo}.`);
+    if (c.curto && v.length > c.curto) throw erro(400, `Texto longo demais em ${c.rotulo}.`);
     if (c.tipo === "url" && v && !/^https?:\/\//i.test(v)) throw erro(400, "O link precisa começar com https://");
     item[c.id] = v;
   }
@@ -146,13 +149,15 @@ export async function salvar(tipo, form) {
     item = conferir(tipo, form);
   if (id && !(await listar(tipo)).some((i) => i.id === id)) throw erro(404, "Esse item não existe mais.");
   if (tipo === "diario") return salvarTexto(id, item);
+  if (tipo === "metas") conferirMeta(item);
 
   const itens = await lerItens(tipo),
     antigo = itens.find((i) => i.id === id);
   Object.assign(item, await escolherCapa(tipo, form, antigo));
   if (tipo === "web") await completarLink(item, antigo, CAPAS);
   if (tipo === "musicas") await completarMusica(item, form, antigo);
-  else for (const k of ["sentimentos", "nivel"]) if (antigo?.[k]) item[k] = antigo[k]; // o que é marcado na própria página
+  else for (const k of ["sentimentos", "nivel", "feitas", "concluida"]) if (antigo?.[k]) item[k] = antigo[k]; // o que é marcado na própria página
+  if (tipo === "metas") marcarConclusao(item);
   if (antigo?.capa && antigo.capa !== item.capa)
     await fs.rm(path.join(CAPAS, path.basename(antigo.capa)), { force: true });
 
@@ -181,6 +186,16 @@ export async function salvarFoto(form) {
   return nome;
 }
 
+// Anota os minutos de hoje nas redes sociais (Personalizar > Diário > Longe das redes sociais).
+export async function salvarRedes(form) {
+  const m = (form.get("minutos") || "").trim();
+  if (!/^\d{1,4}$/.test(m) || +m > 1440) throw erro(400, "Escreva os minutos, de 0 a 1440.");
+  const redes = await lerDados("redes").catch(() => ({})),
+    dias = typeof redes.dias === "object" && redes.dias ? redes.dias : {};
+  dias[agora().slice(0, 10)] = +m;
+  await gravarDados("redes", { ...redes, dias });
+}
+
 // Soma o tempo ouvido no mês, para a Retrospectiva.
 export async function somarOuvido(form) {
   const item = (await lerItens("musicas")).find((i) => i.id === form.get("id")),
@@ -193,12 +208,34 @@ export async function somarOuvido(form) {
   return true;
 }
 
-export async function salvarLeitura(form) {
-  const ano = Number(form.get("ano")),
-    total = Number(form.get("total"));
-  if (!Number.isInteger(ano) || ano < 2000 || ano > 2100 || !Number.isInteger(total) || total < 1 || total > 999)
-    throw erro(400, "Confira o ano e a quantidade de livros.");
-  await gravarDados("metas", { ...(await lerDados("metas")), livros: { ano, total } });
+// Cada jeito de acompanhar precisa do seu dado.
+// Guarda o dia em que a meta foi concluída (para a Retrospectiva); se voltar a andar, a data sai.
+export function marcarConclusao(m) {
+  if (m.situacao === "concluída") m.concluida ||= agora().slice(0, 10);
+  else delete m.concluida;
+}
+
+function conferirMeta(m) {
+  if (["contador", "conta sozinho"].includes(m.formato) && !m.alvo) throw erro(400, "Diga quanto quer alcançar.");
+  if (m.formato === "lista de etapas" && !listaDeEtapas(m.etapas).length)
+    throw erro(400, "Escreva as etapas, uma por linha.");
+  if (m.desde && m.prazo && m.desde > m.prazo) throw erro(400, "O começo precisa vir antes do prazo.");
+}
+
+// Até a 0.17 a meta de leitura ficava à parte (metas.json) e não dava para apagar.
+// Ela vira uma meta comum, uma vez só (a marca "migrado" viaja pela sincronia para os outros aparelhos).
+export async function migrarMetas() {
+  const metas = await lerDados("metas").catch(() => ({}));
+  if (metas.migrado) return false;
+  const l = metas.livros,
+    itens = await lerItens("metas").catch(() => []);
+  if (l && Number.isInteger(+l.ano) && +l.total > 0 && !itens.some((i) => i.id === `leitura-${l.ano}`)) {
+    const site = await lerDados("site").catch(() => ({}));
+    itens.unshift(metaDeLeitura(+l.ano, +l.total, site.mostrarMeta !== false));
+    await gravarItens("metas", itens);
+  }
+  await gravarDados("metas", { ...metas, migrado: true });
+  return true;
 }
 
 export async function salvarAparencia(form) {

@@ -27,7 +27,8 @@ export const comeco = (nome) => ({
   objetivos: [],
   web: [],
   ouvidas: { tempo: {} },
-  metas: { livros: { ano: new Date().getFullYear(), total: 12 } },
+  redes: { dias: {} },
+  metas: { migrado: true }, // as metas ficam em objetivos; quem começa escolhe as suas
   site: {
     titulo: `Diário de ${nome}`,
     descricao: "O que penso, o que leio e o que estou tentando fazer.",

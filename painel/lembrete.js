@@ -1,5 +1,6 @@
 // O lembrete para escrever: um aviso por dia, no horário escolhido, só se o dia ainda não tiver nada escrito.
-// Quem chama este arquivo na hora certa é o systemd do Linux.
+// Quem chama este arquivo na hora certa é o systemd do Linux. No celular, é o próprio aplicativo (Lembrete.java):
+// ele lê .estado/lembrete.json ({ hora, ligado }) e olha a pasta posts.
 import { execFile, spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -14,6 +15,8 @@ const ESTADO = path.join(RAIZ, ".estado"),
   UNIDADES = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "systemd/user"),
   TIMER = "meudiario-lembrete.timer";
 const roda = promisify(execFile);
+const ANDROID = process.platform === "android";
+const escolha = async () => JSON.parse(await fs.readFile(ESCOLHA, "utf8").catch(() => "{}"));
 const systemctl = (...a) =>
   roda("systemctl", ["--user", ...a]).catch((e) => {
     console.error(e.stderr || e.message);
@@ -21,7 +24,8 @@ const systemctl = (...a) =>
   });
 
 export async function lerLembrete() {
-  const { hora = "20:00" } = JSON.parse(await fs.readFile(ESCOLHA, "utf8").catch(() => "{}"));
+  const { hora = "20:00", ligado: noCelular } = await escolha();
+  if (ANDROID) return { hora, ligado: !!noCelular };
   const ligado = await roda("systemctl", ["--user", "is-active", TIMER]).then(
     () => true,
     () => false,
@@ -32,6 +36,7 @@ export async function lerLembrete() {
 export async function ligarLembrete(hora) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) throw erro(400, "Escolha um horário.");
   await fs.mkdir(ESTADO, { recursive: true, mode: 0o700 });
+  if (ANDROID) return gravar(ESCOLHA, JSON.stringify({ hora, ligado: true }));
   await fs.mkdir(UNIDADES, { recursive: true });
   await gravar(
     path.join(UNIDADES, "meudiario-lembrete.service"),
@@ -47,10 +52,14 @@ export async function ligarLembrete(hora) {
   await systemctl("restart", TIMER);
   await gravar(ESCOLHA, JSON.stringify({ hora }));
 }
-export const desligarLembrete = () => systemctl("disable", "--now", TIMER);
+export const desligarLembrete = async () =>
+  ANDROID
+    ? gravar(ESCOLHA, JSON.stringify({ ...(await escolha()), ligado: false }))
+    : systemctl("disable", "--now", TIMER);
 
 // Mostra o aviso e espera o clique, por até 3 horas.
 export async function avisar() {
+  if (ANDROID) return; // o teste no celular é o aplicativo que mostra (a página chama MeuDiarioApp.lembrete)
   const aviso = await roda(
     "notify-send",
     [

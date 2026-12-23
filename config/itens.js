@@ -1,0 +1,100 @@
+// As partes do diário no menu (config/menu.js). Sem nada do Node: o navegador também lê (Personalizar).
+// subs: [âncora da seção, nome]. somar: [caminho no painel, nome]. A âncora é o id da seção na página.
+export const ITENS = [
+  {
+    url: "/",
+    nome: "Diário",
+    tipo: "diario",
+    d: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6",
+    subs: [
+      ["", "Dia a dia"],
+      ["/caderno/", "Páginas do diário"],
+      ["arquivo", "Todos por mês"],
+      ["rascunhos", "Rascunhos", true],
+      ["/retrospectiva/", "Retrospectiva", true], // começa com barra: é uma página, não uma seção
+    ],
+    somar: [["diario", "Escrever no diário"]],
+  },
+  {
+    url: "/biblioteca/",
+    nome: "Biblioteca",
+    tipo: "livros",
+    d: "M4 4h4v16H4zM8 6h4v14H8zM13.5 6.5l4-1 3.2 13.5-4 1z",
+    subs: [
+      ["", "Tudo"],
+      ["lendo", "Lendo agora"],
+      ["quero", "Quero ler"],
+      ["lidos", "Já li"],
+      ["favoritos", "Favoritos"],
+      ["estante", "Estante"],
+    ],
+    somar: [["livros", "Adicionar livro"]],
+  },
+  {
+    url: "/locadora/",
+    nome: "Locadora",
+    tipo: "filmes",
+    d: "M3 5h18v14H3zM7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4",
+    subs: [
+      ["", "Tudo"],
+      ["assistindo", "Assistindo"],
+      ["quero", "Quero assistir"],
+      ["vistos", "Já vi"],
+      ["filmes", "Filmes"],
+      ["series", "Séries"],
+      ["favoritos", "Favoritos"],
+      ["prateleiras", "Prateleiras"],
+    ],
+    somar: [
+      ["filmes?formato=filme", "Filme"],
+      ["filmes?formato=s%C3%A9rie", "Série"],
+    ],
+  },
+  {
+    url: "/discoteca/",
+    nome: "Discoteca",
+    tipo: "musicas",
+    d: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M12 6a6 6 0 0 1 6 6",
+    subs: [
+      ["", "Tudo"],
+      ["agora", "Ouvindo agora"],
+      ["artistas", "Artistas"],
+      ["podcasts", "Podcasts"],
+      ["favoritos", "Favoritos"],
+      ["antes", "Ouvi antes"],
+    ],
+    somar: [
+      ["musicas?formato=m%C3%BAsica", "Música"],
+      ["musicas?formato=CD", "Álbum"],
+      ["musicas?formato=Artista", "Artista"],
+      ["musicas?formato=Podcast", "Podcast"],
+    ],
+  },
+  {
+    url: "/metas/",
+    nome: "Metas",
+    tipo: "metas",
+    d: "M5 21V4M5 5h13l-3 4 3 4H5",
+    subs: [
+      ["", "Tudo"],
+      ["andamento", "Em andamento"],
+      ["depois", "Para depois"],
+      ["concluidas", "Concluídas"],
+    ],
+    somar: [["metas", "Adicionar meta"]],
+  },
+  {
+    url: "/web/",
+    nome: "Web",
+    tipo: "web",
+    d: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18",
+    subs: [
+      ["", "Tudo"],
+      ["depois", "Ver depois"],
+      ["videos", "Vídeos"],
+      ["favoritos", "Favoritos"],
+      ["vistos", "Já vi"],
+    ],
+    somar: [["web", "Adicionar link"]],
+  },
+];

@@ -32,9 +32,15 @@ const PROIBIDAS = /(^|[#/])(__proto__|constructor|prototype)($|[#/])/;
    Quem gera o instalador (./app/windows/montar-pacote.sh) publica ele na própria subpasta, cifrado com a chave
    do diário (programa.bin). No Windows, uma versão mais nova que a instalada é aberta, conferida e deixada pronta;
    o diário mostra "Atualizar agora". Sem a chave, ninguém consegue pôr outro programa no lugar. */
-const INSTALADOR = path.join(CODIGO, "dist", "MeuDiario-Instalador.exe"),
-  VERSOES = path.join(ESTADO, "versoes"), // os instaladores guardados no Windows: <versão>.exe (o instalador também se copia para lá)
+const VERSOES = path.join(ESTADO, "versoes"), // os instaladores guardados no Windows (<versão>.exe) e no celular (<versão>.apk)
   MAXIMO_PROGRAMA = 300e6;
+// Os dois programas que o computador que monta as versões publica: o do Windows e o do celular (Android).
+// json: o que o script de montar escreve ({ versao, sha256, arquivo? }); bin: o nome na nuvem; campo: no estado.
+const PROGRAMAS = {
+  win32: { json: "MeuDiario-Instalador.json", bin: "programa.bin", campo: "programa", ext: ".exe" },
+  android: { json: "MeuDiario-Android.json", bin: "programaA.bin", campo: "programaA", ext: ".apk" },
+};
+const AQUI = PROGRAMAS[process.platform];
 const VERSAO = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/,
   SHA = /^[0-9a-f]{64}$/;
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
@@ -42,27 +48,29 @@ export const versaoInstalada = async () =>
   JSON.parse(await fs.readFile(path.join(CODIGO, "package.json"), "utf8")).version;
 // Regra das versões: a principal aparece como número puro (0.11); a do Windows, de teste, com W no fim (0.11W).
 // No celular, com A no fim (0.17A).
-export const rotulo = (v, so = process.platform) =>
-  v.replace(/\.0$/, "") + ({ win32: "W", android: "A" }[so] || "");
+export const rotulo = (v, so = process.platform) => v.replace(/\.0$/, "") + ({ win32: "W", android: "A" }[so] || "");
 export const maisNova = (a, b) => {
   const [x, y] = [a, b].map((v) => v.split(".").map(Number));
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
   return false;
 };
-// O instalador gerado neste computador, se houver: { versao, sha256 }
-async function instaladorDaqui() {
-  const meta = await lerJson(INSTALADOR.replace(/\.exe$/, ".json"));
-  return meta && VERSAO.test(meta.versao) && SHA.test(meta.sha256) ? meta : null;
+// O instalador gerado neste computador, se houver: { versao, sha256 } e o caminho do arquivo
+async function instaladorDaqui(p) {
+  const meta = await lerJson(path.join(CODIGO, "dist", p.json));
+  if (!meta || !VERSAO.test(meta.versao) || !SHA.test(meta.sha256)) return null;
+  const nome = p.ext === ".exe" ? "MeuDiario-Instalador.exe" : meta.arquivo;
+  if (typeof nome !== "string" || !/^MeuDiario-[\w.-]+\.(exe|apk)$/.test(nome)) return null;
+  return { meta: { versao: meta.versao, sha256: meta.sha256 }, arquivo: path.join(CODIGO, "dist", nome) };
 }
 // A atualização já conferida e pronta para instalar: { versao, arquivo }
 export const PASTA_VERSOES = VERSOES;
 // As versões guardadas neste computador, da mais nova para a mais antiga: [{ versao, arquivo }]
 export async function versoesGuardadas() {
-  if (process.platform !== "win32") return [];
+  if (!AQUI) return [];
   const lista = [];
   for (const n of await fs.readdir(VERSOES).catch(() => [])) {
-    const v = n.replace(/\.exe$/, "");
-    if (n.endsWith(".exe") && VERSAO.test(v)) lista.push({ versao: v, arquivo: path.join(VERSOES, n) });
+    const v = n.slice(0, -AQUI.ext.length);
+    if (n.endsWith(AQUI.ext) && VERSAO.test(v)) lista.push({ versao: v, arquivo: path.join(VERSOES, n) });
   }
   return lista.sort((a, b) => (maisNova(a.versao, b.versao) ? -1 : 1));
 }
@@ -74,7 +82,7 @@ export async function atualizacaoPronta() {
 // Roda em segundo plano (não segura a sincronização): baixa e guarda a versão mais nova, uma vez.
 let preparando = null;
 function prepararAtualizacao(c, chave, lista) {
-  if (process.platform !== "win32" || preparando) return;
+  if (!AQUI || preparando) return;
   preparando = prepara(c, chave, lista)
     .catch((e) => console.error("Atualização:", e.message))
     .finally(() => (preparando = null));
@@ -83,18 +91,18 @@ async function prepara(c, chave, lista) {
   const instalada = await versaoInstalada();
   let melhor = null;
   for (const o of lista) {
-    const p = o.programa;
+    const p = o[AQUI.campo];
     if (!p || !VERSAO.test(p.versao) || !SHA.test(p.sha256) || !maisNova(p.versao, instalada)) continue;
     if (!melhor || maisNova(p.versao, melhor.p.versao)) melhor = { o, p };
   }
   if (!melhor) return;
-  const destino = path.join(VERSOES, `${melhor.p.versao}.exe`),
+  const destino = path.join(VERSOES, `${melhor.p.versao}${AQUI.ext}`),
     ja = await fs.readFile(destino).catch(() => null);
   if (ja && sha256(ja) === melhor.p.sha256) return; // já guardada
-  const arquivo = path.join(melhor.o.dir, "programa.bin");
+  const arquivo = path.join(melhor.o.dir, AQUI.bin);
   if (c.remoto)
     // só agora, que há versão mais nova, o instalador é baixado da nuvem
-    await rclone("copyto", `${c.remoto}/aparelhos/${melhor.o.aparelho}/programa.bin`, arquivo).catch(() => {});
+    await rclone("copyto", `${c.remoto}/aparelhos/${melhor.o.aparelho}/${AQUI.bin}`, arquivo).catch(() => {});
   const s = await fs.stat(arquivo).catch(() => null);
   if (!s?.isFile() || s.size > MAXIMO_PROGRAMA) return;
   const exe = decifra(chave, await fs.readFile(arquivo));
@@ -102,21 +110,27 @@ async function prepara(c, chave, lista) {
   await fs.mkdir(VERSOES, { recursive: true });
   await escreveArquivo(destino, exe);
 }
+// Publica cada programa montado neste computador (cifrado) e devolve { programa, programaA } para o estado.
 async function publicarPrograma(c, chave, minha) {
-  const alvo = path.join(minha, "programa.bin"),
-    meta = await instaladorDaqui();
-  if (!meta) {
-    await fs.rm(alvo, { force: true });
-    delete c.programa;
-    return null;
+  const r = {};
+  for (const p of Object.values(PROGRAMAS)) {
+    const alvo = path.join(minha, p.bin),
+      daqui = await instaladorDaqui(p);
+    if (!daqui) {
+      await fs.rm(alvo, { force: true });
+      delete c[p.campo];
+      continue;
+    }
+    if (c[p.campo]?.sha256 !== daqui.meta.sha256 || !(await fs.stat(alvo).catch(() => null))) {
+      const b = await fs.readFile(daqui.arquivo).catch(() => null);
+      if (b && sha256(b) === daqui.meta.sha256) {
+        await escreveArquivo(alvo, cifra(chave, b));
+        c[p.campo] = daqui.meta;
+      }
+    }
+    if (c[p.campo]) r[p.campo] = c[p.campo];
   }
-  if (c.programa?.sha256 !== meta.sha256 || !(await fs.stat(alvo).catch(() => null))) {
-    const exe = await fs.readFile(INSTALADOR).catch(() => null);
-    if (!exe || sha256(exe) !== meta.sha256) return c.programa || null;
-    await escreveArquivo(alvo, cifra(chave, exe));
-    c.programa = meta;
-  }
-  return c.programa;
+  return r;
 }
 
 /* ---------- a configuração deste computador ---------- */
@@ -253,6 +267,11 @@ function partir(nome, j) {
     const { tempo, ...resto } = j;
     return { ...resto, ...Object.fromEntries(Object.entries(tempo).map(([k, v]) => [`tempo/${k}`, v])) };
   }
+  // um pedaço por dia: dois aparelhos anotando dias diferentes não se atropelam
+  if (nome === "redes.json" && j && typeof j.dias === "object") {
+    const { dias, ...resto } = j;
+    return { ...resto, ...Object.fromEntries(Object.entries(dias).map(([k, v]) => [`dias/${k}`, v])) };
+  }
   return { ...j };
 }
 function juntar(partes) {
@@ -325,6 +344,8 @@ async function baixar(c) {
     `/${c.aparelho}/**`,
     "--exclude",
     "/*/programa.bin",
+    "--exclude",
+    "/*/programaA.bin",
     ...RAPIDO,
   ).catch((e) => {
     if (!/directory not found/i.test(e.stderr || "")) throw e; // pasta ainda vazia na nuvem: nada a trazer
@@ -527,8 +548,14 @@ async function juntarTudo(c) {
     if (!ja.has(r.h) && conteudo.has(r.h)) await escreveArquivo(path.join(pecas, r.h), cifra(chave, conteudo.get(r.h)));
   }
   // o estado vai por último: assim os outros nunca leem um pedaço que ainda não foi escrito
-  const programa = await publicarPrograma(c, chave, minha);
-  const estado = JSON.stringify({ versao: 1, nome: c.nome || nomeDoAparelho(), quando: agora, pecas: reg, programa });
+  const programas = await publicarPrograma(c, chave, minha);
+  const estado = JSON.stringify({
+    versao: 1,
+    nome: c.nome || nomeDoAparelho(),
+    quando: agora,
+    pecas: reg,
+    ...programas,
+  });
   await escreveArquivo(path.join(minha, "estado.bin"), cifra(chave, Buffer.from(estado)));
   for (const h of ja) if (!usados.has(h) && /^[0-9a-f]{40}$/.test(h)) await fs.rm(path.join(pecas, h), { force: true });
 

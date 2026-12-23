@@ -1,8 +1,9 @@
-// O que se muda direto na página: comentários, nota, situação, favorito, episódio.
+// O que se muda direto na página: comentários, nota, situação, favorito, episódio, contador e etapas das metas.
 import { randomUUID } from "node:crypto";
+import { listaDeEtapas } from "../config/metas.js";
 import { episodios } from "./buscar.js";
 import { agora, erro, guardarNaLixeira } from "./comum.js";
-import { gravarItens, lerItens } from "./dados.js";
+import { gravarItens, lerItens, marcarConclusao } from "./dados.js";
 import { limparHumores } from "./humores.js";
 import { NIVEIS, TIPOS } from "./tipos.js";
 
@@ -51,6 +52,33 @@ const ACOES = {
       });
   },
 
+  // metas com contador: soma (ou tira) e, ao chegar no alvo, marca como concluída
+  somar(item, form) {
+    const n = Number(form.get("somar"));
+    if (item.formato !== "contador" || !Number.isInteger(n) || !n || Math.abs(n) > 9_999_999)
+      throw erro(400, "Use um número inteiro para somar.");
+    const antes = Math.max(0, parseInt(item.feito, 10) || 0),
+      agora = Math.min(9_999_999, Math.max(0, antes + n)),
+      alvo = parseInt(item.alvo, 10) || 0;
+    item.feito = String(agora);
+    if (alvo && agora >= alvo && antes < alvo) item.situacao = "concluída";
+    else if (alvo && agora < alvo && item.situacao === "concluída") item.situacao = "em andamento";
+    else if (agora > 0 && item.situacao === "ainda não comecei") item.situacao = "em andamento";
+  },
+
+  // metas com lista de etapas: marca ou desmarca uma; com todas marcadas, a meta fica concluída
+  etapa(item, form) {
+    const etapas = listaDeEtapas(item.etapas),
+      e = form.get("etapa");
+    if (item.formato !== "lista de etapas" || !etapas.includes(e)) throw erro(404, "Essa etapa não existe mais.");
+    const feitas = (item.feitas || []).filter((x) => etapas.includes(x) && x !== e);
+    if (form.get("valor") === "sim") feitas.push(e);
+    item.feitas = feitas;
+    if (feitas.length === etapas.length) item.situacao = "concluída";
+    else if (item.situacao === "concluída") item.situacao = "em andamento";
+    else if (feitas.length && item.situacao === "ainda não comecei") item.situacao = "em andamento";
+  },
+
   // podcasts: traz os episódios novos
   async atualizar(item) {
     if (item.formato !== "Podcast" || !item.ref)
@@ -94,6 +122,7 @@ export async function naPagina(tipo, form, acao) {
     item = itens.find((i) => i.id === form.get("id"));
   if (!item) throw erro(404, "Esse item não existe mais.");
   await ACOES[acao](item, form, tipo);
+  if (tipo === "metas") marcarConclusao(item);
   await gravarItens(tipo, itens);
   return item.id;
 }
