@@ -9,9 +9,10 @@ let modoAntes = null; // paleta clara liga o modo claro; voltar a uma viva devol
 for (const r of f.tema)
   r.addEventListener("input", () => {
     f.usarCor.checked = false;
-    if ("claro" in r.dataset) {
+    const quer = "claro" in r.dataset ? "claro" : "escuro" in r.dataset ? "escuro" : "";
+    if (quer) {
       modoAntes ??= f.modo.value;
-      f.modo.value = "claro";
+      f.modo.value = quer;
     } else if (modoAntes) {
       f.modo.value = modoAntes;
       modoAntes = null;

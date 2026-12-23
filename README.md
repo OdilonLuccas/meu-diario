@@ -23,12 +23,13 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 - **Relatório do mês:** em quantos dias você escreveu, sequência, palavras e metas, comparado com o mês anterior.
 - **Busca, lixeira e cópia de todo dia:** achar, restaurar e voltar o diário para como estava num dos últimos 7 dias.
 - **Perfis:** cada pessoa da casa com o próprio diário e senha, com "esqueci a senha" por e-mail e "sair sozinho".
-- **Aplicativo:** abre numa janela própria no Linux e no Windows (instalador .exe), e instala no celular.
-- **Sincronização (opcional):** o diário igual em vários computadores pelo OneDrive, Google Drive ou Dropbox, trancado
+- **Aplicativo:** abre numa janela própria no Linux e no Windows (instalador .exe). No **Android**, um aplicativo (.apk)
+  guarda o diário no próprio celular e funciona sem internet.
+- **Sincronização (opcional):** o diário igual em vários computadores e no celular pelo OneDrive, Google Drive ou Dropbox, trancado
   com a sua senha (AES-256).
 - **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
 - **Exportar para PDF**, **atualizações** (automáticas, perguntando ou manuais) e escolha da versão no Windows.
-- **Celular (opcional):** acesso com senha, por um caminho privado do [Tailscale](https://tailscale.com).
+- **Celular pelo navegador (opcional):** acesso com senha, por um caminho privado do [Tailscale](https://tailscale.com).
 - **Aparência:** paletas, letras, tamanhos, claro e escuro.
 
 | Estante | Um livro | Aparência |
@@ -57,14 +58,21 @@ administrador nem de Node. Ele é a versão de teste (o "W" no fim). Como o inst
 pode avisar: clique em **Mais informações** e **Executar assim mesmo**. Para criar o instalador você mesmo, no Linux:
 `./app/windows/montar-pacote.sh` (precisa do NSIS).
 
+**Android:** baixe `MeuDiario-<versão>A.apk` na página [Releases](../../releases) pelo celular e toque nele. Permita
+instalar apps dessa fonte e, se o Play Protect avisar, toque em **Mais detalhes** e **Instalar mesmo assim** (o aplicativo
+não está na Play Store). Para trazer o diário de um computador, ligue a sincronização lá e, no celular, toque em **Trazer
+pela nuvem**. Para criar o .apk você mesmo, no Linux: `./app/android/montar-apk.sh` (veja
+[Como modificar](docs/2-como-modificar.md)).
+
 ## Versões
 
-A versão principal tem o número puro (0.14); o instalador do Windows leva um W (0.14W). O que mudou em cada uma está no
+A versão principal tem o número puro (0.17); o instalador do Windows leva um W (0.17W) e o aplicativo do celular um A
+(0.17A). O que mudou em cada uma está no
 [Histórico de versões](CHANGELOG.md).
 
 ## Privacidade
 
-As anotações ficam só no seu computador, e o programa só responde nele, a não ser que você ligue o acesso pelo celular,
+As anotações ficam só no seu computador (ou no celular, no aplicativo Android), e o programa só responde nele, a não ser que você ligue o acesso pelo celular,
 a sincronização ou a cópia no GitHub. O que vai para a nuvem e os arquivos exportados vão trancados (AES-256). Fora isso, a internet é usada apenas para procurar capas e informações, baixar
 capas, mostrar os links da Web e tocar trechos e podcasts. As fontes são Apple, Open Library, Deezer, Wikipédia e TVmaze. Se guardar a sua cópia no GitHub, use um repositório **privado**.
 

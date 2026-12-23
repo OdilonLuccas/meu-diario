@@ -160,12 +160,16 @@ Para o blog ligar sozinho com o computador, rode `./sempre-ligado.sh ligar`. Par
 ## Lançar uma versão nova
 
 Regra das versões: a principal tem o número puro (**0.12**), a deste computador e do GitHub; o instalador do Windows é a
-versão de teste e leva um **W** no fim (**0.12W**). Por dentro vale sempre o número, que o Windows usa para saber se há
-atualização.
+versão de teste e leva um **W** no fim (**0.12W**); o aplicativo do celular leva um **A** (**0.17A**). Por dentro vale
+sempre o número, que o Windows usa para saber se há atualização.
 
 1. Mude `"version"` em `package.json` (por exemplo, `0.12.0`). O `.0` do fim não aparece: a versão mostrada é `0.12`.
 2. Rode `npm run conferir` e anote as novidades em `CHANGELOG.md`.
 3. Rode `./app/windows/montar-pacote.sh`. Ele cria `dist/MeuDiario-Instalador.exe`, com `0.12W` no instalador e em
    **Aplicativos** do Windows. Com a sincronização ligada, o Windows recebe a versão nova sozinho.
-4. Guarde no GitHub: `git commit`, `git tag v0.12`, `git push --tags` e crie a página da versão com o instalador:
-   `gh release create v0.12 "dist/MeuDiario-0.12W-Instalador.exe"` (copie o .exe com esse nome antes).
+4. Rode `ABIS=arm64-v8a ./app/android/montar-apk.sh`. Ele cria `dist/MeuDiario-0.12A.apk`, o aplicativo do celular,
+   assinado com a chave de `~/.config/meu-diario/android` (sempre a mesma: só assim o celular aceita por cima). As
+   ferramentas do Android ficam em `~/.local/share/android-dev`.
+5. Guarde no GitHub: `git commit`, `git tag v0.12`, `git push --tags` e crie a página da versão com os arquivos:
+   `gh release create v0.12 "dist/MeuDiario-0.12W-Instalador.exe" dist/MeuDiario-0.12A.apk` (copie o .exe com esse
+   nome antes).

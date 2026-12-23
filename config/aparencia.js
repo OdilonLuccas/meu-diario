@@ -65,6 +65,60 @@ export const TEMAS = {
     forte: "#3d5a78",
     livros: ["#bccad8", "#e8c9b4", "#b7d3c8", "#cfc3de"],
   },
+  areia: {
+    nome: "Areia",
+    claro: true,
+    cor: "#efe0c4",
+    cor2: "#e9d2b8",
+    ar: "#f0dfc0",
+    forte: "#86561c",
+    livros: ["#e3c89a", "#c9d8b4", "#e8b4a0", "#a9c4d6"],
+  },
+  salvia: {
+    nome: "Sálvia",
+    claro: true,
+    cor: "#cfe0cc",
+    cor2: "#dfe6c8",
+    ar: "#cfe3cc",
+    forte: "#3d6943",
+    livros: ["#b2cfad", "#e9d29a", "#c8b7dc", "#f0b9a8"],
+  },
+  coral: {
+    nome: "Coral",
+    claro: true,
+    cor: "#ffcfc4",
+    cor2: "#ffe1b8",
+    ar: "#ffd0c4",
+    forte: "#b0392c",
+    livros: ["#fbad9c", "#f9d58f", "#a5d4d0", "#c3b5e6"],
+  },
+  aqua: {
+    nome: "Água",
+    claro: true,
+    cor: "#bfeeea",
+    cor2: "#c9e3fb",
+    ar: "#bdf0eb",
+    forte: "#0e6b67",
+    livros: ["#94dcd5", "#f6c99a", "#b4c6f2", "#f3b2c4"],
+  },
+  baunilha: {
+    nome: "Baunilha",
+    claro: true,
+    cor: "#fbf0cf",
+    cor2: "#f6e2c4",
+    ar: "#faefcc",
+    forte: "#755710",
+    livros: ["#f2dc9a", "#e8bfa0", "#bcd7b0", "#b8c8e6"],
+  },
+  neblina: {
+    nome: "Neblina",
+    claro: true,
+    cor: "#e4e0ec",
+    cor2: "#e9e3e0",
+    ar: "#e2deeb",
+    forte: "#574c76",
+    livros: ["#cfc7de", "#e6cfc3", "#bfd6cf", "#d9c3d3"],
+  },
   mar: {
     nome: "Mar",
     cor: "#1a5fa0",
@@ -114,6 +168,89 @@ export const TEMAS = {
     ar: "#c3cfd9",
     livros: ["#38424d", "#8e9aa6", "#b5543c", "#5d7f8c"],
   },
+  cafe: {
+    nome: "Café",
+    cor: "#6b4430",
+    cor2: "#8c5a3c",
+    ar: "#e8cdb5",
+    livros: ["#6b4430", "#d9a55b", "#5f7d5a", "#a8473a"],
+  },
+  vinho: {
+    nome: "Vinho",
+    cor: "#7a1f3d",
+    cor2: "#5c2340",
+    ar: "#f2b8c8",
+    livros: ["#7a1f3d", "#d8a24a", "#3f6d6a", "#b8576b"],
+  },
+  oceano: {
+    nome: "Oceano",
+    cor: "#0f6d78",
+    cor2: "#164f7a",
+    ar: "#a8e3e8",
+    livros: ["#0f6d78", "#f2b34a", "#c4505e", "#4c6fa8"],
+  },
+  terracota: {
+    nome: "Terracota",
+    cor: "#b5532f",
+    cor2: "#8f4a2a",
+    ar: "#ffcfb0",
+    livros: ["#b5532f", "#3f6f6a", "#e3b04b", "#6a4c7d"],
+  },
+  oliva: {
+    nome: "Oliva",
+    cor: "#5d6b2a",
+    cor2: "#7a7a32",
+    ar: "#dfe5b0",
+    livros: ["#5d6b2a", "#d98c3a", "#4a6f8f", "#a8455a"],
+  },
+  cobalto: {
+    nome: "Cobalto",
+    cor: "#2a3fa8",
+    cor2: "#4a2fa0",
+    ar: "#b8c4ff",
+    livros: ["#2a3fa8", "#f0b44a", "#2f8f7a", "#c2456a"],
+  },
+  // Paletas profundas: feitas para o modo escuro (escolher uma liga o escuro)
+  noite: {
+    nome: "Noite",
+    escuro: true,
+    cor: "#1e2a4a",
+    cor2: "#3a2a5e",
+    ar: "#9fb2e8",
+    livros: ["#2d3f6e", "#e0b04f", "#7a5aa8", "#3f8f8a"],
+  },
+  aurora: {
+    nome: "Aurora",
+    escuro: true,
+    cor: "#3b2a6b",
+    cor2: "#12695e",
+    ar: "#b8a6f0",
+    livros: ["#4a3590", "#1f9a86", "#e07a9a", "#e8c35a"],
+  },
+  musgo: {
+    nome: "Musgo",
+    escuro: true,
+    cor: "#22392f",
+    cor2: "#3c4a2a",
+    ar: "#a6d0b6",
+    livros: ["#2f5a46", "#c9a24a", "#8a5a3c", "#5a7fa0"],
+  },
+  neon: {
+    nome: "Neon",
+    escuro: true,
+    cor: "#c0267a",
+    cor2: "#2a6fd6",
+    ar: "#ff9bd0",
+    livros: ["#c0267a", "#2a6fd6", "#22b39a", "#f0c03a"],
+  },
+  carvao: {
+    nome: "Carvão",
+    escuro: true,
+    cor: "#26262b",
+    cor2: "#3d3540",
+    ar: "#d0c8d8",
+    livros: ["#3a3a42", "#b8865a", "#6a7f8f", "#9a5a6a"],
+  },
 };
 export const LETRAS = {
   livro: { nome: "De livro", texto: "Literata, Georgia, serif", titulo: "Bricolage, system-ui, sans-serif", escala: 1 },
@@ -130,6 +267,98 @@ export const LETRAS = {
     escala: 1.45,
   },
 };
+// Mais letras: cada uma com o texto e os títulos
+Object.assign(LETRAS, {
+  arredondada: {
+    nome: "Arredondada, amigável",
+    texto: "Nunito, system-ui, sans-serif",
+    titulo: "Nunito, system-ui, sans-serif",
+    escala: 1,
+  },
+  classica: { nome: "Clássica", texto: "Lora, Georgia, serif", titulo: "Lora, Georgia, serif", escala: 1 },
+  revista: {
+    nome: "De revista, títulos elegantes",
+    texto: "Lora, Georgia, serif",
+    titulo: "Playfair, Georgia, serif",
+    escala: 1.05,
+  },
+  maquina: {
+    nome: "Máquina de escrever",
+    texto: "JetBrains, ui-monospace, monospace",
+    titulo: "JetBrains, ui-monospace, monospace",
+    escala: 0.95,
+  },
+});
+// O formato da página (Aparência > Formato). O primeiro de cada um é o padrão, que deixa tudo como sempre foi.
+export const FORMATO = {
+  entrelinha: {
+    nome: "Espaço entre as linhas",
+    opcoes: {
+      normal: { nome: "Normal", v: 1.7 },
+      junto: { nome: "Mais junto", v: 1.5 },
+      solto: { nome: "Mais solto", v: 1.95 },
+    },
+  },
+  largura: {
+    nome: "Largura da página",
+    opcoes: {
+      normal: { nome: "Normal", v: "62rem" },
+      estreita: { nome: "Estreita, como um livro", v: "50rem" },
+      larga: { nome: "Larga, para telas grandes", v: "78rem" },
+    },
+  },
+  cantos: { nome: "Cantos", opcoes: { redondos: { nome: "Arredondados" }, retos: { nome: "Retos" } } },
+  fundo: {
+    nome: "Fundo da página",
+    opcoes: {
+      liso: { nome: "Liso" },
+      pontos: { nome: "Pontinhos" },
+      caderno: { nome: "Linhas de caderno" },
+      quadriculado: { nome: "Quadriculado" },
+    },
+  },
+  topo: {
+    nome: "Topo do diário",
+    opcoes: { degrade: { nome: "Degradê" }, liso: { nome: "Uma cor só" }, listras: { nome: "Listras" } },
+  },
+  movimento: {
+    nome: "Animações",
+    opcoes: { normal: { nome: "Normais" }, menos: { nome: "Menos movimento na tela" } },
+  },
+};
+const qual = (site, k) =>
+  Object.hasOwn(FORMATO[k].opcoes, site[k] || "") ? site[k] : Object.keys(FORMATO[k].opcoes)[0];
+const RETOS =
+  "button,.botao,input:not([type=radio]):not([type=checkbox]),textarea,select,.cartao,.ficha fieldset,.caixinha,.dica,.temas label,.pilulas label,.aviso,.capa-item,.torrada";
+const TRACO = "color-mix(in srgb, var(--linha) 70%, transparent)";
+// As regras extras do formato (os seletores começam com "html body" para valer sobre o estilo.css)
+function formato(site) {
+  const r = [];
+  const largura = FORMATO.largura.opcoes[qual(site, "largura")].v;
+  if (largura !== "62rem") r.push(`html body .largura{max-width:${largura}}`);
+  if (qual(site, "cantos") === "retos") r.push(`html body :is(${RETOS}){border-radius:0!important}`);
+  const fundo = qual(site, "fundo");
+  if (fundo === "pontos")
+    r.push(`html body{background-image:radial-gradient(${TRACO} 1.2px,transparent 1.6px);background-size:22px 22px}`);
+  if (fundo === "caderno")
+    r.push(`html body{background-image:repeating-linear-gradient(transparent 0 31px,${TRACO} 31px 32px)}`);
+  if (fundo === "quadriculado")
+    r.push(
+      `html body{background-image:linear-gradient(${TRACO} 1px,transparent 1px),linear-gradient(90deg,${TRACO} 1px,transparent 1px);background-size:26px 26px}`,
+    );
+  const topo = qual(site, "topo");
+  if (topo === "liso") r.push("html body .capa{background:var(--capa)}");
+  if (topo === "listras")
+    r.push(
+      "html body .capa{background:repeating-linear-gradient(135deg,var(--capa) 0 28px,color-mix(in srgb,var(--capa) 82%,var(--capa2)) 28px 56px)}",
+    );
+  if (qual(site, "movimento") === "menos")
+    r.push(
+      "html body *,html body *::before,html body *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}",
+    );
+  return r.join("");
+}
+
 export const TAMANHOS = {
   normal: { nome: "Normal", v: "1.125rem" },
   grande: { nome: "Grande", v: "1.25rem" },
@@ -220,10 +449,11 @@ export function estilo(site) {
       .map(([k, v]) => `--${k}:${v}`)
       .join(";");
   const base =
-    `--texto:${letra.texto};--titulo:${letra.titulo};--escala:${letra.escala};--tamanho:${tem(TAMANHOS, site.tamanho, "normal").v};` +
+    `--texto:${letra.texto};--titulo:${letra.titulo};--escala:${letra.escala};--tamanho:${tem(TAMANHOS, site.tamanho, "normal").v};--entrelinha:${FORMATO.entrelinha.opcoes[qual(site, "entrelinha")].v};` +
     livros.map((c, i) => `--l${i}:${c};--s${i}:${sobre(c)}`).join(";");
-  const modo = site.modo;
+  const modo = site.modo,
+    extra = formato(site);
   if (modo === "escuro" || modo === "claro")
-    return `:root{color-scheme:${modo === "escuro" ? "dark" : "light"};${base};${vars(modo === "escuro")}}`;
-  return `:root{color-scheme:light dark;${base};${vars(false)}}@media(prefers-color-scheme:dark){:root{${vars(true)}}}`;
+    return `:root{color-scheme:${modo === "escuro" ? "dark" : "light"};${base};${vars(modo === "escuro")}}${extra}`;
+  return `:root{color-scheme:light dark;${base};${vars(false)}}@media(prefers-color-scheme:dark){:root{${vars(true)}}}${extra}`;
 }

@@ -22,6 +22,8 @@ const ESTADO = path.join(CODIGO, ".estado"),
   CACHE = path.join(ESTADO, "nuvem"), // cópia local da pasta da nuvem, quando ela vem pelo rclone
   PESSOAS = path.join(ESTADO, "pessoas.json");
 const roda = promisify(execFile);
+// o nome que os outros aparelhos veem (no celular, o aplicativo manda a marca e o modelo)
+const nomeDoAparelho = () => process.env.MEUDIARIO_APARELHO || os.hostname();
 const QUE_VEM_COM_O_PROGRAMA = new Set(["niveis.json"]);
 const MAXIMO = 25e6; // nenhum arquivo da nuvem passa disso
 const PROIBIDAS = /(^|[#/])(__proto__|constructor|prototype)($|[#/])/;
@@ -39,7 +41,9 @@ const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 export const versaoInstalada = async () =>
   JSON.parse(await fs.readFile(path.join(CODIGO, "package.json"), "utf8")).version;
 // Regra das versões: a principal aparece como número puro (0.11); a do Windows, de teste, com W no fim (0.11W).
-export const rotulo = (v, windows = process.platform === "win32") => v.replace(/\.0$/, "") + (windows ? "W" : "");
+// No celular, com A no fim (0.17A).
+export const rotulo = (v, so = process.platform) =>
+  v.replace(/\.0$/, "") + ({ win32: "W", android: "A" }[so] || "");
 export const maisNova = (a, b) => {
   const [x, y] = [a, b].map((v) => v.split(".").map(Number));
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
@@ -212,7 +216,7 @@ export async function ligar(lugar, { senha, versao, novo = false }) {
   if (!daNuvem && novo) throw erro(404, "Não achei nenhum diário nessa pasta.");
   if (daNuvem && c.chave && !daNuvem.equals(chaveDe(c))) c.registro = {}; // outro diário: começa a conta de novo
   c.chave = (daNuvem || chaveDe(c) || randomBytes(32)).toString("base64");
-  Object.assign(c, { ligada: true, nome: os.hostname(), novo: novo || c.novo || false });
+  Object.assign(c, { ligada: true, nome: nomeDoAparelho(), novo: novo || c.novo || false });
   // novo: computador que acabou de entrar. O que já está na nuvem vale mais que o diário vazio que veio com ele.
   await guardar(c);
   await trancarChave(senha, versao);
@@ -524,7 +528,7 @@ async function juntarTudo(c) {
   }
   // o estado vai por último: assim os outros nunca leem um pedaço que ainda não foi escrito
   const programa = await publicarPrograma(c, chave, minha);
-  const estado = JSON.stringify({ versao: 1, nome: c.nome || os.hostname(), quando: agora, pecas: reg, programa });
+  const estado = JSON.stringify({ versao: 1, nome: c.nome || nomeDoAparelho(), quando: agora, pecas: reg, programa });
   await escreveArquivo(path.join(minha, "estado.bin"), cifra(chave, Buffer.from(estado)));
   for (const h of ja) if (!usados.has(h) && /^[0-9a-f]{40}$/.test(h)) await fs.rm(path.join(pecas, h), { force: true });
 

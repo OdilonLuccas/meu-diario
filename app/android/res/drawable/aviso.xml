@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O ícone pequeno do aviso "Meu Diário está aberto" (o Android pinta de uma cor só) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="32" android:viewportHeight="32">
+    <path android:fillColor="#ffffff" android:pathData="M4 6h7v22H4zM12 3h7v25h-7zM20 9h7v19h-7z" />
+</vector>

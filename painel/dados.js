@@ -3,13 +3,13 @@ import { ondeFica } from "../config/diario.js";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { LETRAS, MODOS, TAMANHOS, TEMAS } from "../config/aparencia.js";
+import { FORMATO, LETRAS, MODOS, TAMANHOS, TEMAS } from "../config/aparencia.js";
 import { SERVICOS } from "../config/ouvir.js";
 import { AUDIO, episodios, faixas, guardar, maisOuvidas } from "./buscar.js";
 import { agora, erro, gravar, gravarDados, guardarNaLixeira, lerDados, RAIZ } from "./comum.js";
 import { limparHumores } from "./humores.js";
 import { completarLink } from "./web.js";
-import { MOSTRAR, TEM_CAPA, TIPOS } from "./tipos.js";
+import { MOSTRAR, PARTES, TEM_CAPA, TIPOS } from "./tipos.js";
 
 const CAPAS = path.join(RAIZ, "capas"),
   POSTS = path.join(RAIZ, "posts"),
@@ -213,7 +213,10 @@ export async function salvarAparencia(form) {
   site.titulo = (form.get("titulo") || "").trim();
   if (!site.titulo) throw erro(400, "O blog precisa de um nome.");
   site.descricao = (form.get("descricao") || "").trim();
-  for (const k of ["usarCor", ...Object.keys(MOSTRAR)]) site[k] = form.has(k);
+  for (const k of ["usarCor", ...Object.keys(MOSTRAR), ...Object.keys(PARTES)]) site[k] = form.has(k);
+  for (const [k, [, , , cartao]] of Object.entries(PARTES)) if (!site[k] && cartao) site[cartao] = false; // parte desligada: o cartão dela some
+  if (["sempre", "abrir", "nunca"].includes(form.get("dicas"))) site.dicas = form.get("dicas");
+  for (const [k, f] of Object.entries(FORMATO)) if (Object.hasOwn(f.opcoes, form.get(k) || "")) site[k] = form.get(k);
   await gravarDados("site", site);
 }
 

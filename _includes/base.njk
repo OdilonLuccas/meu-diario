@@ -59,6 +59,6 @@
 {%- endif %}
 {{ content | safe }}</main>
 <script type="module" src="/js/vistas.js"></script>
-{% if previa %}<script src="/js/dicas.js" defer></script>{% endif %}
+{% if previa %}<script src="/js/dicas.js" defer data-dicas="{{ site.dicas or 'sempre' }}"></script>{% endif %}
 </body>
 </html>

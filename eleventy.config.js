@@ -18,7 +18,16 @@ export default function (cfg) {
     cfg.ignores.add(d); // não viram páginas
   cfg.addPassthroughCopy("css");
   cfg.amendLibrary("md", (md) => md.set({ breaks: true })); // Enter quebra a linha
-  for (const f of ["bricolage-grotesque", "literata", "caveat", "atkinson-hyperlegible-next"])
+  for (const f of [
+    "bricolage-grotesque",
+    "literata",
+    "caveat",
+    "atkinson-hyperlegible-next",
+    "nunito",
+    "lora",
+    "playfair-display",
+    "jetbrains-mono",
+  ])
     cfg.addPassthroughCopy({
       [`node_modules/@fontsource-variable/${f}/files/${f}-latin-wght-normal.woff2`]: `fontes/${f}.woff2`,
     });

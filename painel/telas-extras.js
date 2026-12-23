@@ -1,11 +1,12 @@
 // As telas de busca, lixeira, cópia de segurança, celular e sincronização.
 import { situacao } from "./celular.js";
-import { DONO, esc } from "./comum.js";
+import { ANDROID, DONO, esc, LINUX } from "./comum.js";
 import { copiasLocais } from "./copia-local.js";
 import { copiaAutomatica, ultimaCopia } from "./copia.js";
 import { lerLembrete } from "./lembrete.js";
 import { listarLixeira } from "./lixeira.js";
 import { procurar } from "./procurar.js";
+import qrcode from "qrcode-generator";
 import * as sincronia from "./sincronia.js";
 import * as atualizacoes from "./atualizacoes.js";
 import { botoesNuvem } from "./telas-entrada.js";
@@ -63,7 +64,7 @@ const nomeDaCopia = (n) => {
   return hora ? `${dia}, antes de ${n.split(" ")[3]} às ${hora.replace("h", ":")}` : dia;
 };
 export async function paginaCopia(q) {
-  const github = DONO && process.platform !== "win32";
+  const github = DONO && LINUX;
   const [u, sozinha, locais] = await Promise.all([
     github ? ultimaCopia() : null,
     github ? copiaAutomatica() : false,
@@ -123,6 +124,14 @@ ${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}${
   );
 }
 
+// O QR code de um endereço, em SVG (preto no branco, para qualquer câmera ler, em qualquer tema).
+function qr(texto) {
+  const c = qrcode(0, "M");
+  c.addData(texto);
+  c.make();
+  return c.createSvgTag({ cellSize: 6, margin: 4, scalable: true, alt: "QR code do endereço do diário" });
+}
+
 export async function paginaCelular(q, noCelular) {
   if (noCelular)
     return casca(
@@ -133,9 +142,9 @@ export async function paginaCelular(q, noCelular) {
   const s = await situacao();
   return casca(
     "Celular",
-    `<h1>Usar no celular e em outros computadores</h1><p>O celular, ou um computador com Windows, entra por um caminho privado do Tailscale, e cada pessoa usa o próprio nome e senha. Nada fica aberto na internet. Este computador precisa estar ligado.</p>
+    `<h1>Usar no celular e em outros computadores</h1><p class="dica-ajuste">Quer o diário <b>guardado no celular</b>, mesmo com este computador desligado? Use o aplicativo Android, que se acerta pela sincronização. <a href="/painel/manual?parte=1#aplicativo-no-celular-android">Veja no manual</a>.</p><p>Por aqui, o celular, ou um computador com Windows, entra por um caminho privado do Tailscale, e cada pessoa usa o próprio nome e senha. Nada fica aberto na internet. Este computador precisa estar ligado.</p>
 ${avisos(q, { ligado: "Acesso ligado.", desligado: "Acesso desligado." })}
-${s.ligado ? `<div class="cartao"><h2>Acesso ligado</h2><p>No outro aparelho, com o Tailscale ligado, abra:</p><p class="endereco"><a href="${esc(s.url)}">${esc(s.url)}</a></p><h3>Para virar aplicativo</h3><ul><li><strong>Android:</strong> no Chrome, toque nos três pontos e em <strong>Instalar app</strong>.</li><li><strong>iPhone:</strong> no Safari, toque em Compartilhar e em <strong>Adicionar à Tela de Início</strong>.</li><li><strong>Windows:</strong> no Edge ou no Chrome, clique no ícone de instalar, no fim da barra de endereço.</li></ul><form method="post" action="/painel/celular/desligar"><button>Desligar o acesso</button></form></div>` : '<div class="cartao"><h2>Ligar o acesso</h2><p>O outro aparelho precisa ter o Tailscale, com a mesma conta deste computador.</p><form method="post" action="/painel/celular/ligar"><button>Ligar o acesso</button></form></div>'}`,
+${s.ligado ? `<div class="cartao"><h2>Acesso ligado</h2><p>No celular, com o Tailscale ligado, aponte a câmera para o código:</p><figure class="qr">${qr(s.url)}<figcaption>Ou digite o endereço:</figcaption></figure><p class="endereco"><a href="${esc(s.url)}">${esc(s.url)}</a></p><h3>Para virar aplicativo</h3><ul><li><strong>Android:</strong> no Chrome, toque nos três pontos e em <strong>Instalar app</strong>.</li><li><strong>iPhone:</strong> no Safari, toque em Compartilhar e em <strong>Adicionar à Tela de Início</strong>.</li><li><strong>Windows:</strong> no Edge ou no Chrome, clique no ícone de instalar, no fim da barra de endereço.</li></ul><form method="post" action="/painel/celular/desligar"><button>Desligar o acesso</button></form></div>` : '<div class="cartao"><h2>Ligar o acesso</h2><p>O outro aparelho precisa ter o Tailscale, com a mesma conta deste computador.</p><form method="post" action="/painel/celular/ligar"><button>Ligar o acesso</button></form></div>'}`,
     "ajustes",
   );
 }
@@ -151,17 +160,17 @@ export async function paginaSincronia(q) {
   const estado = !u
     ? ""
     : u.ok
-      ? `<p class="aviso" role="status">Última sincronia: ${horaDe(u.quando)}.</p>${u.aparelhos?.length ? `<p>Outros computadores: ${u.aparelhos.map((a) => `<strong>${esc(a.nome)}</strong> (${a.quando ? horaDe(a.quando) : "sem data"})`).join(", ")}.</p>` : "<p>Nenhum outro computador apareceu ainda.</p>"}`
+      ? `<p class="aviso" role="status">Última sincronia: ${horaDe(u.quando)}.</p>${u.aparelhos?.length ? `<p>Outros aparelhos: ${u.aparelhos.map((a) => `<strong>${esc(a.nome)}</strong> (${a.quando ? horaDe(a.quando) : "sem data"})`).join(", ")}.</p>` : "<p>Nenhum outro aparelho apareceu ainda.</p>"}`
       : `<p class="aviso falhou" role="status">A sincronia de ${horaDe(u.quando)} não funcionou: ${esc(u.erro)}</p>`;
   return casca(
     "Sincronização",
-    `<h1>Sincronização</h1><p>Deixa o seu diário igual em todos os computadores, pela sua nuvem. Cada computador guarda uma cópia inteira e funciona sem internet; quando a internet volta, eles se acertam. Se a mesma coisa mudou em dois lugares, fica a mudança mais nova. O que um computador apaga vai para a Lixeira dos outros. Tudo vai para a nuvem trancado com a sua senha.</p>
+    `<h1>Sincronização</h1><p>Deixa o seu diário igual em todos os seus aparelhos (computadores e o aplicativo do celular), pela sua nuvem. Cada aparelho guarda uma cópia inteira e funciona sem internet; quando a internet volta, eles se acertam. Se a mesma coisa mudou em dois lugares, fica a mudança mais nova. O que um aparelho apaga vai para a Lixeira dos outros. Tudo vai para a nuvem trancado com a sua senha.</p>
 ${avisos(q, { ligada: "Sincronização ligada.", agora: "Sincronizado.", desligada: "Sincronização desligada." })}${estado}
 ${
   s.ligada
     ? `<div class="cartao"><h2>Ligada</h2><p>Nuvem: <strong>${esc(s.onde)}</strong></p><p>Acontece sozinha a cada 5 minutos e logo depois de salvar.</p><form method="post" action="/painel/sincronia/agora"><button>Sincronizar agora</button></form><form method="post" action="/painel/sincronia/desligar"><button class="leve">Desligar</button></form></div>
-<div class="cartao"><h2>Num computador novo</h2><ol><li>Instale o Meu Diário.</li><li>Na primeira tela, clique em <strong>Trazer o meu diário</strong>.</li><li>Entre com o seu nome e senha e conecte a mesma nuvem.</li></ol><p><a href="/painel/manual?parte=1#sincronização-entre-computadores">Veja no manual</a></p></div>`
-    : `<form class="ficha cartao nuvem-form" method="post" action="/painel/sincronia/ligar" data-base="/painel/sincronia"><h2>Ligar</h2><label>Sua senha<input type="password" name="senha" required maxlength="200" autocomplete="current-password"><small>O que vai para a nuvem fica trancado com ela: sem a senha, ninguém lê.</small></label><p>Escolha a nuvem. O botão abre uma aba para você entrar na conta e permitir.</p>${botoesNuvem()}</form>`
+<div class="cartao"><h2>Num computador ou celular novo</h2><ol><li>Instale o Meu Diário (no celular, o aplicativo <b>MeuDiario-…A.apk</b>).</li><li>Na primeira tela, clique em <strong>Trazer o meu diário</strong>.</li><li>Entre com o seu nome e senha e conecte a mesma nuvem.</li></ol><p><a href="/painel/manual?parte=1#sincronização-entre-computadores">Veja no manual</a></p></div>`
+    : `<form class="ficha cartao nuvem-form" method="post" action="/painel/sincronia/ligar" data-base="/painel/sincronia"><h2>Ligar</h2><label>Sua senha<input type="password" name="senha" required maxlength="200" autocomplete="current-password"><small>O que vai para a nuvem fica trancado com ela: sem a senha, ninguém lê.</small></label><p>Escolha a nuvem. O botão abre uma aba (no celular, o navegador) para você entrar na conta e permitir.</p>${botoesNuvem()}</form>`
 }
 <p>Só o diário do perfil principal sincroniza, com a senha e o e-mail de recuperação. Os perfis das outras pessoas ficam só neste computador.</p>`,
     "ajustes",
@@ -193,6 +202,14 @@ export async function paginaVersoes(q) {
     fixada: "Pronto. O diário fica nesta versão até você liberar.",
     solta: "Pronto. As versões novas voltam a ser oferecidas.",
   }[q.get("ok")];
+  if (ANDROID)
+    return casca(
+      "Atualizações e versões",
+      `<h1>Atualizações e versões</h1>
+<p>Versão em uso: <b>Meu Diário ${esc(sincronia.rotulo(instalada))}</b>.</p>
+<p>No celular, a versão nova chega como um arquivo de instalar (<b>MeuDiario-…A.apk</b>). Abra o arquivo e toque em <b>Atualizar</b>: o diário guardado no celular continua igual.</p>`,
+      "ajustes",
+    );
   if (process.platform !== "win32")
     return casca(
       "Atualizações e versões",

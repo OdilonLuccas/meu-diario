@@ -22,6 +22,30 @@
   font-weight: 400 700;
   font-display: swap;
 }
+@font-face {
+  font-family: Nunito;
+  src: url(../fontes/nunito.woff2) format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Lora;
+  src: url(../fontes/lora.woff2) format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Playfair;
+  src: url(../fontes/playfair-display.woff2) format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: JetBrains;
+  src: url(../fontes/jetbrains-mono.woff2) format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
 /* As cores, letras e tamanhos vêm de aparencia.js */
 * {
   box-sizing: border-box;
@@ -34,7 +58,7 @@ body {
   margin: 0;
   background: var(--fundo);
   color: var(--tinta);
-  font: var(--tamanho)/1.7 var(--texto);
+  font: var(--tamanho) / var(--entrelinha, 1.7) var(--texto);
 }
 .largura {
   max-width: 62rem;
@@ -2319,4 +2343,75 @@ body:has(.player:not([hidden])) .dica {
 }
 .versoes form {
   margin: 0;
+}
+
+/* dica: o link "Ajustar" */
+.dica .dica-ajuste {
+  flex: none;
+  padding: 0 0.3rem;
+  color: var(--suave);
+  font-size: 0.85em;
+}
+
+/* Primeiros passos */
+.comecar .passo {
+  display: grid;
+  gap: 1rem;
+}
+.comecar .passo[hidden] {
+  display: none;
+}
+.comecar .passo + .passo {
+  margin-top: 0;
+}
+.comecar .passo > p {
+  margin: 0;
+}
+.comecar .passo h2 {
+  margin: 0;
+}
+.passo-conta {
+  color: var(--suave);
+}
+.ficha .marca small,
+.opcao small {
+  color: var(--suave);
+}
+
+/* QR code do acesso pelo celular */
+.qr {
+  margin: 1rem 0 0.5rem;
+}
+.qr svg {
+  display: block;
+  width: min(15rem, 70vw);
+  height: auto;
+  background: #fff;
+  border-radius: 0.6rem;
+}
+.qr figcaption {
+  margin-top: 0.75rem;
+}
+
+/* Aparência: atalhos das seções e o formato em colunas */
+.secoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.5rem 0 1.5rem;
+}
+#aparencia > h2 {
+  margin: 2rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+  scroll-margin-top: 5rem;
+}
+#aparencia > h2:first-of-type {
+  border-top: 0;
+  margin-top: 0;
+}
+.formato {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem 1.5rem;
 }

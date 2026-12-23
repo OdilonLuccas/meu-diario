@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Os três livros do ícone do diário (o mesmo desenho de app/icone.svg), no tamanho do ícone do Android -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="32" android:viewportHeight="32">
+    <group android:pivotX="16" android:pivotY="16" android:scaleX="0.62" android:scaleY="0.62">
+        <group android:translateX="5.6" android:translateY="5.6" android:scaleX="0.65" android:scaleY="0.65">
+            <path android:fillColor="#1f6f5c" android:pathData="M4 6h7v22H4z" />
+            <path android:fillColor="#e0a526" android:pathData="M12 3h7v25h-7z" />
+            <path android:fillColor="#c2476b" android:pathData="M20 9h7v19h-7z" />
+        </group>
+    </group>
+</vector>

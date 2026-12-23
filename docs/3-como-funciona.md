@@ -30,6 +30,8 @@ pessoas/          o diário das outras pessoas; só neste computador
 lixeira/          o que foi apagado (só neste computador)
 app/              o aplicativo: ícones, ficha de instalação, aviso de "sem ligação" e o instalador do Linux
 app/windows/      o instalador do Windows: instalador.nsi; montar-pacote.sh cria dist/MeuDiario-Instalador.exe
+app/android/      o aplicativo do celular: janela (Principal.java), serviço que liga o diário (Servico.java);
+                  montar-apk.sh cria dist/MeuDiario-<versão>A.apk
 
 config/
   endereco.js     endereço e porta
@@ -176,3 +178,21 @@ também o endereço do texto, por isso não muda quando o título muda.
 A cópia de segurança envia as anotações para o GitHub. Fora isso, o blog só consulta a internet ao clicar em
 procurar ou atualizar, ao baixar uma capa, ao guardar ou abrir um link da Web e ao tocar uma música ou podcast. A busca envia só o nome (e o autor ou artista). As fontes são Apple, Open Library,
 Deezer, Wikipédia e TVmaze. As capas pertencem aos seus donos: pense nisso antes de publicar o blog.
+
+## O aplicativo do celular (Android)
+
+O aplicativo roda o mesmo programa do diário dentro do celular. Ele leva o Node e o rclone feitos para Android (pacotes
+do Termux, conferidos pela impressão digital da lista de pacotes). O Android só executa programas da pasta de
+bibliotecas do aplicativo, então eles entram com nome de biblioteca (`libmdnode.so`, `libmdrclone.so`) e as
+bibliotecas de que dependem ganham nomes próprios (`libmd*.so`, ajustados com o patchelf).
+
+- **Montar:** `./app/android/montar-apk.sh` (sem sudo). As ferramentas ficam em `~/.local/share/android-dev` (JDK,
+  SDK do Android e patchelf). A chave que assina o aplicativo fica em `~/.config/meu-diario/android`: **guarde uma
+  cópia**, porque sem ela o celular não aceita a versão nova por cima e é preciso desinstalar (o que apaga o diário do
+  celular).
+- **No celular:** o programa vem em `assets/programa.zip` e é aberto em `files/diario` na primeira vez e a cada versão
+  nova. Só as pastas do programa são trocadas, como no Windows. O diário escuta só em `127.0.0.1:18090`, e a janela é
+  uma WebView que abre os links de fora no navegador.
+- No Android, `process.platform` é `android`: o programa esconde o Tailscale, o lembrete e a cópia no GitHub
+  (`LINUX` e `ANDROID` em `painel/comum.js`) e troca "este computador" por "este celular" nas telas.
+

@@ -2,7 +2,7 @@
 import { estilo } from "../config/aparencia.js";
 import { ICONE } from "../config/icone.js";
 import { CABECA_APP } from "./app.js";
-import { esc } from "./comum.js";
+import { ANDROID, esc } from "./comum.js";
 import { SERVICOS } from "./nuvens.js";
 
 const moldura = (titulo, corpo) =>
@@ -106,7 +106,7 @@ export const botoesNuvem = () =>
         `<button type="button" class="nuvem" data-nuvem="${k}" data-nome="${s.nome}">Conectar ${s.nome}</button>`,
     )
     .join("")}</div><p class="espera" role="status" aria-live="polite"></p>
-<details class="avancado"><summary>Usar uma pasta deste computador</summary><p>Para quem já tem o OneDrive ou o Google Drive instalado e prefere uma pasta dele.</p><label>Pasta<input name="pasta" maxlength="400" placeholder="C:\\Users\\você\\OneDrive\\MeuDiario"></label><button>Usar esta pasta</button></details>
+${ANDROID ? "" : `<details class="avancado"><summary>Usar uma pasta deste computador</summary><p>Para quem já tem o OneDrive ou o Google Drive instalado e prefere uma pasta dele.</p><label>Pasta<input name="pasta" maxlength="400" placeholder="C:\\Users\\você\\OneDrive\\MeuDiario"></label><button>Usar esta pasta</button></details>`}
 <script src="/app/nuvem.js" defer></script>`;
 
 // A nuvem já está conectada, mas falta algo: mostra o que fazer e um "Tentar de novo" sem entrar na conta outra vez.

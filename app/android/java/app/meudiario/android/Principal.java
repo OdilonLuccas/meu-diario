@@ -1,0 +1,395 @@
+package app.meudiario.android;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Message;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.provider.MediaStore;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** A janela do aplicativo: espera o diário ligar (Servico) e mostra as páginas dele. */
+public class Principal extends Activity {
+    private static final String ENDERECO = "http://127.0.0.1:" + Servico.PORTA;
+    private static final int ESCOLHER_ARQUIVO = 1;
+    private static final int FUNDO = Color.rgb(0xf4, 0xef, 0xe4);
+
+    private final Handler mao = new Handler(Looper.getMainLooper());
+    private FrameLayout raiz;
+    private LinearLayout espera;
+    private TextView texto;
+    private ProgressBar roda;
+    private Button tentar;
+    private WebView web;
+    private ValueCallback<Uri[]> escolha;
+
+    @Override
+    protected void onCreate(Bundle salvo) {
+        super.onCreate(salvo);
+        raiz = new FrameLayout(this);
+        raiz.setBackgroundColor(FUNDO);
+        if (Build.VERSION.SDK_INT >= 30) {
+            // a tela vai até as bordas; as barras do sistema e o teclado viram margem
+            getWindow().setDecorFitsSystemWindows(false);
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            raiz.setOnApplyWindowInsetsListener((v, ins) -> {
+                Insets b = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        montarEspera();
+        setContentView(raiz);
+        barrasClaras(true);
+        ligarServico();
+        mao.post(this::acompanhar);
+    }
+
+    private void ligarServico() {
+        startForegroundService(new Intent(this, Servico.class));
+    }
+
+    /* ---------- a tela de espera ---------- */
+    private void montarEspera() {
+        espera = new LinearLayout(this);
+        espera.setOrientation(LinearLayout.VERTICAL);
+        espera.setGravity(Gravity.CENTER);
+        int m = (int) (24 * getResources().getDisplayMetrics().density);
+        espera.setPadding(m, m, m, m);
+        roda = new ProgressBar(this);
+        texto = new TextView(this);
+        texto.setTextSize(18);
+        texto.setTextColor(Color.rgb(0x2a, 0x2a, 0x2a));
+        texto.setGravity(Gravity.CENTER);
+        texto.setPadding(0, m, 0, m);
+        tentar = new Button(this);
+        tentar.setText("Tentar de novo");
+        tentar.setVisibility(View.GONE);
+        tentar.setOnClickListener(v -> {
+            stopService(new Intent(this, Servico.class));
+            mao.postDelayed(() -> {
+                ligarServico();
+                mao.post(this::acompanhar);
+            }, 800);
+            tentar.setVisibility(View.GONE);
+        });
+        espera.addView(roda);
+        espera.addView(texto);
+        espera.addView(tentar);
+        raiz.addView(espera, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    /** Olha o diário a cada instante até ele estar pronto. */
+    private void acompanhar() {
+        String e = Servico.estado;
+        switch (e) {
+            case "pronto":
+                abrirDiario();
+                return;
+            case "erro":
+                roda.setVisibility(View.GONE);
+                texto.setText("O diário não abriu.\n\n" + Servico.detalhe);
+                tentar.setVisibility(View.VISIBLE);
+                return;
+            case "preparando":
+                roda.setVisibility(View.VISIBLE);
+                texto.setText("Preparando o diário…\nIsso só demora na primeira vez e depois de atualizar.");
+                break;
+            default:
+                roda.setVisibility(View.VISIBLE);
+                texto.setText("Abrindo o seu diário…");
+        }
+        mao.postDelayed(this::acompanhar, 250);
+    }
+
+    /* ---------- as páginas do diário ---------- */
+    private void abrirDiario() {
+        if (web == null) criarWeb();
+        espera.setVisibility(View.GONE);
+        web.setVisibility(View.VISIBLE);
+        String agora = web.getUrl();
+        if (agora == null || !agora.startsWith(ENDERECO)) web.loadUrl(ENDERECO + "/blog/");
+        else web.reload();
+    }
+
+    private void voltarParaEspera() {
+        if (web != null) web.setVisibility(View.GONE);
+        espera.setVisibility(View.VISIBLE);
+        mao.removeCallbacksAndMessages(null);
+        mao.postDelayed(this::acompanhar, 500);
+    }
+
+    private static boolean doDiario(Uri u) {
+        return "127.0.0.1".equals(u.getHost()) && u.getPort() == Servico.PORTA;
+    }
+
+    private void criarWeb() {
+        web = new WebView(this);
+        web.setBackgroundColor(FUNDO);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setSupportMultipleWindows(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(true);
+        s.setUserAgentString(s.getUserAgentString() + " MeuDiarioApp/" + versao());
+        CookieManager.getInstance().setAcceptCookie(true);
+        web.addJavascriptInterface(new Ponte(), "MeuDiarioApp");
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                if (doDiario(r.getUrl())) return false;
+                abrirFora(r.getUrl());
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                // imprimir (e salvar em PDF) pelo sistema do celular; e as barras na cor da página
+                v.evaluateJavascript(
+                        "window.print=function(){MeuDiarioApp.imprimir()};"
+                                + "getComputedStyle(document.body).backgroundColor",
+                        Principal.this::corDaPagina);
+                CookieManager.getInstance().flush();
+            }
+
+            @Override
+            public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                // o diário caiu: espera ele religar
+                if (r.isForMainFrame() && doDiario(r.getUrl())) {
+                    Servico.estado = "ligando";
+                    voltarParaEspera();
+                }
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                raiz.removeView(web);
+                web.destroy();
+                web = null;
+                voltarParaEspera();
+                return true;
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                return escolherArquivo(cb, p);
+            }
+
+            // janelas novas (links "_blank", a aba de permitir a nuvem): vão para o navegador do celular
+            @Override
+            public boolean onCreateWindow(WebView v, boolean dialogo, boolean gesto, Message resultado) {
+                WebView janela = new WebView(Principal.this);
+                janela.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
+                        Uri u = r.getUrl();
+                        if (doDiario(u)) web.loadUrl(u.toString());
+                        else abrirFora(u);
+                        w.destroy();
+                        return true;
+                    }
+                });
+                ((WebView.WebViewTransport) resultado.obj).setWebView(janela);
+                resultado.sendToTarget();
+                return true;
+            }
+        });
+
+        web.setDownloadListener((url, agente, disposicao, tipo, tamanho) ->
+                new Thread(() -> baixar(url, disposicao, tipo)).start());
+
+        raiz.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private void abrirFora(Uri u) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "Nenhum navegador para abrir o link.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** As barras do sistema acompanham o fundo da página (clara ou escura). */
+    private void corDaPagina(String css) {
+        Matcher m = Pattern.compile("(\\d+),\\s*(\\d+),\\s*(\\d+)").matcher(css == null ? "" : css);
+        if (!m.find()) return;
+        int r = Integer.parseInt(m.group(1)), g = Integer.parseInt(m.group(2)), b = Integer.parseInt(m.group(3));
+        raiz.setBackgroundColor(Color.rgb(r, g, b));
+        if (Build.VERSION.SDK_INT >= 30) barrasClaras(0.299 * r + 0.587 * g + 0.114 * b > 140);
+    }
+
+    private void barrasClaras(boolean claras) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        WindowInsetsController c = getWindow().getInsetsController();
+        if (c == null) return;
+        int a = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        c.setSystemBarsAppearance(claras ? a : 0, a);
+    }
+
+    /* ---------- escolher fotos e arquivos ---------- */
+    private boolean escolherArquivo(ValueCallback<Uri[]> cb, WebChromeClient.FileChooserParams p) {
+        if (escolha != null) escolha.onReceiveValue(null);
+        escolha = cb;
+        boolean imagens = p.getAcceptTypes().length > 0;
+        for (String a : p.getAcceptTypes()) if (!a.startsWith("image/")) imagens = false;
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(imagens ? "image/*" : "*/*");
+        if (p.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        try {
+            startActivityForResult(Intent.createChooser(i, "Escolher"), ESCOLHER_ARQUIVO);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            escolha = null;
+            return false;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int pedido, int codigo, Intent dados) {
+        if (pedido != ESCOLHER_ARQUIVO || escolha == null) {
+            super.onActivityResult(pedido, codigo, dados);
+            return;
+        }
+        ArrayList<Uri> lista = new ArrayList<>();
+        if (codigo == RESULT_OK && dados != null) {
+            if (dados.getClipData() != null)
+                for (int k = 0; k < dados.getClipData().getItemCount(); k++)
+                    lista.add(dados.getClipData().getItemAt(k).getUri());
+            else if (dados.getData() != null) lista.add(dados.getData());
+        }
+        escolha.onReceiveValue(lista.isEmpty() ? null : lista.toArray(new Uri[0]));
+        escolha = null;
+    }
+
+    /* ---------- baixar (o arquivo exportado, por exemplo) para a pasta Downloads ---------- */
+    private void baixar(String url, String disposicao, String tipo) {
+        String nome = null;
+        Matcher m = Pattern.compile("filename=\"?([^\";]+)\"?").matcher(disposicao == null ? "" : disposicao);
+        if (m.find()) nome = m.group(1).replaceAll("[/\\\\]", "_");
+        if (nome == null || nome.isEmpty()) nome = URLUtil.guessFileName(url, disposicao, tipo);
+        final String arquivo = nome;
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            String biscoito = CookieManager.getInstance().getCookie(url);
+            if (biscoito != null) c.setRequestProperty("Cookie", biscoito);
+            if (c.getResponseCode() != 200) throw new Exception("o diário respondeu " + c.getResponseCode());
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Downloads.DISPLAY_NAME, arquivo);
+            v.put(MediaStore.Downloads.MIME_TYPE, tipo == null || tipo.isEmpty() ? "application/octet-stream" : tipo);
+            v.put(MediaStore.Downloads.IS_PENDING, 1);
+            Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (u == null) throw new Exception("sem lugar em Downloads");
+            try (InputStream i = c.getInputStream(); OutputStream o = getContentResolver().openOutputStream(u)) {
+                byte[] b = new byte[64 * 1024];
+                for (int n; (n = i.read(b)) > 0; ) o.write(b, 0, n);
+            }
+            v.clear();
+            v.put(MediaStore.Downloads.IS_PENDING, 0);
+            getContentResolver().update(u, v, null, null);
+            runOnUiThread(() -> Toast.makeText(this, "Salvo em Downloads: " + arquivo, Toast.LENGTH_LONG).show());
+        } catch (Exception e) {
+            runOnUiThread(() -> Toast.makeText(this, "Não consegui baixar: " + e.getMessage(), Toast.LENGTH_LONG).show());
+        }
+    }
+
+    /** O que as páginas podem pedir ao aplicativo. */
+    private class Ponte {
+        @JavascriptInterface
+        public void imprimir() {
+            runOnUiThread(() -> {
+                if (web == null) return;
+                PrintManager pm = getSystemService(PrintManager.class);
+                pm.print("Meu Diário", web.createPrintDocumentAdapter("Meu Diário"),
+                        new PrintAttributes.Builder().build());
+            });
+        }
+    }
+
+    private String versao() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "?";
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Servico.foraDesde = 0;
+        // o diário desligou enquanto o aplicativo estava fora da tela: liga de novo
+        if ("parado".equals(Servico.estado) && web != null) {
+            ligarServico();
+            voltarParaEspera();
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        Servico.foraDesde = System.currentTimeMillis();
+        super.onStop();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web != null && web.getVisibility() == View.VISIBLE && web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onDestroy() {
+        mao.removeCallbacksAndMessages(null);
+        if (web != null) {
+            ((ViewGroup) web.getParent()).removeView(web);
+            web.destroy();
+        }
+        super.onDestroy();
+    }
+}

@@ -14,7 +14,8 @@ Depois, há três jeitos de abrir:
   própria, sem barra de endereço, e pede o seu nome e senha na primeira vez. Para pôr o ícone de novo, rode
   `./app/instalar-linux.sh` na pasta do blog. Precisa do Google Chrome, ou do Chromium; sem eles, abre no navegador comum.
 - **No Firefox:** pelo endereço abaixo.
-- **Em outros aparelhos:** veja [Celular e outros computadores](#celular-e-outros-computadores).
+- **No celular:** o [aplicativo Android](#aplicativo-no-celular-android) guarda o diário no aparelho. Para abrir este
+  computador de longe, veja [Celular e outros computadores](#celular-e-outros-computadores).
 
 O endereço no navegador é
 `http://diario`, e só funciona neste computador. Na primeira vez, é preciso rodar `sudo ./endereco-facil.sh ligar` na pasta
@@ -170,8 +171,28 @@ metas, links, comentários e episódios.
 
 ## Aparência
 
-Em **Ajustes**, **Aparência** muda cores, letra, tamanho, claro ou escuro, o nome do blog, a frase de abertura e o que
-aparece no topo do diário. As mudanças aparecem na hora, mas só valem depois de **Salvar**.
+Em **Ajustes**, **Aparência** muda cores, letra, tamanho, claro ou escuro, o nome do blog, a frase de abertura, o que
+aparece no topo do diário, as **partes do diário** que você usa e quando aparecem as **dicas**. As mudanças aparecem na
+hora, mas só valem depois de **Salvar**.
+
+A página tem atalhos no alto para cada seção:
+
+- **Cores:** 31 paletas em três grupos. As **claras** ligam o modo claro, as **profundas** (Noite, Aurora, Musgo, Neon e
+  Carvão) ligam o escuro, e as **vivas** servem para os dois. Também dá para usar a sua própria cor.
+- **Letras e leitura:** sete estilos de letra, cada um mostrado com a própria letra (de livro, limpa, caderno,
+  arredondada, clássica, de revista e máquina de escrever), e o tamanho.
+- **Formato da página:** espaço entre as linhas, largura da página, cantos arredondados ou retos, fundo (liso,
+  pontinhos, linhas de caderno ou quadriculado), o topo do diário (degradê, uma cor só ou listras) e menos animações.
+- **O que mostrar:** partes do diário, o topo, as dicas e onde ouvir música.
+
+Em **Partes do diário que vou usar**, desligar Biblioteca, Locadora, Discoteca, Metas ou Web tira a parte do menu (e o
+cartão dela do topo). Nada do que foi guardado nela é apagado: ligue de novo e tudo volta.
+
+## Primeiros passos
+
+Logo depois de criar um perfil, o diário abre os **Primeiros passos**: seis telas rápidas para escolher o nome do blog,
+as cores e letras (a tela muda na hora), o formato da página, as partes que você vai usar, o que aparece no topo e as dicas. **Pular** deixa
+tudo como veio. Para refazer, use **Ajustes**, **Primeiros passos**.
 
 ![Aparência](aparencia.png)
 
@@ -302,14 +323,51 @@ ou Dropbox. Quem abrir a pasta da nuvem sem ela não lê nada,
 e o que for mexido lá sem a senha é recusado. A senha é a mesma em todos os computadores: trocou num, os outros pedem a
 nova. Não apague nem mexa na pasta `MeuDiario` da nuvem.
 
+## Aplicativo no celular (Android)
+
+O aplicativo **Meu Diário** guarda o diário inteiro dentro do celular. Ele funciona sem internet e com o computador
+desligado e se acerta com os computadores pela mesma nuvem da [sincronização](#sincronização-entre-computadores). É o
+mesmo diário, com as mesmas telas. Só para Android: o iPhone exige um Mac e uma conta paga da Apple.
+
+**Instalar:**
+
+1. Leve o arquivo **MeuDiario-…A.apk** para o celular (pelo OneDrive, cabo USB ou e-mail) e toque nele.
+2. O Android pede para **permitir a instalação de apps desta fonte** (do OneDrive, do navegador ou dos Arquivos). Permita
+   e toque em **Instalar**. Se o Play Protect avisar que não conhece o aplicativo, toque em **Mais detalhes** e
+   **Instalar mesmo assim**: o aviso aparece porque o aplicativo não está na Play Store.
+3. Abra o **Meu Diário**. Na primeira vez ele demora um pouco, preparando o programa.
+4. Na primeira tela, toque em **Trazer pela nuvem**, escreva o seu nome e senha e toque em **Conectar OneDrive** (ou a
+   nuvem que você usa). O navegador do celular abre a página da conta: entre, toque em **Permitir** e volte ao Meu
+   Diário, que termina sozinho. Antes, a sincronização precisa estar ligada no computador principal.
+   **Sem sincronização:** **Trazer de um arquivo exportado** abre um arquivo .meudiario, como no Windows.
+
+**No dia a dia:** abra pelo ícone. A sincronização acontece ao abrir, a cada 5 minutos e logo depois de salvar. Enquanto o
+aplicativo está aberto, aparece o aviso **Meu Diário está aberto** (o Android exige esse aviso para o diário continuar
+ligado). Depois de 30 minutos fora da tela, ele desliga sozinho para poupar a bateria e liga de novo quando você volta.
+Para fechar na hora, tire o aplicativo da lista de recentes.
+
+- **Fotos:** o botão de foto abre a galeria do celular.
+- **Baixar:** o arquivo exportado vai para a pasta **Downloads**.
+- **PDF:** **Salvar em PDF** abre a impressão do Android; escolha **Salvar como PDF**.
+- **Links de fora** (livros, filmes, a página da nuvem) abrem no navegador do celular.
+
+**Atualizar:** instale o arquivo novo por cima, do mesmo jeito. O diário guardado no celular continua igual. A versão do
+celular tem um **A** no fim (0.17A).
+
+**Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
+mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o
+aplicativo apaga o diário do celular; o que já foi para a nuvem continua lá.
+
 ## Celular e outros computadores
 
-O diário continua guardado só neste computador. O celular, ou um computador com Windows, abre o diário de longe, por um
+Para ter o diário **guardado no celular**, use o [aplicativo](#aplicativo-no-celular-android). Este outro jeito não
+guarda nada no aparelho: o celular, ou um computador com Windows, abre o diário deste computador de longe, por um
 caminho privado do Tailscale.
 
 1. Instale o **Tailscale** neste computador e no outro aparelho, com a mesma conta.
 2. Neste computador, abra **Ajustes** e **Celular e outros PCs**. Clique em **Ligar o acesso**.
-3. No outro aparelho, com o Tailscale ligado, abra o endereço que aparece e entre com o seu nome e senha.
+3. No celular, com o Tailscale ligado, aponte a câmera para o **QR code** que aparece (ou digite o endereço embaixo
+   dele) e entre com o seu nome e senha.
 4. Para virar aplicativo, com ícone próprio:
    - **Android:** no Chrome, toque nos três pontos e em **Instalar app**.
    - **iPhone:** no Safari, toque em **Compartilhar** e em **Adicionar à Tela de Início**.
@@ -322,8 +380,14 @@ redes, como as de empresas, bloqueiam o Tailscale.
 
 ## Dicas
 
-De vez em quando, uma dica pequena aparece no canto de baixo e some sozinha. Clique nela para ver o trecho do manual que
-explica aquilo. O **×** esconde as dicas; para trazê-las de volta, use **Mostrar as dicas de novo**, aqui no Manual.
+Uma dica pequena aparece no canto de baixo e some sozinha. Clique nela para ver o trecho do manual que explica aquilo.
+Em **Ajustes**, **Aparência**, **Dicas no canto da tela** (ou no **Ajustar** da própria dica), você escolhe:
+
+- **O tempo todo:** uma dica de vez em quando, enquanto você usa;
+- **Só ao abrir:** uma dica quando você abre o diário, e pronto;
+- **Não mostrar:** nenhuma dica. Os avisos importantes (atualização, sincronização, relatório) continuam.
+
+O **×** fecha as dicas só até você fechar o diário.
 
 ## Atualizações e versões
 

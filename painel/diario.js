@@ -11,7 +11,7 @@ import * as nuvens from "./nuvens.js";
 import { conferirSenhaDoDono, emailDe, entrar, limitar } from "./pessoas.js";
 import * as email from "./email.js";
 import * as sincronia from "./sincronia.js";
-import { agora, CODIGO, DONO, erro, esc, lerCorpo, RAIZ } from "./comum.js";
+import { agora, CODIGO, doAparelho, DONO, erro, esc, LINUX, lerCorpo, RAIZ } from "./comum.js";
 import { copiar } from "./copia.js";
 import { copiaDoDia, restaurarCopia } from "./copia-local.js";
 import { apagar, salvar, salvarAparencia, salvarFoto, salvarLeitura, salvarRapido, somarOuvido } from "./dados.js";
@@ -20,7 +20,7 @@ import { avisar, desligarLembrete, ligarLembrete } from "./lembrete.js";
 import { montar, naFila, PREVIA } from "./montar.js";
 import { naPagina } from "./na-pagina.js";
 import { guardarPendente, tirarPendente } from "./pendente.js";
-import { paginaAparencia } from "./tela-aparencia.js";
+import { paginaAparencia, paginaComecar } from "./tela-aparencia.js";
 import { paginaEscrever } from "./tela-escrever.js";
 import { paginaExportar } from "./tela-exportar.js";
 import { paginaCodigo, paginaPacote } from "./tela-pacote.js";
@@ -55,9 +55,10 @@ const SCRIPTS = {
 const SO_DO_DONO = ["lembrete", "celular", "sincronia", "versoes"],
   SO_LINUX = ["lembrete", "celular"];
 // A cópia no GitHub é só do perfil principal, no Linux; a cópia neste computador é de todos.
-const COM_GITHUB = DONO && process.platform !== "win32";
+const COM_GITHUB = DONO && LINUX;
 const TELAS = {
   aparencia: paginaAparencia,
+  comecar: paginaComecar,
   procurar: paginaProcurar,
   lixeira: paginaLixeira,
   copia: paginaCopia,
@@ -290,7 +291,7 @@ const responde = async (req, res) => {
   const html = (codigo, h) =>
     res
       .writeHead(codigo, { "Content-Type": MIME[".html"], "Cache-Control": "no-store" })
-      .end(h.replaceAll(ENDERECO + "/painel", "/painel")); // serve em qualquer endereço, também no celular
+      .end(doAparelho(h.replaceAll(ENDERECO + "/painel", "/painel"))); // serve em qualquer endereço, também no celular
   const texto = (codigo, t = "") =>
     res.writeHead(codigo, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }).end(t);
   const vai = (p) => res.writeHead(303, { Location: p }).end();
@@ -301,8 +302,8 @@ const responde = async (req, res) => {
     const [, area, tipo, acao] = url.pathname.split("/");
     const leitura = tipo === "metas" && acao === "leitura";
     const fala = Object.hasOwn(NA_PAGINA, tipo || "") && NA_PAGINA[tipo].includes(acao);
-    const cara = area === "painel" && tipo === "aparencia" && !acao;
-    if ((!DONO && SO_DO_DONO.includes(tipo)) || (process.platform === "win32" && SO_LINUX.includes(tipo)))
+    const cara = area === "painel" && (tipo === "aparencia" || tipo === "comecar") && !acao;
+    if ((!DONO && SO_DO_DONO.includes(tipo)) || (!LINUX && SO_LINUX.includes(tipo)))
       throw erro(404, "Página não encontrada.");
     if (req.method === "POST") {
       if (noCelular && ["celular", "lembrete"].includes(tipo)) throw erro(403, "Isso só muda no computador.");
@@ -430,7 +431,7 @@ const responde = async (req, res) => {
           200,
           await paginaPacote(url.searchParams, {
             sincronia: DONO && (await sincronia.situacao()),
-            online: DONO && process.platform !== "win32",
+            online: DONO && LINUX,
             naNuvem: await pacote.exportacoesNaNuvem(),
           }),
         );

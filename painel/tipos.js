@@ -119,6 +119,15 @@ export const NA_PAGINA = {
   web: ["nivel", "situacao"],
 };
 
+// As partes do diário que dá para desligar (somem do menu). Cada uma: [nome, frase, menu.tipo, cartão do topo ligado a ela]
+export const PARTES = {
+  usarLivros: ["Biblioteca", "Livros que quero ler, estou lendo e já li.", "livros", "mostrarLivros"],
+  usarFilmes: ["Locadora", "Filmes e séries.", "filmes", "mostrarFilmes"],
+  usarMusicas: ["Discoteca", "Músicas, álbuns, artistas e podcasts.", "musicas", "mostrarMusicas"],
+  usarMetas: ["Metas", "Metas do ano, como a de leitura.", "metas", "mostrarMeta"],
+  usarWeb: ["Web", "Links para ver depois.", "web", null],
+};
+
 // Os cartões do topo do diário que podem ser ligados e desligados em Aparência.
 export const MOSTRAR = {
   mostrarLivros: "O livro que estou lendo",

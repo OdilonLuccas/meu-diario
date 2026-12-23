@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { enderecoAtual, NOME, NOME_FACIL, PORTA } from "../config/endereco.js";
 import { arquivoDoApp, entregaApp } from "./app.js";
 import { hostDoCelular, PORTA_CELULAR } from "./celular.js";
-import { erro, lerCorpo } from "./comum.js";
+import { doAparelho, erro, lerCorpo } from "./comum.js";
 import * as email from "./email.js";
 import * as nuvens from "./nuvens.js";
 import { prepararPasta } from "./pastas.js";
@@ -145,7 +145,7 @@ async function portaria(req, res, url, noCelular) {
         "Cache-Control": "no-store",
         "X-Frame-Options": "SAMEORIGIN",
       })
-      .end(h);
+      .end(doAparelho(h));
   const vai = (p) => res.writeHead(303, { Location: p }).end();
   const json = (o) =>
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(o));
@@ -172,7 +172,7 @@ async function portaria(req, res, url, noCelular) {
       const primeiro = !(await pessoas.todos()).length;
       if (!post) return html(200, telaCriar({ primeiro, convite: url.searchParams.get("convite") }));
       try {
-        return await entra(await pessoas.criar(form, noCelular));
+        return await entra(await pessoas.criar(form, noCelular), "/painel/comecar"); // perfil novo: Primeiros passos
       } catch (e) {
         if (!e.codigo) throw e;
         return html(e.codigo, telaCriar({ primeiro, aviso: e.message, nome: pega("nome"), convite: pega("convite") }));
@@ -395,7 +395,9 @@ const atende = (noCelular) => async (req, res) => {
   }
 };
 http.createServer(atende(false)).listen(PORTA, "127.0.0.1", () => console.log(`Blog em ${enderecoAtual()}/blog/`));
-http
-  .createServer(atende(true))
-  .on("error", (e) => console.error("O acesso pelo celular não ligou:", e.message))
-  .listen(PORTA_CELULAR, "127.0.0.1");
+// o acesso de outros aparelhos (Tailscale) é só do computador com Linux
+if (process.platform === "linux")
+  http
+    .createServer(atende(true))
+    .on("error", (e) => console.error("O acesso pelo celular não ligou:", e.message))
+    .listen(PORTA_CELULAR, "127.0.0.1");

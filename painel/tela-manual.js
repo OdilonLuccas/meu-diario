@@ -44,7 +44,7 @@ export async function paginaManual(q) {
   return casca(
     PARTES[n][1],
     `<p class="versao-app">Meu Diário ${esc(versao)}</p><nav class="partes" aria-label="Manuais">${PARTES.map(([a, nome], i) => `<a href="/painel/manual?parte=${a[0]}"${i === n ? ' aria-current="page"' : ""}>${nome}</a>`).join("")}</nav>
-<div class="manual"><nav class="indice" aria-label="Nesta página">${indice.map((t) => `<a href="#${esc(endereco(t))}">${esc(t)}</a>`).join("")}<button type="button" class="leve" onclick="localStorage.removeItem('dicas-fechadas');this.textContent='As dicas voltam no diário.'">Mostrar as dicas de novo</button></nav><article class="texto">${corpo}</article></div>`,
+<div class="manual"><nav class="indice" aria-label="Nesta página">${indice.map((t) => `<a href="#${esc(endereco(t))}">${esc(t)}</a>`).join("")}<a class="leve" href="/painel/aparencia#dicas">Quando mostrar as dicas</a></nav><article class="texto">${corpo}</article></div>`,
     "ajustes",
   );
 }

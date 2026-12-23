@@ -108,7 +108,8 @@ export const GRUPOS_AJUSTES = [
     "Conta e aparência",
     [
       ["perfil", "Meu perfil", "Nome, senha, e-mail de recuperação e sair sozinho."],
-      ["aparencia", "Aparência", "Cores, letras, tamanho, claro ou escuro e o nome do blog."],
+      ["aparencia", "Aparência", "Cores, letras, tamanho, partes do diário, dicas e o nome do blog."],
+      ["comecar", "Primeiros passos", "As primeiras escolhas, passo a passo: nome, aparência, partes e dicas."],
     ],
   ],
   [
@@ -152,10 +153,20 @@ export const gruposAjustes = () =>
   GRUPOS_AJUSTES.map(([g, itens]) => [
     g,
     itens.filter(
-      ([, , , dono, linux]) => (!dono || process.env.BLOG_DONO !== "0") && (!linux || process.platform !== "win32"),
+      ([, , , dono, linux]) => (!dono || process.env.BLOG_DONO !== "0") && (!linux || process.platform === "linux"),
     ),
   ]).filter(([, itens]) => itens.length);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// As partes que dá para desligar em Aparência (painel/tipos.js, PARTES): desligadas, somem do menu.
+const DESLIGA = {
+  livros: "usarLivros",
+  filmes: "usarFilmes",
+  musicas: "usarMusicas",
+  metas: "usarMetas",
+  web: "usarWeb",
+};
+const ligada = (site, i) => !DESLIGA[i.tipo] || site[DESLIGA[i.tipo]] !== false;
+
 export function menu(site, atual, edicao, base = "") {
   const links = (i) =>
     i.subs
@@ -175,7 +186,12 @@ export function menu(site, atual, edicao, base = "") {
         ? `<a class="botao" href="${PAINEL}/${aqui.somar[0][0]}">${aqui.somar[0][1]}</a>`
         : `<details class="somar"><summary class="botao">Adicionar</summary><div class="caixinha">${aqui.somar.map(([u, n]) => `<a href="${PAINEL}/${u}">${n}</a>`).join("")}</div></details>`;
   return `<header class="barra"><div class="largura"><a class="nomeblog" href="${base}/">${esc(site.titulo)}</a>
-<nav aria-label="Principal">${ITENS.map((i) => `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""}>${ic(`<path d="${i.d}"/>`)}<span>${i.nome}</span></a><div class="caixinha">${links(i).join("")}</div></div>`).join("")}</nav>
+<nav aria-label="Principal">${ITENS.filter((i) => ligada(site, i) || i === aqui)
+    .map(
+      (i) =>
+        `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""}>${ic(`<path d="${i.d}"/>`)}<span>${i.nome}</span></a><div class="caixinha">${links(i).join("")}</div></div>`,
+    )
+    .join("")}</nav>
 ${
   edicao
     ? `<div class="ferramentaria"><a href="${PAINEL}/procurar">${ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')}<span>Buscar</span></a><details class="somar"><summary>${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}<span>Ajustes</span></summary><div class="caixinha ajustes">${gruposAjustes()

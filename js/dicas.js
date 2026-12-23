@@ -20,7 +20,9 @@ const MOSTRA = 9000, // tempo na tela
   ESPERA = 30000; // entre uma dica e outra
 
 // Nas telas de escrever e de ajustes: só os avisos e o "sair sozinho", sem dicas.
-const SO_AVISOS = document.currentScript?.hasAttribute("data-so-avisos");
+const SO_AVISOS = document.currentScript?.hasAttribute("data-so-avisos"),
+  // quando mostrar dicas (Ajustes > Aparência): "sempre", "abrir" (uma ao abrir o diário) ou "nunca"
+  MODO_DICAS = document.currentScript?.dataset.dicas || "sempre";
 
 // Sair sozinho (Meu perfil): sem mexer na página por esse tempo, o diário fecha. Vale entre abas:
 // a última vez que alguém mexeu fica no localStorage. Música tocando conta como uso.
@@ -89,14 +91,22 @@ if (window.self === window.top && location.pathname !== "/painel/atualizar")
     })
     .catch(() => {});
 
-if (!SO_AVISOS && localStorage.getItem(FECHADAS) !== "sim" && window.self === window.top) {
+localStorage.removeItem(FECHADAS); // antes o × desligava para sempre; agora quem decide é o ajuste
+const VISTA = "dica-vista"; // sessionStorage: no modo "abrir", a dica desta vez já apareceu
+if (
+  !SO_AVISOS &&
+  window.self === window.top &&
+  sessionStorage.getItem(FECHADAS) !== "sim" &&
+  (MODO_DICAS === "sempre" || (MODO_DICAS === "abrir" && !sessionStorage.getItem(VISTA)))
+) {
   const caixa = document.createElement("aside");
   caixa.className = "dica";
   caixa.setAttribute("aria-label", "Dica");
-  caixa.innerHTML = '<a href=""></a><button type="button" aria-label="Não mostrar mais as dicas">×</button>';
+  caixa.innerHTML =
+    '<a href=""></a><a class="dica-ajuste" href="/painel/aparencia#dicas" title="Escolher quando as dicas aparecem">Ajustar</a><button type="button" aria-label="Fechar as dicas por agora">×</button>';
   const link = caixa.querySelector("a");
   caixa.querySelector("button").addEventListener("click", () => {
-    localStorage.setItem(FECHADAS, "sim");
+    sessionStorage.setItem(FECHADAS, "sim"); // só desta vez; para sempre é em Ajustes > Aparência
     caixa.remove();
   });
   caixa.hidden = true;
@@ -104,6 +114,7 @@ if (!SO_AVISOS && localStorage.getItem(FECHADAS) !== "sim" && window.self === wi
   let vez = Number(localStorage.getItem(VEZ)) || Math.floor(Math.random() * DICAS.length);
   const proxima = () => {
     if (temAviso) return setTimeout(proxima, ESPERA); // um aviso de cada vez no canto
+    if (MODO_DICAS === "abrir") sessionStorage.setItem(VISTA, "sim");
     const [texto, trecho] = DICAS[vez % DICAS.length];
     localStorage.setItem(VEZ, String(++vez % DICAS.length));
     link.textContent = "Dica: " + texto;
@@ -118,7 +129,7 @@ if (!SO_AVISOS && localStorage.getItem(FECHADAS) !== "sim" && window.self === wi
   const esconde = () => {
     caixa.classList.remove("aparece");
     setTimeout(() => (caixa.hidden = true), 400);
-    setTimeout(proxima, ESPERA);
+    if (MODO_DICAS === "sempre") setTimeout(proxima, ESPERA);
   };
-  setTimeout(proxima, 6000);
+  setTimeout(proxima, MODO_DICAS === "abrir" ? 3000 : 6000);
 }

@@ -1,7 +1,39 @@
 # Histórico de versões
 
-A versão principal tem o número puro (0.12); o instalador do Windows, de teste, leva um W (0.12W).
+A versão principal tem o número puro (0.12); o instalador do Windows, de teste, leva um W (0.12W), e o aplicativo do
+celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
+
+## 0.17 (23/12/2026)
+
+- **Aplicativo do celular (Android):** o diário inteiro guardado no celular, que funciona sem internet e com o computador
+  desligado. Ele se acerta com os computadores pela mesma nuvem da sincronização, trancado com a sua senha. Na primeira
+  vez, traga o diário pela nuvem ou de um arquivo exportado. Fotos pela galeria, arquivos em Downloads e PDF pela
+  impressão do Android. Arquivo **MeuDiario-0.17A.apk**.
+- A tela de Sincronização fala de "aparelhos" e mostra o celular pelo nome (marca e modelo).
+
+## 0.16 (22/12/2026)
+
+- **Mais temas:** de 14 para 31 paletas. Novas claras (Areia, Sálvia, Coral, Água, Baunilha, Neblina), novas vivas
+  (Café, Vinho, Oceano, Terracota, Oliva, Cobalto) e um grupo novo de **profundas** para o modo escuro (Noite, Aurora,
+  Musgo, Neon, Carvão). Todas conferidas para o texto ficar fácil de ler.
+- **Mais letras:** arredondada, clássica, de revista e máquina de escrever, cada uma mostrada com a própria letra.
+- **Formato da página:** espaço entre as linhas, largura, cantos retos, fundo com pontinhos, linhas de caderno ou
+  quadriculado, topo em degradê, cor lisa ou listras, e menos animações.
+- A tela **Aparência** ficou organizada em seções, com atalhos. Os Primeiros passos ganharam o passo Formato.
+
+## 0.15.1 (22/12/2026)
+
+- **Celular por QR code:** em Ajustes, Celular e outros PCs, com o acesso ligado, aparece um QR code com o endereço do
+  diário. É só apontar a câmera do celular.
+
+## 0.15 (22/12/2026)
+
+- **Primeiros passos:** depois de criar um perfil, cinco telas rápidas para escolher nome, aparência (com prévia na
+  hora), partes do diário, o topo e as dicas. Dá para pular, e fica em Ajustes para refazer.
+- **Dicas:** em Aparência, escolher entre o tempo todo, só ao abrir ou não mostrar. A dica ganhou o atalho **Ajustar**, e
+  o × fecha só até fechar o diário.
+- **Partes do diário:** desligar Biblioteca, Locadora, Discoteca, Metas ou Web tira a parte do menu, sem apagar nada.
 
 ## 0.14.2 (22/12/2026)
 

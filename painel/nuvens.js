@@ -17,8 +17,9 @@ export const CONFIG_RCLONE = path.join(CODIGO, ".estado", "rclone.conf");
 const REMOTO = "nuvem";
 export const PASTA_NA_NUVEM = `${REMOTO}:MeuDiario`;
 
-// No Windows, o rclone vai junto com o instalador; no Linux, é o do sistema.
+// No Windows e no celular, o rclone vai junto com o programa; no Linux, é o do sistema.
 export const rclone = () => {
+  if (process.platform === "android") return process.env.MEUDIARIO_RCLONE || "rclone";
   const junto = path.join(CODIGO, "rclone", "rclone.exe");
   return process.platform === "win32" && fs.existsSync(junto) ? junto : "rclone";
 };

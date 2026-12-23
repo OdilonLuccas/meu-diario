@@ -6,6 +6,11 @@ import { fileURLToPath } from "node:url";
 export const CODIGO = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."); // a pasta do programa
 export const RAIZ = process.env.BLOG_PASTA || CODIGO; // a pasta das anotações de quem está usando
 export const DONO = process.env.BLOG_DONO !== "0"; // a cópia, o lembrete e o celular são só do perfil principal
+// Onde o diário está rodando: no Linux (o computador principal), no Windows ou no aplicativo do celular (Android).
+export const LINUX = process.platform === "linux";
+export const ANDROID = process.platform === "android";
+// No celular, as telas falam do celular ("neste celular") em vez do computador.
+export const doAparelho = (h) => (ANDROID ? h.replace(/\b([NnDdEe])(ste|stes) computador/g, "$1$2 celular") : h);
 
 export const erro = (codigo, msg) => Object.assign(new Error(msg), { codigo });
 export const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

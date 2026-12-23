@@ -3,7 +3,8 @@
 // que não precisa de configuração: o final ".localhost" sempre aponta para o próprio computador.
 import fs from "node:fs";
 
-export const NOME = "meudiario.localhost";
+// No aplicativo do celular, o diário abre pelo número do próprio aparelho (o Android não conhece o ".localhost").
+export const NOME = process.platform === "android" ? "127.0.0.1" : "meudiario.localhost";
 export const NOME_FACIL = "diario";
 export const PORTA = Number(process.env.BLOG_PORTA || 8090);
 export const ENDERECO = `http://${NOME}:${PORTA}`;
