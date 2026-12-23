@@ -3,6 +3,7 @@
 #   ./sempre-ligado.sh ligar
 #   ./sempre-ligado.sh desligar
 pasta=$(dirname "$(readlink -f "$0")")
+[ -x "$HOME/.local/share/meu-diario/node/bin/node" ] && PATH="$HOME/.local/share/meu-diario/node/bin:$PATH" # Node do instalar.sh
 unidades=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
 case "$1" in
   ligar)

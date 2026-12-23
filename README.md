@@ -38,7 +38,18 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 
 ## Instalar
 
-Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
+**Linux, com um comando:** abra o Terminal, cole e aperte Enter.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/OdilonLuccas/meu-diario/main/instalar.sh | bash
+```
+
+Ele baixa o diário para a pasta `MeuDiario`, instala o Node.js só para o seu usuário se faltar, põe o ícone no menu,
+faz o diário ligar com o computador e abre. Para atualizar, rode o mesmo comando: as anotações continuam como estão.
+
+**Windows** e **Android:** veja abaixo, com os arquivos da página [Releases](../../releases).
+
+**Do jeito manual** (qualquer sistema), precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
 
 ```bash
 git clone https://github.com/OdilonLuccas/meu-diario.git

@@ -5,6 +5,7 @@
 #   ./abrir.sh --sem-navegador  liga sem abrir a página
 #   ./abrir.sh --app            abre como aplicativo, numa janela própria (Chrome, Chromium ou Edge)
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
+[ -x "$HOME/.local/share/meu-diario/node/bin/node" ] && PATH="$HOME/.local/share/meu-diario/node/bin:$PATH" # Node do instalar.sh
 endereco=$(node -e 'import("./config/endereco.js").then((e) => console.log(e.enderecoAtual()))')
 # Com ./sempre-ligado.sh ligar, quem cuida do blog é o systemd.
 servico() { [ "$(systemctl --user show -p WorkingDirectory --value meudiario.service 2>/dev/null)" = "$PWD" ] && systemctl --user is-enabled -q meudiario.service; }
