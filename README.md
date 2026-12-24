@@ -14,14 +14,18 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 - **Hábitos do dia e Meu ano:** caixinhas de hábitos com dias seguidos e um quadradinho por dia do ano, pela escrita ou
   pelo sentimento.
 - **Salvamento automático:** se o navegador fechar sem salvar, o texto volta quando você abrir de novo.
-- **Lembrete (Linux e Android):** um aviso por dia, só se você ainda não escreveu nada.
+- **Lembretes, avisos e dicas:** lembretes no Linux e no Android (escrever, revisões e provas, metas) e um interruptor
+  para cada aviso e dica.
+- **Fotos e Ouvir:** todas as fotos dos textos numa galeria, mês a mês, e o diário lendo um texto em voz alta.
 - **Neste dia:** o que você escreveu há um mês, há 6 meses ou em outros anos.
 - **Retrospectiva:** o resumo de cada mês e de cada ano, com os destaques: dias escritos, maior sequência, palavras,
-  metas cumpridas e preferidos.
+  metas cumpridas e preferidos, e como você se sentiu mês a mês. O **Livro do ano** junta tudo para salvar em PDF ou
+  imprimir.
 - **Biblioteca:** o que quero ler, estou lendo e já li, com notas, página em que parou, frases marcadas e uma estante
   com as lombadas. Traz a lista do Goodreads ou de uma planilha.
 - **Locadora:** filmes e séries, com temporada e episódio, onde assistir, com quem ver e aviso de episódio novo.
-- **Estudos:** matérias e provas, blocos de 15, 25 ou 45 minutos, revisões em 1, 7 e 30 dias e contagem até a prova.
+- **Estudos:** matérias e provas, blocos de 15, 25 ou 45 minutos, revisões em 1, 7 e 30 dias e contagem até a prova, que vai para a agenda do
+  Google.
 - **Fliperama e Receitas:** jogos (traz da pasta de jogos e do RetroArch) e receitas com ingredientes e preparo.
 - **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir. Nos podcasts, episódios
   completos, velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes.
@@ -40,7 +44,7 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 - **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
 - **Exportar para PDF**, **atualizações** (automáticas, perguntando ou manuais) e escolha da versão no Windows.
 - **Atualizar pelo próprio aplicativo:** o celular e o Windows acham a versão nova aqui no GitHub, conferem a assinatura
-  e instalam. Depois de atualizar, a janela de **Novidades** mostra o que mudou, com imagens e animações curtas.
+  e instalam. No celular, a maioria das atualizações é leve (só o programa, sem instalar de novo). Depois de atualizar, a janela de **Novidades** mostra o que mudou, com imagens e animações curtas.
 - **Começo leve:** ao criar o diário, só o nome e as cores. Cada parte pergunta o que precisa na primeira visita.
 - **Celular pelo navegador (opcional):** acesso com senha, por um caminho privado do [Tailscale](https://tailscale.com).
 - **Aparência e Personalizar:** paletas (ou a sua, com 3 cores), letras, tamanhos, claro e escuro (ou pelo horário),
