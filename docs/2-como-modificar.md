@@ -162,11 +162,12 @@ Para o blog ligar sozinho com o computador, rode `./sempre-ligado.sh ligar`. Par
 **O jeito rápido:** `./app/lancar.sh 0.20` faz os passos abaixo de uma vez (confere, roda os testes, muda o número,
 monta o Windows e o celular assinados e guarda a versão no git) e para antes de publicar. Depois,
 `./app/lancar.sh 0.20 --publicar` envia ao GitHub, leva o código para a versão pública (sem nenhuma anotação) e põe o
-aplicativo na pasta do celular. `--ensaio` só confere se está tudo pronto. Antes, escreva a seção
+aplicativo na pasta do celular. `--ensaio` só confere se está tudo pronto. A conferência inclui o teste do aplicativo no
+celular simulado (uns 5 minutos; `SEM_CELULAR=1` pula). Antes, escreva a seção
 `## 0.20 (em preparo)` no `CHANGELOG.md` e as Novidades (passo 6).
 
 Regra das versões: a principal tem o número puro (**0.12**), a deste computador e do GitHub; o instalador do Windows é a
-versão de teste e leva um **W** no fim (**0.12W**); o aplicativo do celular leva um **A** (**0.20A**). Por dentro vale
+versão de teste e leva um **W** no fim (**0.12W**); o aplicativo do celular leva um **A** (**0.21A**). Por dentro vale
 sempre o número, que o Windows usa para saber se há atualização.
 
 1. Mude `"version"` em `package.json` (por exemplo, `0.12.0`). O `.0` do fim não aparece: a versão mostrada é `0.12`.
@@ -184,4 +185,7 @@ sempre o número, que o Windows usa para saber se há atualização.
    leve a versão para lá também.
 6. **Novidades:** antes de lançar, escreva os destaques em `novidades/novidades.json` e ponha as imagens em
    `novidades/midia/<versão>/` (WebP para imagens e WebM curtos, sem som, para as animações; poucos MB no total). Só
-   dados de exemplo nas imagens.
+   dados de exemplo nas imagens. Para gravar, use `node app/gravar-novidade.mjs`: ele liga um diário de exemplo só para
+   isso, abre a página no Chrome sem janela e grava. Exemplo, uma animação de 900×560 abrindo Estudos e clicando no
+   relógio: `node app/gravar-novidade.mjs novidades/midia/0.21/estudos.webm 900 560 /blog/estudos/ espera:500
+clica:.relogio button`. Os passos possíveis estão no começo do arquivo.

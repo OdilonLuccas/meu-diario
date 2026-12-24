@@ -73,6 +73,44 @@ modelo?.addEventListener("change", () => {
   folha.dispatchEvent(new Event("input", { bubbles: true }));
   folha.focus();
 });
+// Convite: com a folha em branco, até 3 modelos à mão logo acima dela (no fim de semana, o resumo da semana primeiro).
+// Some ao começar a escrever; "Não mostrar mais" vale para este aparelho.
+// (desligado em Ajustes › Lembretes, avisos e dicas: vale em todos os aparelhos)
+if (modelo && !folha.innerText.trim() && modelo.dataset.convite !== "nao") {
+  const lista = JSON.parse(modelo.dataset.modelos).map((m, i) => ({ ...m, i }));
+  const fimDeSemana = [0, 6].includes(new Date().getDay());
+  lista.sort((a, b) => fimDeSemana * (/semana/i.test(b.nome) - /semana/i.test(a.nome)));
+  const convite = document.createElement("div");
+  convite.className = "convite-modelos";
+  convite.innerHTML = `<span>Sem saber por onde começar? Use um modelo:</span>`;
+  for (const m of lista.slice(0, 3)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "leve";
+    b.textContent = m.nome;
+    b.addEventListener("click", () => {
+      modelo.value = String(m.i);
+      modelo.dispatchEvent(new Event("change"));
+    });
+    convite.append(b);
+  }
+  const nao = document.createElement("button");
+  nao.type = "button";
+  nao.className = "link nao-mostrar";
+  nao.textContent = "Não mostrar mais";
+  nao.addEventListener("click", () => {
+    fetch("/painel/avisos/salvar", { method: "POST", body: new URLSearchParams({ chave: "modelos", ligado: "nao" }) })
+      .then(() => {
+        convite.replaceChildren("Pronto: o convite não aparece mais. Volta em Ajustes › Lembretes, avisos e dicas.");
+        setTimeout(() => convite.remove(), 5000);
+      })
+      .catch(() => convite.remove());
+  });
+  convite.append(nao);
+  folha.before(convite);
+  const ver = () => (convite.hidden = !!folha.innerText.trim());
+  folha.addEventListener("input", ver);
+}
 // sem caixas do navegador: um aviso na própria página, e o segundo pedido troca
 let pediuTroca = 0;
 function confirmaTroca() {

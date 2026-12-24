@@ -30,12 +30,17 @@ pessoas/          o diário das outras pessoas; só neste computador
 lixeira/          o que foi apagado (só neste computador)
 app/              o aplicativo: ícones, ficha de instalação, aviso de "sem ligação" e o instalador do Linux
 app/assinar.mjs   assina um instalador para a atualização pelo GitHub (chave só no computador de quem lança)
+app/gravar-novidade.mjs  grava as imagens e animações das Novidades num diário de exemplo
+app/lancar.sh     lança uma versão (só no blog de quem lança)
+.github/workflows/testar.yml  na versão pública, roda o npm run testar a cada mudança (Node 20 e 22)
+testes/           npm run testar (testar.mjs) e o diário de exemplo (exemplo.mjs, com exemplo/*.json)
 novidades/        os destaques de cada versão (novidades.json) e as imagens e animações (midia/<versão>/)
 app/windows/      o instalador do Windows: instalador.nsi; montar-pacote.sh cria dist/MeuDiario-Instalador.exe
 app/android/      o aplicativo do celular: janela (Principal.java), serviço que liga o diário (Servico.java),
                   lembrete diário e das metas (Lembrete.java), entrega da versão nova ao instalador (Arquivos.java)
                   e o widget "Como foi hoje?" (Widget.java); res/xml/atalhos.xml são os atalhos do ícone;
-                  montar-apk.sh cria dist/MeuDiario-<versão>A.apk e dist/MeuDiario-Android.json
+                  montar-apk.sh cria dist/MeuDiario-<versão>A.apk, o pacote leve MeuDiario-<versão>A-programa-<base>.zip
+                  e dist/MeuDiario-Android.json
 
 config/
   endereco.js     endereço e porta
@@ -116,6 +121,8 @@ painel/
   nuvens.js       o botão "Conectar OneDrive/Google Drive/Dropbox" (autorização pelo rclone)
   copia-local.js  a cópia de todo dia neste computador (.estado/copias, as últimas 7) e o "Voltar para esta"
   tela-exportar.js  a página de exportar para PDF (usa a impressão do navegador)
+  tela-avisos.js    Lembretes, avisos e dicas: os interruptores (config/avisos.js; escolhas em site.avisos)
+  tela-livro.js     o Livro do ano (também pela impressão do navegador)
   relatorio.js    o relatório mensal de uso (dias com registro, sequência, palavras, metas, comparação)
   atualizacoes.js como procurar versões novas (automático, perguntar, manual) e qual versão usar (Windows)
   pacote.js       exportar e importar o arquivo .meudiario trancado; guardar e buscar em MeuDiario/exportacoes
@@ -224,8 +231,22 @@ bibliotecas de que dependem ganham nomes próprios (`libmd*.so`, ajustados com o
   SDK do Android e patchelf). A chave que assina o aplicativo fica em `~/.config/meu-diario/android`: **guarde uma
   cópia**, porque sem ela o celular não aceita a versão nova por cima e é preciso desinstalar (o que apaga o diário do
   celular).
+- **Testar:** `./app/android/testar-apk.sh` monta um APK de teste (em `dist/teste`, sem tocar no de verdade), liga o
+  celular simulado (AVD "teste") sem janela, instala do zero e confere o diário por dentro (`testes/celular.mjs`: criar
+  perfil, páginas, escrever, Estudos, lembrete, a atualização leve e a volta quando o pacote tem defeito) e as
+  notificações do lembrete. Leva uns 5 minutos; o `app/lancar.sh`
+  roda ele antes de lançar (`SEM_CELULAR=1` pula).
 - **No celular:** o programa vem em `assets/programa.zip` e é aberto em `files/diario` na primeira vez e a cada versão
-  nova. Só as pastas do programa são trocadas, como no Windows. O diário escuta só em `127.0.0.1:18090`, e a janela é
+  nova. Só as pastas do programa são trocadas, como no Windows.
+- **Atualização leve:** a "base" do aplicativo é a impressão digital (16 letras) do código Java, do manifesto e dos
+  recursos, gravada em `assets/base.txt` e passada ao diário em `MEUDIARIO_BASE`. Cada versão publica, além do APK, o
+  pacote `MeuDiario-<versão>A-programa-<base>.zip` (o mesmo programa.zip), assinado com a plataforma
+  `android-programa-<base>`. O `painel/github-versoes.js` baixa esse pacote quando a base é a mesma (senão, o APK) e
+  guarda em `.estado/versoes/<versão>.programa.zip`; a página chama `MeuDiarioApp.atualizarPrograma`, que grava o
+  pedido em `files/trocar-programa.txt` e religa o serviço. O `Servico.java` abre o pacote em `.estado/programa-novo`,
+  move o programa atual para `.estado/programa-anterior` e põe o novo no lugar (anotações e `.estado` não mudam; de
+  `_data` só os arquivos do programa). Se o novo não abrir, volta o anterior. Mudou algo em `app/android/java`,
+  `AndroidManifest.xml` ou `res`? A base muda e os celulares recebem o aplicativo inteiro. O diário escuta só em `127.0.0.1:18090`, e a janela é
   uma WebView que abre os links de fora no navegador.
 - No Android, `process.platform` é `android`: o programa esconde o Tailscale, o lembrete e a cópia no GitHub
   (`LINUX` e `ANDROID` em `painel/comum.js`) e troca "este computador" por "este celular" nas telas.

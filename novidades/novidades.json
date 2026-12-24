@@ -1,5 +1,66 @@
 [
   {
+    "versao": "0.21",
+    "data": "dezembro de 2026",
+    "titulo": "Estudos no celular e na agenda, Livro do ano, Ouvir e Fotos.",
+    "destaques": [
+      {
+        "titulo": "Lembretes de Estudos",
+        "texto": "No horário do Lembrete chegam as revisões do dia e a contagem da prova (todo dia na última semana). No celular funciona mesmo sem abrir o diário.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "Estudos na agenda",
+        "texto": "Cada prova tem \"Pôr na agenda do Google\", e as revisões vão para a agenda num arquivo para importar.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "Livro do ano",
+        "texto": "O ano inteiro num livrinho para salvar em PDF ou imprimir: capa, números, cada mês com textos e fotos, livros, filmes e metas.",
+        "midia": "0.21/livro.webp",
+        "descricao": "O começo do Livro do ano, com o ano em números"
+      },
+      {
+        "titulo": "Como me senti, mês a mês",
+        "texto": "Na Retrospectiva, um gráfico com os dias bons, no meio e difíceis de cada mês.",
+        "midia": "0.21/humor.webp",
+        "descricao": "Gráfico com uma barra por mês: dias difíceis à esquerda, bons à direita"
+      },
+      {
+        "titulo": "Fotos",
+        "texto": "Em Diário › Fotos, todas as fotos dos seus textos, mês a mês. Clicar abre o texto.",
+        "midia": "0.21/celular.webp",
+        "descricao": "A galeria de fotos no celular"
+      },
+      {
+        "titulo": "Um modelo para começar",
+        "texto": "Com a folha em branco, três modelos aparecem num clique acima dela.",
+        "midia": "0.21/modelos.webm",
+        "descricao": "Clicando em um modelo, o começo do texto aparece na folha"
+      },
+      {
+        "titulo": "Ouvir",
+        "texto": "Ao lado do Modo leitura, Ouvir lê o texto em voz alta.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "Atualizar o celular sem instalar",
+        "texto": "Das próximas versões em diante, a maioria das atualizações do celular é leve: o diário troca o programa em segundos, sem instalar o aplicativo de novo.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "Lembretes, avisos e dicas",
+        "texto": "Em Ajustes, um interruptor para cada lembrete, aviso e dica: ligue só o que ajuda você.",
+        "midia": "",
+        "descricao": ""
+      }
+    ]
+  },
+  {
     "versao": "0.20",
     "data": "dezembro de 2026",
     "titulo": "Atualizar pelo próprio aplicativo e estas Novidades, com imagens.",

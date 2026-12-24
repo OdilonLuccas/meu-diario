@@ -4,6 +4,27 @@ A versão principal tem o número puro (0.12); o instalador do Windows, de teste
 celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+## 0.21 (24/12/2026)
+
+- **Atualização leve no celular:** daqui para frente, quando só o programa do diário muda, o celular baixa uns 12 MB e
+  troca sozinho, sem instalar o aplicativo de novo (e volta para a versão anterior se a nova não abrir). Só mudanças na
+  base do aplicativo trazem o aplicativo inteiro.
+- **Lembretes, avisos e dicas:** uma tela em Ajustes com um interruptor para cada lembrete (escrever, estudos, metas),
+  aviso (versão nova, Novidades, relatório do mês, sincronização, retrospectiva) e dica (no canto, perguntas da primeira
+  vez, convite de modelos). Avisos e dicas valem em todos os aparelhos.
+- **Lembretes de Estudos:** no horário do Lembrete, aviso das revisões do dia e contagem da prova (60, 30 e 15 dias e
+  todo dia na última semana), no celular e no Linux. Em Ajustes › Lembrete dá para escolher escrever, estudos ou os dois.
+- **Estudos na agenda:** "Pôr na agenda do Google" em cada prova e "Levar para a agenda" (arquivo .ics com revisões e
+  provas, para importar no Google Agenda ou no celular).
+- **Livro do ano:** o ano inteiro num livrinho para salvar em PDF ou imprimir (capa, números, meses com textos e fotos,
+  livros, filmes e metas). Em Ajustes e na Retrospectiva.
+- **Ouvir:** botão ao lado do Modo leitura que lê o texto em voz alta (voz do Android no celular).
+- Testes automáticos na versão pública do GitHub a cada mudança, e o aplicativo do celular testado no celular simulado
+  antes de cada lançamento.
+- **Fotos:** em Diário › Fotos, todas as fotos dos textos, mês a mês; clicar abre o texto.
+- **Convite de modelos:** com a folha em branco, três modelos aparecem num clique acima dela.
+- **Como me senti, mês a mês:** gráfico na Retrospectiva com os dias bons, no meio e difíceis de cada mês.
+
 ## 0.20 (24/12/2026)
 
 - **Novidades com imagens:** depois de atualizar, uma janela mostra o que mudou, com imagens e animações. Também em

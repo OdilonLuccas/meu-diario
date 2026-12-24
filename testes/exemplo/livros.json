@@ -1,0 +1,82 @@
+[
+  {
+    "id": "exemplo-livro-1",
+    "titulo": "Dom Casmurro",
+    "autor": "Machado de Assis",
+    "situacao": "lido",
+    "nota": "5",
+    "terminado": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-livro-2",
+    "titulo": "O Cortiço",
+    "autor": "Aluísio Azevedo",
+    "situacao": "lido",
+    "nota": "4",
+    "terminado": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-livro-3",
+    "titulo": "Iracema",
+    "autor": "José de Alencar",
+    "situacao": "lido",
+    "nota": "3",
+    "terminado": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-livro-4",
+    "titulo": "Os Sertões",
+    "autor": "Euclides da Cunha",
+    "situacao": "quero ler",
+    "nota": "",
+    "terminado": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-livro-5",
+    "titulo": "Quincas Borba",
+    "autor": "Machado de Assis",
+    "situacao": "quero ler",
+    "nota": "",
+    "terminado": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-livro-6",
+    "titulo": "O Ateneu",
+    "autor": "Raul Pompeia",
+    "situacao": "quero ler",
+    "nota": "",
+    "terminado": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-livro-7",
+    "titulo": "A Moreninha",
+    "autor": "Joaquim Manuel de Macedo",
+    "situacao": "quero ler",
+    "nota": "",
+    "terminado": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-livro-8",
+    "titulo": "Memórias Póstumas de Brás Cubas",
+    "autor": "Machado de Assis",
+    "situacao": "lendo",
+    "nota": "",
+    "terminado": "",
+    "opiniao": "",
+    "resumo": ""
+  }
+]

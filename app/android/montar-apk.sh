@@ -37,7 +37,10 @@ rotulo="${versao%.0}A" # regra das versões: no celular, com A no fim (0.17A)
 IFS=. read -r v1 v2 v3 <<<"$versao"
 codigo=$((v1 * 1000000 + v2 * 1000 + v3))
 cache="$HOME/.cache/meu-diario/termux"
-mkdir -p "$cache" dist
+# o de teste (DEPURAR) fica em dist/teste: não apaga nem troca o aplicativo de verdade
+destino=dist
+[ -n "${DEPURAR:-}" ] && destino=dist/teste
+mkdir -p "$cache" "$destino"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -142,6 +145,11 @@ node --input-type=module -e '
 ' "$prog/inicio"
 mkdir -p "$tmp/apk/assets"
 (cd "$prog" && zip -q -r -X -9 "$tmp/apk/assets/programa.zip" .)
+# a base do aplicativo (janela, notificações, ponte com as páginas): a impressão digital do código Java, do manifesto e
+# dos recursos. O pacote leve (só o programa) serve para os celulares com a mesma base: troca sem instalar nada.
+base=$(git ls-files -co --exclude-standard app/android/java app/android/AndroidManifest.xml app/android/res | sort |
+  while read -r f; do printf '%s\n' "$f" && sha256sum <"$f"; done | sha256sum | cut -c1-16)
+printf '%s' "$base" >"$tmp/apk/assets/base.txt"
 
 # 3. o aplicativo: recursos, código Java, bibliotecas e programa
 "$BT/aapt2" compile --dir app/android/res -o "$tmp/res.zip"
@@ -154,7 +162,7 @@ mkdir -p "$tmp/gen" "$tmp/classes" "$tmp/dex"
 "$BT/d8" --release --min-api 29 --lib "$PLAT" --output "$tmp/dex" $(find "$tmp/classes" -name '*.class')
 cp "$tmp/base.apk" "$tmp/montado.apk"
 (cd "$tmp/dex" && zip -q -X "$tmp/montado.apk" classes.dex)
-(cd "$tmp/apk" && zip -q -r -X "$tmp/montado.apk" lib && zip -q -0 -X "$tmp/montado.apk" assets/programa.zip)
+(cd "$tmp/apk" && zip -q -r -X "$tmp/montado.apk" lib assets/base.txt && zip -q -0 -X "$tmp/montado.apk" assets/programa.zip)
 "$BT/zipalign" -f -P 16 4 "$tmp/montado.apk" "$tmp/alinhado.apk"
 
 # 4. a assinatura (a chave é criada na primeira vez)
@@ -168,14 +176,18 @@ if [ ! -f "$CHAVE/assinatura.jks" ]; then
   chmod 600 "$CHAVE/assinatura.jks"
   echo "Chave nova do aplicativo em $CHAVE (guarde uma cópia)."
 fi
-apk="$PWD/dist/MeuDiario-$rotulo.apk"
-rm -f dist/MeuDiario-*A.apk
+apk="$PWD/$destino/MeuDiario-$rotulo.apk"
+rm -f "$destino"/MeuDiario-*A.apk "$destino"/MeuDiario-*A-programa-*.zip*
 "$BT/apksigner" sign --ks "$CHAVE/assinatura.jks" --ks-pass "file:$CHAVE/senha.txt" \
   --ks-key-alias meudiario --out "$apk" "$tmp/alinhado.apk"
 rm -f "$apk.idsig"
-# para a sincronização levar a versão nova aos celulares (painel/sincronia.js, PROGRAMAS.android)
-printf '{"versao":"%s","rotulo":"%s","sha256":"%s","arquivo":"%s"}\n' "$versao" "$rotulo" \
+# para a sincronização levar a versão nova aos celulares (painel/sincronia.js, PROGRAMAS.android); o de teste, não
+[ -n "${DEPURAR:-}" ] || printf '{"versao":"%s","rotulo":"%s","sha256":"%s","arquivo":"%s"}\n' "$versao" "$rotulo" \
   "$(sha256sum "$apk" | cut -d" " -f1)" "MeuDiario-$rotulo.apk" >dist/MeuDiario-Android.json
 # a assinatura, para o aplicativo baixar a versão nova sozinho pelo GitHub (o teste com DEPURAR não é assinado)
 [ -n "${DEPURAR:-}" ] || node app/assinar.mjs "$apk" "$versao" android
-echo "Pronto: dist/MeuDiario-$rotulo.apk ($(du -h "$apk" | cut -f1))"
+# o pacote leve: o mesmo programa de dentro do aplicativo, para os celulares com esta base
+leve="$destino/MeuDiario-$rotulo-programa-$base.zip"
+cp "$tmp/apk/assets/programa.zip" "$leve"
+[ -n "${DEPURAR:-}" ] || node app/assinar.mjs "$leve" "$versao" "android-programa-$base"
+echo "Pronto: $destino/MeuDiario-$rotulo.apk ($(du -h "$apk" | cut -f1)) e o pacote leve ($(du -h "$leve" | cut -f1))"

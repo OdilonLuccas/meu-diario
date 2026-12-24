@@ -404,6 +404,26 @@ public class Principal extends Activity {
         }
 
         /** O botão Falar, ao escrever: o reconhecimento de voz do Android devolve o texto para a folha. */
+        /** Usa o pacote leve já baixado e conferido pelo diário: fecha o diário, troca o programa e abre de novo. */
+        @JavascriptInterface
+        public void atualizarPrograma(String nome) {
+            if (nome == null || !nome.matches("\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}\\.programa\\.zip")) return;
+            runOnUiThread(() -> {
+                if (!new java.io.File(getFilesDir(), "diario/.estado/versoes/" + nome).isFile()) return;
+                try (java.io.FileOutputStream o =
+                        new java.io.FileOutputStream(new java.io.File(getFilesDir(), Servico.PEDIDO_LEVE))) {
+                    o.write(nome.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                } catch (java.io.IOException e) {
+                    return;
+                }
+                pedida = "/painel/versoes?ok=atualizado";
+                Servico.estado = "preparando"; // a tela de espera não abre o diário velho enquanto ele fecha
+                stopService(new Intent(Principal.this, Servico.class));
+                voltarParaEspera();
+                mao.postDelayed(Principal.this::ligarServico, 1500);
+            });
+        }
+
         @JavascriptInterface
         public void ditar() {
             Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -421,6 +441,26 @@ public class Principal extends Activity {
             });
         }
 
+        /** Ouvir: lê o texto com a voz do Android (uma linha por vez, na fila) e avisa a página quando termina. */
+        @JavascriptInterface
+        public void ouvir(String texto) {
+            runOnUiThread(() -> {
+                if (voz == null) {
+                    voz = new android.speech.tts.TextToSpeech(Principal.this, estado -> {
+                        if (estado == android.speech.tts.TextToSpeech.SUCCESS) falar(texto);
+                        else fimDaFala();
+                    });
+                } else falar(texto);
+            });
+        }
+
+        @JavascriptInterface
+        public void pararDeOuvir() {
+            runOnUiThread(() -> {
+                if (voz != null) voz.stop();
+            });
+        }
+
         @JavascriptInterface
         public void imprimir() {
             runOnUiThread(() -> {
@@ -430,6 +470,44 @@ public class Principal extends Activity {
                         new PrintAttributes.Builder().build());
             });
         }
+    }
+
+    private android.speech.tts.TextToSpeech voz;
+
+    private void falar(String texto) {
+        voz.setLanguage(new java.util.Locale("pt", "BR"));
+        voz.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+            @Override
+            public void onStart(String id) {}
+
+            @Override
+            public void onDone(String id) {
+                if ("fim".equals(id)) fimDaFala();
+            }
+
+            @Override
+            public void onError(String id) {
+                fimDaFala();
+            }
+
+            @Override
+            public void onStop(String id, boolean interrompido) {
+                fimDaFala();
+            }
+        });
+        voz.stop();
+        String[] linhas = texto.split("\n");
+        int max = android.speech.tts.TextToSpeech.getMaxSpeechInputLength() - 1;
+        for (int i = 0; i < linhas.length; i++) {
+            String l = linhas[i].length() > max ? linhas[i].substring(0, max) : linhas[i];
+            voz.speak(l, android.speech.tts.TextToSpeech.QUEUE_ADD, null, i == linhas.length - 1 ? "fim" : "l" + i);
+        }
+    }
+
+    private void fimDaFala() {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.aoOuvir && aoOuvir()", null);
+        });
     }
 
     private String versao() {
@@ -466,6 +544,7 @@ public class Principal extends Activity {
     @Override
     protected void onDestroy() {
         mao.removeCallbacksAndMessages(null);
+        if (voz != null) voz.shutdown();
         if (web != null) {
             ((ViewGroup) web.getParent()).removeView(web);
             web.destroy();

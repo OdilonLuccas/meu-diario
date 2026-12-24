@@ -127,6 +127,8 @@ export const CHAVE_DA_PARTE = {
 export function cartaoConfigurar(parte, site, itens, extra = {}) {
   const p = PERGUNTAS[parte];
   if (!p || site?.configurado?.[parte] || (Array.isArray(itens) && itens.length)) return "";
+  if (site?.avisos?.primeiraVez === false) return ""; // desligado em Ajustes › Lembretes, avisos e dicas
+  const semCartoes = `<p class="sem-cartoes"><button class="link" name="acao" value="sem-cartoes" formnovalidate>Não mostrar estas perguntas em nenhuma parte</button></p>`;
   const desligar = CHAVE_DA_PARTE[parte]
     ? `<button class="leve" name="acao" value="desligar" formnovalidate>Não vou usar ${p.nome}</button>`
     : "";
@@ -135,6 +137,6 @@ export function cartaoConfigurar(parte, site, itens, extra = {}) {
 <p class="linha">${parte === "diario" ? "Para começar" : "Primeira vez aqui"}</p><h2 id="cfg-${parte}">${esc(p.titulo)}</h2><p>${esc(p.texto)}</p>
 ${p.corpo(site || {}, extra)}
 <div class="acoes"><button name="acao" value="pronto">Pronto</button><button class="leve" name="acao" value="depois" formnovalidate>Agora não</button>${desligar}</div>
-</form></section>`;
+${semCartoes}</form></section>`;
 }
 export { anoDaMeta };

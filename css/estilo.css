@@ -3368,8 +3368,10 @@ body:has(.ver-ano [value="humor"]:checked) .legenda-ano .so-humor {
   background-repeat: no-repeat;
 }
 /* Modo leitura nos textos */
-.botao-leitura {
+.botoes-leitura {
   float: right;
+  display: flex;
+  gap: 0.5rem;
   margin: 0 0 0.5rem 1rem;
 }
 html.leitura .menu,
@@ -3401,7 +3403,7 @@ html.leitura .caderno {
   font-size: 1.15em;
   line-height: 1.85;
 }
-html.leitura .botao-leitura {
+html.leitura .botoes-leitura {
   position: fixed;
   top: 0.75rem;
   right: 0.75rem;
@@ -3789,4 +3791,342 @@ html.leitura .botao-leitura {
   margin: 0;
   color: var(--suave);
   font-style: italic;
+}
+
+/* Livro do ano (painel/tela-livro.js) */
+.livro-ano {
+  max-width: 42rem;
+  margin: 2rem auto 0;
+  line-height: 1.65;
+}
+.livro-capa {
+  display: grid;
+  place-content: center;
+  min-height: 60vh;
+  text-align: center;
+  border-bottom: 1px solid var(--linha);
+}
+.livro-capa h1 {
+  margin: 0.2em 0;
+  font-size: clamp(4rem, 18vw, 9rem);
+  line-height: 1;
+}
+.livro-capa p {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.livro-capa .sub-capa {
+  margin-top: 1rem;
+  color: var(--suave);
+  font-size: 1rem;
+}
+.livro-numeros > ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.livro-numeros > ul li {
+  display: grid;
+  padding: 0.8rem;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  text-align: center;
+}
+.livro-numeros > ul li b {
+  font-size: 1.8rem;
+}
+.livro-sumario {
+  padding: 0;
+  list-style: none;
+}
+.livro-sumario li {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dotted var(--linha);
+}
+.livro-mes h2,
+.livro-lista h2,
+.livro-numeros h2 {
+  margin-top: 2.5rem;
+  font-size: 1.8rem;
+}
+.livro-frase {
+  margin: 0.6rem 0;
+}
+.livro-frase span,
+.livro-pagina .quando {
+  display: block;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+.livro-pagina {
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--linha);
+}
+.livro-pagina img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.livro-lista ul {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+.livro-lista li {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+.livro-lista.metas li {
+  grid-template-columns: 1fr;
+}
+.livro-lista img,
+.livro-lista .sem-capa {
+  width: 3.2rem;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--linha);
+}
+.livro-fim {
+  margin-top: 3rem;
+  color: var(--suave);
+  font-size: 0.85rem;
+  text-align: center;
+}
+@media print {
+  .livro-ano {
+    margin: 0;
+    max-width: none;
+    color: #000;
+  }
+  .livro-capa {
+    min-height: 90vh;
+    border: 0;
+    break-after: page;
+  }
+  .livro-numeros,
+  .livro-lista {
+    break-before: page;
+  }
+  .livro-mes {
+    break-before: page;
+  }
+  .livro-pagina,
+  .livro-lista li {
+    break-inside: avoid-page;
+  }
+}
+
+/* Como me senti, mês a mês (Retrospectiva): barras divergentes, centradas no "no meio" */
+.humor-meses {
+  --h-bom: light-dark(#257de0, #338ced);
+  --h-dificil: light-dark(#ec4647, #eb6263);
+  --h-meio: light-dark(#d4d4d4, #4a4a4a);
+}
+.legenda-humor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--suave);
+}
+.legenda-humor i {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.4rem;
+  border-radius: 3px;
+  vertical-align: -0.1rem;
+}
+.humor-meses i.bom {
+  background: var(--h-bom);
+}
+.humor-meses i.meio {
+  background: var(--h-meio);
+}
+.humor-meses i.dificil {
+  background: var(--h-dificil);
+}
+.barras-humor {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.barras-humor li {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+.barras-humor li:hover {
+  background: color-mix(in srgb, var(--tinta) 6%, transparent);
+}
+.barras-humor .mes {
+  color: var(--suave);
+}
+.barras-humor .lado {
+  display: flex;
+  gap: 2px;
+  height: 0.9rem;
+}
+.barras-humor .esq {
+  justify-content: flex-end;
+  padding-right: 1px;
+  border-right: 1px solid var(--suave);
+}
+.barras-humor .dir {
+  padding-left: 1px;
+}
+.barras-humor .lado i {
+  min-width: 2px;
+}
+.barras-humor .esq i:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.barras-humor .dir i:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.barras-humor .valor {
+  padding-left: 0.6rem;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}
+.tabela-humor {
+  margin-top: 0.8rem;
+  font-size: 0.85rem;
+}
+.tabela-humor table {
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+}
+.tabela-humor th,
+.tabela-humor td {
+  padding: 0.2rem 0.8rem 0.2rem 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Convite de modelos, com a folha em branco (painel/navegador/escrever.js) */
+.convite-modelos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--suave);
+}
+.convite-modelos button.leve {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta);
+  font:
+    500 0.85rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.convite-modelos button.leve:hover {
+  border-color: var(--link);
+  color: var(--link);
+}
+.convite-modelos .nao-mostrar {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--suave);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Fotos: a galeria do diário (paginas/fotos.njk) */
+.galeria-mes h2 {
+  margin-top: 2rem;
+}
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.galeria a {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--suave);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.galeria img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--linha);
+  transition: transform 0.2s;
+}
+.galeria a:hover img {
+  transform: scale(1.02);
+}
+.galeria span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .galeria {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+  .galeria span {
+    display: none;
+  }
+}
+
+/* Lembretes, avisos e dicas (painel/tela-avisos.js) e o "não mostrar" dos cartões de primeira vez */
+.configurar .sem-cartoes {
+  margin: 0.25rem 0 0;
+}
+.configurar .sem-cartoes button,
+.convite-modelos .nao-mostrar {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--suave);
+  font: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.opcoes-dicas {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+.opcoes-dicas p {
+  margin: 0;
+  font:
+    600 0.95rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.opcoes-dicas small {
+  color: var(--suave);
 }

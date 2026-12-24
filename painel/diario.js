@@ -11,7 +11,7 @@ import * as nuvens from "./nuvens.js";
 import { conferirSenhaDoDono, emailDe, entrar, limitar } from "./pessoas.js";
 import * as email from "./email.js";
 import * as sincronia from "./sincronia.js";
-import { agora, ANDROID, CODIGO, doAparelho, DONO, erro, esc, LINUX, lerCorpo, RAIZ } from "./comum.js";
+import { agora, ANDROID, CODIGO, doAparelho, DONO, erro, esc, LINUX, lerCorpo, lerDados, RAIZ } from "./comum.js";
 import { copiar } from "./copia.js";
 import { copiaDoDia, restaurarCopia } from "./copia-local.js";
 import {
@@ -23,6 +23,7 @@ import {
   salvarRedes,
   somarOuvido,
   marcarHabito,
+  listar,
 } from "./dados.js";
 import { restaurar } from "./lixeira.js";
 import { avisar, desligarLembrete, ligarLembrete } from "./lembrete.js";
@@ -33,6 +34,9 @@ import { paginaAparencia, paginaComecar } from "./tela-aparencia.js";
 import { paginaEscrever } from "./tela-escrever.js";
 import { paginaPersonalizar, salvarPersonalizar } from "./tela-personalizar.js";
 import { paginaExportar } from "./tela-exportar.js";
+import { paginaLivro } from "./tela-livro.js";
+import { paginaAvisos, salvarAvisos } from "./tela-avisos.js";
+import { ligado } from "../config/avisos.js";
 import { paginaCodigo, paginaPacote } from "./tela-pacote.js";
 import * as pacote from "./pacote.js";
 import * as atualizacoes from "./atualizacoes.js";
@@ -40,6 +44,7 @@ import * as github from "./github-versoes.js";
 import * as novidades from "./novidades.js";
 import { configurar, salvarComeco } from "./configurar.js";
 import { htmlNovidade } from "../config/novidades.js";
+import { icsDosEstudos } from "../config/estudos.js";
 import { randomUUID } from "node:crypto";
 import { mesPassado, paginaRelatorio, temRelatorio } from "./relatorio.js";
 import { imagemDoManual, paginaManual } from "./tela-manual.js";
@@ -49,7 +54,6 @@ import {
   paginaAjustes,
   paginaCelular,
   paginaCopia,
-  paginaLembrete,
   paginaLixeira,
   paginaProcurar,
   paginaSincronia,
@@ -83,9 +87,10 @@ const TELAS = {
   copia: paginaCopia,
   celular: paginaCelular,
   sincronia: paginaSincronia,
-  lembrete: paginaLembrete,
   manual: paginaManual,
   exportar: paginaExportar,
+  livro: paginaLivro,
+  notificacoes: paginaAvisos,
   relatorio: paginaRelatorio,
   pacote: paginaPacote,
   ajustes: paginaAjustes,
@@ -168,17 +173,24 @@ let desatualizada = false; // há tempo ouvido que a Retrospectiva ainda não mo
 // Os avisos que aparecem no canto do diário (js/dicas.js): só o que precisa da atenção da pessoa.
 async function avisos(noCelular) {
   // nos primeiros 7 dias do mês: o relatório do mês que passou (a página some com o aviso depois de vista)
-  const relatorio = +agora().slice(8, 10) <= 7 && (await temRelatorio(mesPassado())) ? mesPassado() : undefined;
-  const vistas = await novidades.paraMostrar(); // depois de atualizar: as Novidades da versão nova, uma vez
+  let relatorio = +agora().slice(8, 10) <= 7 && (await temRelatorio(mesPassado())) ? mesPassado() : undefined;
+  const site = await lerDados("site").catch(() => ({}));
+  const quer = (k) => ligado(site, k); // Ajustes › Lembretes, avisos e dicas
+  let vistas = await novidades.paraMostrar(); // depois de atualizar: as Novidades da versão nova, uma vez
+  if (vistas.length && !quer("novidades")) {
+    await novidades.marcarVista(); // desligado: conta como visto, para não acumular para quando ligar de novo
+    vistas = [];
+  }
+  if (!quer("relatorio")) relatorio = undefined;
   if (!DONO || noCelular) return { relatorio, novidades: vistas };
   const s = await sincronia.config(),
     perguntar = (await atualizacoes.preferencias()).modo === "perguntar",
-    pronta = perguntar && (await atualizacoes.novaParaOferecer()),
+    pronta = perguntar && ((await github.levePronto()) || (await atualizacoes.novaParaOferecer())),
     // no celular, a versão achada no GitHub ainda não baixada também é avisada (baixa quando a pessoa toca)
     achada = perguntar && !pronta && ANDROID && (await github.situacao()).encontrada;
-  const a = pronta || achada;
+  const a = quer("versao") && (pronta || achada);
   return {
-    sincronia: s.ligada && s.ultima && !s.ultima.ok,
+    sincronia: quer("sincronia") && s.ligada && s.ultima && !s.ultima.ok,
     atualizacao: a && {
       rotulo: sincronia.rotulo(a.versao),
       versao: a.versao,
@@ -302,14 +314,29 @@ async function outrosPedidos(caminho, req) {
       return `/painel/diario${id ? `?editar=${encodeURIComponent(id)}` : ""}`;
     }
     case "/painel/lembrete/ligar":
-      await ligarLembrete((await form()).get("hora") || "");
-      return "/painel/lembrete?ok=ligado";
+      {
+        const f = await form();
+        await ligarLembrete(f.get("hora") || "", {
+          escrever: f.has("escrever"),
+          estudos: f.has("estudos"),
+          metas: f.has("metas"),
+        });
+      }
+      return "/painel/notificacoes?ok=ligado#lembretes";
     case "/painel/lembrete/desligar":
       await desligarLembrete();
-      return "/painel/lembrete?ok=desligado";
+      return "/painel/notificacoes?ok=desligado#lembretes";
     case "/painel/lembrete/testar":
       avisar().catch((e) => console.error(e.message));
-      return "/painel/lembrete?ok=teste";
+      return "/painel/notificacoes?ok=teste#lembretes";
+    case "/painel/avisos/salvar": {
+      const f = await form();
+      await naFila(async () => {
+        await salvarAvisos(f);
+        await montar(); // a retrospectiva e os cartões de primeira vez estão nas páginas montadas
+      });
+      return f.has("chave") ? "/painel/notificacoes?ok=salvo" : "/painel/notificacoes?ok=salvo#avisos";
+    }
     case "/painel/celular/ligar":
       await celular.ligar();
       return "/painel/celular?ok=ligado";
@@ -527,6 +554,7 @@ const responde = async (req, res) => {
     if (url.pathname === "/painel/avisos") return json(await avisos(noCelular));
     if (url.pathname === "/painel/novidades/vista") return json({ ok: true });
     if (url.pathname === "/painel/novidades") return vai("/blog/novidades/");
+    if (url.pathname === "/painel/lembrete") return vai("/painel/notificacoes#lembretes"); // o endereço antigo
     if (url.pathname === "/painel/novidades/proxima.json") {
       const v = url.searchParams.get("versao") || "";
       const n = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v) && (await github.novidadesDaProxima(v));
@@ -541,6 +569,14 @@ const responde = async (req, res) => {
     }
     if (area === "painel") {
       if (!tipo) return vai("/painel/diario");
+      if (url.pathname === "/painel/estudos/agenda.ics")
+        return res
+          .writeHead(200, {
+            "Content-Type": "text/calendar; charset=utf-8",
+            "Content-Disposition": 'attachment; filename="estudos-meu-diario.ics"',
+            "Cache-Control": "no-store",
+          })
+          .end(icsDosEstudos(await listar("estudos"), agora().slice(0, 10)));
       if (url.pathname === "/painel/pacote/baixar") {
         const e = exportacao(url.searchParams.get("id"));
         return res

@@ -66,6 +66,8 @@ Clique em **Escrever no diário**. O texto já aparece na folha como vai ficar.
 
 - **Começar com um modelo:** ao lado da folha, escolha um modelo ("3 coisas boas", "Resumo da semana", "Plantão de
   hoje", "Como estou") e o começo do texto aparece na folha. Os modelos mudam em **Personalizar** › **Ao escrever**.
+  Com a folha em branco, três deles aparecem logo acima dela, num clique (no fim de semana, o resumo da semana vem
+  primeiro). **Não mostrar mais** tira o convite neste aparelho.
 - **Falar em vez de digitar:** clique no microfone e fale. No celular, abre a janela de voz do Android; no computador,
   funciona no Chrome e no Edge (o Firefox não tem). O que você falar entra onde está o cursor.
 - **Trancar com senha extra:** marque **Só abre com uma senha extra** e escreva a senha duas vezes. O texto é cifrado
@@ -80,6 +82,11 @@ Para mudar um texto, clique em **Editar** embaixo dele.
 Em **Personalizar** › **Hábitos do dia**, escreva seus hábitos, um por linha (por exemplo: "Beber 2 litros de água",
 "Estudar 1 bloco"). Eles viram caixinhas no início do diário. Marque quando fizer: aparecem os **dias seguidos** e a
 semana em tracinhos.
+
+## Fotos
+
+Em **Diário** › **Fotos**: todas as fotos que você pôs nos textos, mês a mês, das mais novas para as mais antigas.
+Clicar numa foto abre o texto dela. Fotos de rascunhos e de textos trancados ficam de fora.
 
 ## Meu ano
 
@@ -103,6 +110,10 @@ Em **Diário**, **Retrospectiva** resume cada mês e cada ano: textos, livros, f
 ouviu. Ela se preenche sozinha. Cada ano também traz os **destaques**: em quantos dias você escreveu, a maior sequência de
 dias seguidos, quantas palavras, o mês em que mais escreveu, as metas cumpridas e os preferidos do ano (favoritos e 5
 estrelas). De 15 de dezembro a 31 de janeiro, um cartão no início do diário avisa que a retrospectiva do ano está pronta.
+
+**Como me senti, mês a mês:** um gráfico com uma barra por mês. Cada dia em que você marcou sentimentos conta uma vez:
+**bom** (azul, para a direita), **difícil** (vermelho, para a esquerda) ou **no meio** (cinza, no centro). Parar o
+mouse numa barra mostra os números; **Ver em tabela** mostra tudo em números.
 
 ![Retrospectiva](manual-retrospectiva.png)
 
@@ -199,6 +210,10 @@ quiser) e as **provas** (com a data).
   fiz**: ponha as questões e os acertos e clique em **Guardar**. Pode também só anotar, sem o relógio.
 - **Revisões:** ao estudar um assunto, as revisões dele entram sozinhas para **amanhã, daqui a 7 e a 30 dias**. As do
   dia aparecem em **Revisar hoje**; clique em **Revisei** ao fazer.
+- **Na agenda:** cada prova tem **Pôr na agenda do Google**, que abre o Google Agenda com o evento pronto. Em
+  **Próximas revisões**, **Levar para a agenda** baixa um arquivo com as revisões e as provas: no Google Agenda,
+  **Configurações** › **Importar e exportar** › **Importar**; no celular, abra o arquivo e escolha a agenda. Importar de
+  novo atualiza, sem repetir. O diário não fica aberto na internet, então a agenda não se atualiza sozinha.
 - **Contagem até a prova:** a próxima prova aparece em destaque, com os dias que faltam, e também no topo do diário.
 - Cada matéria mostra as horas da semana e do total, a porcentagem de acertos e a meta da semana.
 
@@ -235,8 +250,8 @@ página inicial (até duas). Se não tiver ideia por onde começar, a página Me
 clique abre o formulário já preenchido, e dá para mudar tudo antes de salvar.
 
 Cada meta com números mostra um **gráfico** de como andou, mês a mês (ou semana a semana, nas curtas). Em **Me lembrar
-desta meta**, escolha **todo dia** ou **toda segunda-feira**: o aviso chega no horário do **Lembrete** (Ajustes ›
-Lembrete, que precisa estar ligado), no computador e no celular, com quanto falta.
+desta meta**, escolha **todo dia** ou **toda segunda-feira**: o aviso chega no horário dos **Lembretes** (Ajustes ›
+Lembretes, avisos e dicas, com **Metas** ligado), no computador e no celular, com quanto falta.
 
 A antiga meta de leitura virou uma meta comum: dá para mudar, pausar ou apagar como qualquer outra.
 
@@ -288,6 +303,9 @@ mudanças ainda não salvas).
 
 **Modo leitura:** ao abrir um texto, o botão **Modo leitura** deixa só o texto na tela, com letra maior e fundo de
 papel. O diário lembra a escolha neste aparelho.
+
+**Ouvir:** ao lado, **Ouvir** lê o texto em voz alta (**Parar** interrompe). No celular usa a voz do Android; no
+computador, a voz em português do navegador. Se o aparelho não tiver nenhuma voz em português, o botão não aparece.
 
 Desligar Biblioteca, Locadora, Discoteca, Fliperama, Receitas, Estudos, Metas ou Web tira a parte do menu (e o cartão dela do topo). Nada do que foi
 guardado nela é apagado: ligue de novo e tudo volta.
@@ -386,6 +404,14 @@ quando exportou** e o código de segurança. O diário deste perfil é trocado p
 qualquer um dos três, ou se alguém mexer no arquivo, ele não abre. Depois de 10 tentativas erradas, o diário espera 15
 minutos.
 
+## Livro do ano
+
+Em **Ajustes**, **Livro do ano** (ou o link em cada ano da **Retrospectiva**) junta o ano inteiro num livrinho: capa
+com o ano, **o ano em números** (dias escritos, palavras, livros, filmes, metas e o que mais sentiu), cada mês com as
+frases do Dia a dia e as Páginas do diário (com as fotos) e, no fim, os livros lidos, os filmes vistos e as metas
+cumpridas. Escolha o ano, clique em **Montar o livro** e depois em **Salvar como PDF**. Textos trancados e rascunhos
+ficam de fora.
+
 ## Exportar para PDF
 
 Em **Ajustes**, **Exportar para PDF**, escolha os meses e clique em **Mostrar os textos**. Depois, clique em **Salvar
@@ -393,13 +419,30 @@ como PDF** e, na janela que abrir, escolha **Salvar como PDF** em "Destino". Sai
 do mais antigo para o mais novo, sem o menu nem as cores da tela. Rascunhos só entram se você marcar **Incluir
 rascunhos**.
 
-## Lembrete
+## Lembretes, avisos e dicas
 
-Em **Ajustes**, **Lembrete** liga um aviso por dia, no horário que você escolher: na tela do computador (Linux) ou nas
-notificações do celular (aplicativo Android). Ele só aparece se você ainda não escreveu nada naquele dia, e clicar
-(ou tocar) nele abre o diário. **Testar agora** mostra como é. No celular, na primeira vez o Android pergunta se o Meu
-Diário pode mostrar notificações: toque em **Permitir**. O aviso continua valendo depois de desligar e ligar o celular;
-para poupar bateria, o Android pode atrasá-lo alguns minutos.
+Em **Ajustes**, **Lembretes, avisos e dicas** junta tudo o que o diário avisa ou sugere, com um interruptor para cada
+coisa. Ligue só o que ajuda você.
+
+**Lembretes** (no Linux e no aplicativo Android; valem para aquele aparelho): um aviso por dia, no horário que você
+escolher, na tela do computador ou nas notificações do celular. Clicar (ou tocar) nele abre o diário. Em **Lembrar
+de**, escolha:
+
+- **Escrever:** o "Como foi hoje?", só se o dia ainda não tiver nada escrito;
+- **Estudos:** as revisões do dia (com as atrasadas) e a contagem da prova: aos 60, 30 e 15 dias e, na última semana,
+  todo dia. Tocar no aviso abre os Estudos. No celular funciona mesmo sem abrir o diário por vários dias;
+- **Metas:** as metas com **Me lembrar** (escolhido em cada meta).
+
+**Desligar tudo** para os lembretes; **Testar agora** mostra como é. No celular, na primeira vez o Android pergunta se
+o Meu Diário pode mostrar notificações: toque em **Permitir**. O aviso continua valendo depois de desligar e ligar o
+celular; para poupar bateria, o Android pode atrasá-lo alguns minutos.
+
+**Avisos na tela** (valem em todos os aparelhos): versão nova, Novidades depois de atualizar, relatório do mês,
+problema na sincronização e o cartão da retrospectiva do ano.
+
+**Dicas** (também em todos os aparelhos): as dicas no canto da tela (**Sempre**, **Ao abrir** ou **Nunca**), as
+perguntas da primeira vez em cada parte e o convite de modelos ao escrever. Os botões **Não mostrar mais** desses
+cartões desligam aqui, e é aqui que eles voltam.
 
 ## Perfis
 
@@ -510,7 +553,7 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 GitHub (veja [Atualizações e versões](#atualizações-e-versões)). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.20A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.21A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o
@@ -564,8 +607,12 @@ principal desligado. Antes de guardar uma versão vinda do GitHub, o diário con
 alterado ou de outra pessoa é recusado.
 
 - **No Windows**, a versão nova é baixada sozinha e fica pronta para **Atualizar agora**.
-- **No celular**, o aviso diz que saiu uma versão nova. Toque em **Atualizar** e em **Baixar e atualizar** (o arquivo
-  tem uns 70 MB: sem Wi-Fi, ele usa o seu pacote de dados). Quando terminar, toque em **Atualizar agora**.
+- **No celular**, o aviso diz que saiu uma versão nova. Toque em **Atualizar** e em **Baixar e atualizar**. Quando
+  terminar, toque em **Atualizar agora**. Quase sempre a atualização é **leve** (uns 12 MB, só o programa do diário):
+  o diário fecha por alguns segundos, troca o programa e abre de novo, sem instalar nada. Se a versão nova não abrir,
+  o aplicativo volta sozinho para a anterior. Quando a versão muda também a base do aplicativo (notificações, voz,
+  permissões), vem o aplicativo inteiro (uns 70 MB: sem Wi-Fi, ele usa o seu pacote de dados) e o Android pede para
+  confirmar a instalação.
 
 No Windows, em **Ajustes**, **Atualizações e versões**, você escolhe **como procurar versões novas**:
 

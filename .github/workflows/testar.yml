@@ -1,0 +1,30 @@
+# Testes automáticos: a cada mudança, monta um diário de exemplo do zero e confere o principal (npm run testar).
+# Só roda na versão pública (meu-diario); no blog pessoal, rode à mão: npm run testar.
+name: Testar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    if: github.repository == 'OdilonLuccas/meu-diario'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run -s conferir
+      - run: npm run -s testar

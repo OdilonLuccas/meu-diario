@@ -8,8 +8,12 @@ import path from "node:path";
 import { CHAVE_PUBLICA, mensagemAssinada } from "../config/atualizar.js";
 
 const [arquivo, versao, plataforma] = process.argv.slice(2);
-if (!arquivo || !/^\d+\.\d+\.\d+$/.test(versao || "") || !["android", "win32"].includes(plataforma)) {
-  console.error("Uso: node app/assinar.mjs <arquivo> <versão 0.20.0> <android|win32>");
+if (
+  !arquivo ||
+  !/^\d+\.\d+\.\d+$/.test(versao || "") ||
+  !(["android", "win32"].includes(plataforma) || /^android-programa-[0-9a-f]{16}$/.test(plataforma || ""))
+) {
+  console.error("Uso: node app/assinar.mjs <arquivo> <versão 0.20.0> <android|win32|android-programa-<base>>");
   process.exit(2);
 }
 const caminho = path.join(os.homedir(), ".config/meu-diario/assinatura/chave.pem");

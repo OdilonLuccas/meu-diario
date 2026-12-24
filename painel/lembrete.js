@@ -1,6 +1,7 @@
 // O lembrete para escrever: um aviso por dia, no horário escolhido, só se o dia ainda não tiver nada escrito.
 // Quem chama este arquivo na hora certa é o systemd do Linux. No celular, é o próprio aplicativo (Lembrete.java):
-// ele lê .estado/lembrete.json ({ hora, ligado }) e olha a pasta posts.
+// ele lê .estado/lembrete.json ({ hora, ligado, escrever, estudos }) e olha a pasta posts.
+// Na mesma hora vêm os avisos das metas com "Me lembrar" e, se escolhido, os de Estudos (revisões e prova).
 import { execFile, spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -10,10 +11,12 @@ import { promisify } from "node:util";
 import { agora, erro, gravar, RAIZ } from "./comum.js";
 import { listar } from "./dados.js";
 import { progresso } from "../config/metas.js";
+import { lembretesDeEstudos } from "../config/estudos.js";
 
 const ESTADO = path.join(RAIZ, ".estado"),
   ESCOLHA = path.join(ESTADO, "lembrete.json"),
   METAS = path.join(ESTADO, "lembrar-metas.json"),
+  ESTUDOS = path.join(ESTADO, "lembrar-estudos.json"),
   UNIDADES = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "systemd/user"),
   TIMER = "meudiario-lembrete.timer";
 const roda = promisify(execFile);
@@ -25,20 +28,23 @@ const systemctl = (...a) =>
     throw erro(500, "Não consegui mudar o lembrete neste computador.");
   });
 
+// escrever e estudos: o que o aviso lembra (os dois, se nunca foi escolhido)
 export async function lerLembrete() {
-  const { hora = "20:00", ligado: noCelular } = await escolha();
-  if (ANDROID) return { hora, ligado: !!noCelular };
+  const { hora = "20:00", ligado: noCelular, escrever = true, estudos = true, metas = true } = await escolha();
+  if (ANDROID) return { hora, ligado: !!noCelular, escrever, estudos, metas };
   const ligado = await roda("systemctl", ["--user", "is-active", TIMER]).then(
     () => true,
     () => false,
   );
-  return { hora, ligado };
+  return { hora, ligado, escrever, estudos, metas };
 }
 
-export async function ligarLembrete(hora) {
+export async function ligarLembrete(hora, { escrever = true, estudos = true, metas = true } = {}) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) throw erro(400, "Escolha um horário.");
+  if (!escrever && !estudos && !metas)
+    throw erro(400, "Escolha pelo menos uma coisa para lembrar, ou use Desligar tudo.");
   await fs.mkdir(ESTADO, { recursive: true, mode: 0o700 });
-  if (ANDROID) return gravar(ESCOLHA, JSON.stringify({ hora, ligado: true }));
+  if (ANDROID) return gravar(ESCOLHA, JSON.stringify({ hora, ligado: true, escrever, estudos, metas }));
   await fs.mkdir(UNIDADES, { recursive: true });
   await gravar(
     path.join(UNIDADES, "meudiario-lembrete.service"),
@@ -52,7 +58,7 @@ export async function ligarLembrete(hora) {
   await systemctl("daemon-reload");
   await systemctl("enable", TIMER);
   await systemctl("restart", TIMER);
-  await gravar(ESCOLHA, JSON.stringify({ hora }));
+  await gravar(ESCOLHA, JSON.stringify({ hora, escrever, estudos, metas }));
 }
 export const desligarLembrete = async () =>
   ANDROID
@@ -84,6 +90,8 @@ export async function lembretesDeMetas() {
 export async function gravarLembretesDeMetas() {
   await fs.mkdir(ESTADO, { recursive: true, mode: 0o700 }); // num diário novo a pasta ainda não existe
   await gravar(METAS, JSON.stringify(await lembretesDeMetas().catch(() => [])));
+  const estudos = await listar("estudos").catch(() => []);
+  await gravar(ESTUDOS, JSON.stringify(lembretesDeEstudos(estudos, agora().slice(0, 10))));
 }
 
 // Mostra o aviso e espera o clique, por até 3 horas.
@@ -114,14 +122,21 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   // Se o computador ligou só no dia seguinte, o aviso de ontem não interessa mais.
   if (relogio.slice(0, 5) < hora) console.log("Ainda não é hora.");
   else {
+    const { escrever, estudos, metas } = await lerLembrete();
     // as metas com "Me lembrar" (todo dia, ou só às segundas)
     const segunda = new Date().getDay() === 1;
-    for (const m of await lembretesDeMetas().catch(() => []))
+    for (const m of metas ? await lembretesDeMetas().catch(() => []) : [])
       if (m.quando === "dia" || segunda)
         roda("notify-send", ["--app-name=Meu Diário", "--icon=emblem-default", `Meta: ${m.titulo}`, m.texto]).catch(
           () => {},
         );
-    if ((await listar("diario")).some((t) => t.data === hoje)) console.log("Hoje já tem algo escrito.");
+    if (estudos)
+      for (const e of lembretesDeEstudos(await listar("estudos").catch(() => []), hoje, 1))
+        roda("notify-send", ["--app-name=Meu Diário", "--icon=accessories-dictionary", e.titulo, e.texto]).catch(
+          () => {},
+        );
+    if (!escrever) console.log("Lembrete de escrever desligado.");
+    else if ((await listar("diario")).some((t) => t.data === hoje)) console.log("Hoje já tem algo escrito.");
     else await avisar();
   }
 }

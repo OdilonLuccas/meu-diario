@@ -107,3 +107,133 @@ export function lerSessao(form, materia, hoje) {
   if (assunto && min) for (const d of REVISOES) revisoes.push({ assunto, data: somaDias(hoje, d) });
   return { sessao, revisoes };
 }
+
+// Os avisos de Estudos dos próximos dias, já prontos: o aplicativo do celular (Lembrete.java) e o lembrete do Linux só
+// leem o do dia, mesmo que o diário fique dias sem abrir. [{ data, titulo, texto }], no máximo 2 por dia.
+const MARCOS = [60, 30, 15]; // fora da última semana, a contagem da prova só avisa nestes dias
+export function lembretesDeEstudos(itens, hoje, dias = 60) {
+  const lista = Array.isArray(itens) ? itens : [];
+  const revisoes = lista
+    .filter((i) => i.formato !== "prova")
+    .flatMap((m) => (m.revisoes || []).filter((r) => !r.feita).map((r) => ({ ...r, materia: m.titulo })));
+  const provas = lista.filter((i) => i.formato === "prova" && /^\d{4}-\d\d-\d\d$/.test(i.data || ""));
+  const avisos = [];
+  for (let n = 0; n < dias; n++) {
+    const d = somaDias(hoje, n);
+    const doDia = revisoes.filter((r) => r.data <= d);
+    if (doDia.length) {
+      const atrasadas = doDia.filter((r) => r.data < d).length;
+      const nomes = doDia.slice(0, 3).map((r) => `${r.materia}: ${r.assunto}`);
+      avisos.push({
+        data: d,
+        titulo: `Estudos: ${doDia.length === 1 ? "1 revisão" : doDia.length + " revisões"} para hoje`,
+        texto: (
+          nomes.join("; ") +
+          (doDia.length > 3 ? ` e mais ${doDia.length - 3}` : "") +
+          (atrasadas ? ` (${atrasadas === 1 ? "1 atrasada" : atrasadas + " atrasadas"})` : "")
+        ).slice(0, 200),
+      });
+    }
+    const prova = provas
+      .map((p) => ({ ...p, faltam: diasEntre(d, p.data) }))
+      .filter((p) => p.faltam >= 0 && (p.faltam <= 7 || MARCOS.includes(p.faltam)))
+      .sort((a, b) => a.faltam - b.faltam)[0];
+    if (prova)
+      avisos.push({
+        data: d,
+        titulo:
+          prova.faltam === 0
+            ? `Hoje é a prova: ${prova.titulo}`
+            : `${prova.titulo}: ${prova.faltam === 1 ? "amanhã" : `faltam ${prova.faltam} dias`}`,
+        texto:
+          prova.faltam === 0
+            ? "Boa prova! Respire fundo e confie no que estudou."
+            : prova.faltam <= 7
+              ? "Hora de revisar o que mais cai e descansar bem."
+              : "Ainda dá tempo: um bloco de estudo hoje já ajuda.",
+      });
+  }
+  return avisos;
+}
+
+// Levar para a agenda (Google Agenda e qualquer outra): a prova por um link que abre o Google com o evento preenchido;
+// as revisões e provas juntas num arquivo .ics (importar uma vez; importar de novo atualiza, pelo mesmo UID).
+const semTracos = (d) => d.replaceAll("-", "");
+export function linkAgendaGoogle(prova) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(prova?.data || "")) return "";
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `Prova: ${prova.titulo}`,
+    dates: `${semTracos(prova.data)}/${semTracos(somaDias(prova.data, 1))}`,
+    details: [prova.banca && `Banca: ${prova.banca}`, prova.link && `Edital: ${prova.link}`, "Anotado no Meu Diário."]
+      .filter(Boolean)
+      .join("\n"),
+  });
+  return "https://calendar.google.com/calendar/render?" + q;
+}
+const textoIcs = (t) =>
+  String(t || "")
+    .replace(/[\\;,]/g, (c) => "\\" + c)
+    .replace(/\r?\n/g, "\\n")
+    .slice(0, 300);
+// linhas de no máximo 75 bytes, como pede o formato (as seguintes começam com espaço)
+const dobrar = (linha) => {
+  const b = Buffer.from(linha);
+  if (b.length <= 75) return linha;
+  const partes = [];
+  let i = 0;
+  while (i < b.length) {
+    let fim = Math.min(b.length, i + (i ? 74 : 75));
+    while (fim < b.length && (b[fim] & 0xc0) === 0x80) fim--; // não corta uma letra acentuada no meio
+    partes.push(b.subarray(i, fim).toString());
+    i = fim;
+  }
+  return partes.join("\r\n ");
+};
+export function icsDosEstudos(itens, hoje, agoraUtc = new Date()) {
+  const lista = Array.isArray(itens) ? itens : [];
+  const carimbo = agoraUtc.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const evento = (uid, data, titulo, texto) => [
+    "BEGIN:VEVENT",
+    `UID:${uid}@meudiario`,
+    `DTSTAMP:${carimbo}`,
+    `DTSTART;VALUE=DATE:${semTracos(data)}`,
+    `DTEND;VALUE=DATE:${semTracos(somaDias(data, 1))}`,
+    `SUMMARY:${textoIcs(titulo)}`,
+    texto ? `DESCRIPTION:${textoIcs(texto)}` : "",
+    "TRANSP:TRANSPARENT",
+    "END:VEVENT",
+  ];
+  const eventos = [];
+  for (const p of lista.filter((i) => i.formato === "prova" && /^\d{4}-\d\d-\d\d$/.test(i.data || "")))
+    if (p.data >= hoje)
+      eventos.push(
+        ...evento(`prova-${p.id}`, p.data, `Prova: ${p.titulo}`, [p.banca, p.link].filter(Boolean).join(" · ")),
+      );
+  for (const m of lista.filter((i) => i.formato !== "prova"))
+    for (const r of (m.revisoes || []).filter((r) => !r.feita && r.data >= hoje && /^\d{4}-\d\d-\d\d$/.test(r.data)))
+      eventos.push(
+        ...evento(
+          `revisao-${m.id}-${semTracos(r.data)}-${Buffer.from(r.assunto || "")
+            .toString("hex")
+            .slice(0, 40)}`,
+          r.data,
+          `Revisar: ${r.assunto} (${m.titulo})`,
+          "Revisão espaçada do Meu Diário.",
+        ),
+      );
+  return (
+    [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Meu Diario//Estudos//PT",
+      "CALSCALE:GREGORIAN",
+      "X-WR-CALNAME:Estudos (Meu Diário)",
+      ...eventos,
+      "END:VCALENDAR",
+    ]
+      .filter(Boolean)
+      .map(dobrar)
+      .join("\r\n") + "\r\n"
+  );
+}

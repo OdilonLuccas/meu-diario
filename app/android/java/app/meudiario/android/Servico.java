@@ -52,6 +52,12 @@ public class Servico extends Service {
         "painel", "js", "css", "config", "_includes", "paginas", "app", "docs", "node_modules", "tls"
     };
 
+    /** As pastas e arquivos que nunca são trocados por um pacote leve (as anotações e o estado). */
+    private static final java.util.Set<String> DA_PESSOA = new java.util.HashSet<>(
+            java.util.Arrays.asList("_data", "posts", "capas", "fotos", "pessoas", ".estado", "inicio"));
+    /** O pacote leve que a página pediu para usar (atualizarPrograma): files/trocar-programa.txt tem o nome. */
+    static final String PEDIDO_LEVE = "trocar-programa.txt";
+
     private volatile Process node;
     private ConnectivityManager.NetworkCallback rede;
     private volatile boolean parando = false;
@@ -177,12 +183,24 @@ public class Servico extends Service {
             detalhe = "Não consegui preparar o diário: " + e.getMessage();
             return;
         }
+        // um pacote leve pedido: troca o programa (o anterior fica guardado até o novo abrir)
+        boolean testando = false;
+        try {
+            testando = trocarPrograma(casa);
+        } catch (Exception e) {
+            Log.e(TAG, "pacote leve", e);
+            voltarPrograma(casa);
+        }
         int quedas = 0;
         while (!parando) {
             long inicio = System.currentTimeMillis();
             try {
                 ligar(casa);
                 esperarPorta();
+                if (testando) { // o programa novo abriu: o anterior não precisa mais ficar guardado
+                    testando = false;
+                    apagar(new File(casa, ".estado/programa-anterior"));
+                }
                 estado = "pronto";
                 int saida = node.waitFor();
                 if (parando) return;
@@ -194,6 +212,12 @@ public class Servico extends Service {
                 detalhe = e.getMessage();
             }
             if (node != null) node.destroyForcibly();
+            if (testando) { // o programa novo não abriu: volta para o anterior e tenta de novo
+                testando = false;
+                voltarPrograma(casa);
+                quedas = 0;
+                continue;
+            }
             if (System.currentTimeMillis() - inicio > 60_000) quedas = 0;
             if (++quedas > 3) {
                 estado = "erro";
@@ -228,6 +252,7 @@ public class Servico extends Service {
         env.put("TMPDIR", tmp.getAbsolutePath());
         env.put("BLOG_PORTA", String.valueOf(PORTA));
         env.put("MEUDIARIO_RCLONE", libs + "/libmdrclone.so");
+        env.put("MEUDIARIO_BASE", base());
         env.put("SSL_CERT_FILE", new File(casa, "tls/cert.pem").getAbsolutePath());
         env.put("OPENSSL_CONF", new File(casa, "tls/openssl.cnf").getAbsolutePath());
         env.put("NODE_OPTIONS", "--max-old-space-size=384");
@@ -290,6 +315,109 @@ public class Servico extends Service {
         try (OutputStream o = new FileOutputStream(marca)) {
             o.write(esta.getBytes(StandardCharsets.UTF_8));
         }
+    }
+
+    /** A impressão digital da base deste aplicativo (assets/base.txt): diz quais pacotes leves servem para ele. */
+    private String base() {
+        try (java.io.InputStream i = getAssets().open("base.txt")) {
+            byte[] b = new byte[64];
+            int n = i.read(b);
+            String s = n > 0 ? new String(b, 0, n, StandardCharsets.UTF_8).trim() : "";
+            return s.matches("[0-9a-f]{16}") ? s : "";
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    /* ---------- o pacote leve: só o programa, baixado e conferido pelo diário ---------- */
+    /** Troca o programa pelo do pacote leve pedido. Devolve true se trocou (falta ver se o novo abre). */
+    private boolean trocarPrograma(File casa) throws Exception {
+        File pedido = new File(getFilesDir(), PEDIDO_LEVE);
+        if (!pedido.exists()) return false;
+        String nome = new String(Files.readAllBytes(pedido.toPath()), StandardCharsets.UTF_8).trim();
+        pedido.delete();
+        if (!nome.matches("\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}\\.programa\\.zip")) return false;
+        File zip = new File(casa, ".estado/versoes/" + nome);
+        if (!zip.isFile()) return false;
+        estado = "preparando";
+        File novo = new File(casa, ".estado/programa-novo"), anterior = new File(casa, ".estado/programa-anterior");
+        apagar(novo);
+        apagar(anterior);
+        novo.mkdirs();
+        String raiz = novo.getCanonicalPath() + File.separator;
+        byte[] buf = new byte[64 * 1024];
+        try (ZipInputStream z = new ZipInputStream(new java.io.FileInputStream(zip))) {
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                String n = e.getName();
+                if (n.startsWith("inicio/")) continue; // o diário vazio é só da primeira vez
+                File f = new File(novo, n);
+                if (!f.getCanonicalPath().startsWith(raiz)) throw new IOException("Arquivo fora do lugar: " + n);
+                if (e.isDirectory()) {
+                    f.mkdirs();
+                    continue;
+                }
+                f.getParentFile().mkdirs();
+                try (OutputStream o = new FileOutputStream(f)) {
+                    for (int k; (k = z.read(buf)) > 0; ) o.write(buf, 0, k);
+                }
+            }
+        }
+        if (!new File(novo, "painel/servidor.js").isFile() || !new File(novo, "package.json").isFile())
+            throw new IOException("O pacote não tem o programa do diário.");
+        // troca de lugar: o atual vai para programa-anterior, o novo entra (as anotações não mudam)
+        anterior.mkdirs();
+        String[] nomes = novo.list();
+        if (nomes != null)
+            for (String n : nomes) {
+                if (DA_PESSOA.contains(n)) {
+                    if (n.equals("_data")) copiarDados(new File(novo, n), new File(casa, n), new File(anterior, n));
+                    continue;
+                }
+                File atual = new File(casa, n);
+                if (atual.exists() && !atual.renameTo(new File(anterior, n))) throw new IOException("Não consegui mover " + n);
+                if (!new File(novo, n).renameTo(atual)) throw new IOException("Não consegui pôr " + n);
+            }
+        apagar(novo);
+        zip.delete();
+        return true;
+    }
+
+    /** Os arquivos do programa que ficam em _data (como niveis.json): troca um a um, guardando o atual. */
+    private static void copiarDados(File de, File para, File guarda) throws IOException {
+        File[] fs = de.listFiles();
+        if (fs == null) return;
+        guarda.mkdirs();
+        for (File f : fs) {
+            if (!f.isFile()) continue;
+            File atual = new File(para, f.getName());
+            if (atual.exists()) Files.copy(atual.toPath(), new File(guarda, f.getName()).toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(f.toPath(), atual.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    /** O programa novo não abriu (ou a troca parou no meio): põe de volta o que estava guardado. */
+    private void voltarPrograma(File casa) {
+        File anterior = new File(casa, ".estado/programa-anterior");
+        String[] nomes = anterior.list();
+        if (nomes == null) return;
+        Log.w(TAG, "o programa novo não abriu: voltando para o anterior");
+        for (String n : nomes) {
+            File guardado = new File(anterior, n), atual = new File(casa, n);
+            if (n.equals("_data")) {
+                try {
+                    copiarDados(guardado, atual, new File(getCacheDir(), "lixo"));
+                } catch (IOException e) {
+                    Log.e(TAG, "voltar _data", e);
+                }
+                continue;
+            }
+            apagar(atual);
+            guardado.renameTo(atual);
+        }
+        apagar(anterior);
+        apagar(new File(casa, ".estado/programa-novo"));
+        detalhe = "";
     }
 
     private static void apagar(File f) {

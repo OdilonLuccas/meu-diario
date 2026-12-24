@@ -2,14 +2,24 @@
 // versões do GitHub (config/atualizar.js), baixa o instalador do aparelho e confere a assinatura antes de guardar.
 // Junto, traz as Novidades dessa versão (textos, imagens e animações) para o aviso mostrar o que mudou.
 //   Windows: procura e baixa sozinho (fica pronto para "Atualizar agora" ou para o modo automático).
-//   Celular: só procura; o aplicativo tem uns 70 MB, então baixa quando a pessoa toca em "Baixar e atualizar".
+//   Celular: só procura; baixa quando a pessoa toca em "Baixar e atualizar". Se a base do aplicativo instalado for a
+//   mesma da versão nova (MEUDIARIO_BASE, que o aplicativo passa), baixa só o pacote leve (o programa, uns 12 MB), que
+//   o aplicativo troca sozinho, sem instalar nada; senão, o aplicativo inteiro (uns 70 MB).
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { CHAVE_PUBLICA, mensagemAssinada, NOME_NO_GITHUB, REPOSITORIO } from "../config/atualizar.js";
+import {
+  BASE_ANDROID,
+  CHAVE_PUBLICA,
+  mensagemAssinada,
+  NOME_LEVE,
+  NOME_NO_GITHUB,
+  PLATAFORMA_LEVE,
+  REPOSITORIO,
+} from "../config/atualizar.js";
 import { daVersao, limparNovidade, TIPO_MIDIA, versaoDaEtiqueta } from "../config/novidades.js";
 import { CODIGO, erro, gravar, trocarNome } from "./comum.js";
 import { maisNova, PASTA_VERSOES, rotulo, versaoInstalada, versoesGuardadas } from "./sincronia.js";
@@ -22,6 +32,11 @@ const ESTADO = path.join(CODIGO, ".estado"),
   MAXIMO = 300e6, // o instalador
   MAXIMO_MIDIA = 15e6, // cada imagem ou animação das Novidades
   CABECALHO = { "user-agent": "MeuDiario", accept: "application/vnd.github+json" };
+// a impressão digital da base deste aplicativo do celular (vazia fora dele ou nos aplicativos antigos)
+const BASE =
+  PLATAFORMA === "android" && BASE_ANDROID.test(process.env.MEUDIARIO_BASE || "") ? process.env.MEUDIARIO_BASE : "";
+const LEVE = ".programa.zip"; // o pacote leve baixado: .estado/versoes/<versão>.programa.zip
+const arquivoDe = (v) => path.join(PASTA_VERSOES, `${v.versao}${v.leve ? LEVE : EXT}`);
 const ler = async () => JSON.parse(await fs.readFile(ARQUIVO, "utf8").catch(() => "{}"));
 const salvar = async (e) => {
   await fs.mkdir(ESTADO, { recursive: true, mode: 0o700 });
@@ -35,7 +50,10 @@ export async function situacao() {
     instalada = await versaoInstalada();
   // uma versão encontrada que já foi instalada (ou ficou velha) não vale mais
   if (e.encontrada && !maisNova(e.encontrada.versao, instalada)) e.encontrada = null;
-  if (e.encontrada) e.encontrada.guardada = (await versoesGuardadas()).some((v) => v.versao === e.encontrada.versao);
+  if (e.encontrada)
+    e.encontrada.guardada = e.encontrada.leve
+      ? !!(await fs.stat(arquivoDe(e.encontrada)).catch(() => null))
+      : (await versoesGuardadas()).some((v) => v.versao === e.encontrada.versao);
   if (e.baixando && Date.now() - e.baixando.desde > 30 * 60_000) e.baixando = null; // ficou pela metade
   return e;
 }
@@ -56,8 +74,10 @@ export async function procurar({ baixarJa = PLATAFORMA === "win32" } = {}) {
       await salvar(e);
       return null;
     }
-    const nome = NOME_NO_GITHUB[PLATAFORMA](rotulo(versao, "")),
-      achar = (n) => (rel.assets || []).find((a) => a.name === n);
+    const achar = (n) => (rel.assets || []).find((a) => a.name === n);
+    // no celular, o pacote leve primeiro (se a base for a mesma); senão, o instalador inteiro
+    const leve = BASE && achar(NOME_LEVE(rotulo(versao, ""), BASE));
+    const nome = leve ? leve.name : NOME_NO_GITHUB[PLATAFORMA](rotulo(versao, ""));
     const prog = achar(nome),
       ass = achar(nome + ".assinatura");
     if (!prog || !ass || !/^https:\/\//.test(prog.browser_download_url)) {
@@ -72,6 +92,7 @@ export async function procurar({ baixarJa = PLATAFORMA === "win32" } = {}) {
       url: prog.browser_download_url,
       assinatura: ass.browser_download_url,
       pagina: rel.html_url,
+      ...(leve ? { leve: true } : {}),
     };
     await salvar(e);
     await guardarNovidades(versao).catch((x) => console.error("Novidades:", x.message));
@@ -96,8 +117,8 @@ async function baixa() {
   if (!v) throw erro(404, "Não há versão nova para baixar.");
   if (v.guardada) return v;
   if (!(v.tamanho > 0) || v.tamanho > MAXIMO) throw erro(400, "O arquivo da versão nova tem um tamanho estranho.");
-  await salvar({ ...e, baixando: { desde: Date.now(), versao: v.versao, tamanho: v.tamanho } });
-  const temp = path.join(PASTA_VERSOES, `${v.versao}${EXT}.baixando`);
+  await salvar({ ...e, baixando: { desde: Date.now(), versao: v.versao, tamanho: v.tamanho, leve: !!v.leve } });
+  const temp = arquivoDe(v) + ".baixando";
   try {
     const ra = await pedir(v.assinatura);
     const assinatura = Buffer.from((await ra.text()).trim().slice(0, 200), "base64");
@@ -120,12 +141,12 @@ async function baixa() {
     const sha = hash.digest("hex");
     const ok = verify(
       null,
-      Buffer.from(mensagemAssinada(v.versao, PLATAFORMA, sha)),
+      Buffer.from(mensagemAssinada(v.versao, v.leve ? PLATAFORMA_LEVE(BASE) : PLATAFORMA, sha)),
       createPublicKey(CHAVE_PUBLICA),
       assinatura,
     );
     if (!ok) throw new Error("a assinatura não confere: o arquivo não é do Meu Diário");
-    await trocarNome(temp, path.join(PASTA_VERSOES, `${v.versao}${EXT}`));
+    await trocarNome(temp, arquivoDe(v));
     await salvar({ ...(await ler()), baixando: null, erro: null });
     return v;
   } catch (x) {
@@ -135,6 +156,25 @@ async function baixa() {
     throw erro(502, msg);
   }
 }
+
+/* ---------- o pacote leve do celular ---------- */
+
+// O pacote leve já baixado e conferido, mais novo que a versão em uso: { versao, nome } ou null. Os velhos são apagados.
+export async function levePronto() {
+  if (!BASE) return null;
+  const instalada = await versaoInstalada();
+  let melhor = null;
+  for (const n of await fs.readdir(PASTA_VERSOES).catch(() => [])) {
+    const v = n.endsWith(LEVE) && n.slice(0, -LEVE.length);
+    if (!v || !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v)) continue;
+    if (!maisNova(v, instalada)) await fs.rm(path.join(PASTA_VERSOES, n), { force: true });
+    else if (!melhor || maisNova(v, melhor.versao)) melhor = { versao: v, nome: n };
+  }
+  return melhor;
+}
+// Quanto já baixou da versão que está baixando (para a barra de progresso)
+export const baixado = async (b) =>
+  (await fs.stat(arquivoDe({ versao: b.versao, leve: b.leve }) + ".baixando").catch(() => null))?.size || 0;
 
 /* ---------- as Novidades da próxima versão (para o aviso mostrar o que mudou) ---------- */
 

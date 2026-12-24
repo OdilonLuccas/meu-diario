@@ -9,7 +9,7 @@ import { fontes, rede } from "./config/redes.js";
 import { retrospectiva } from "./config/retrospectiva.js";
 import { linhaDoTempo, progresso, sugestoes } from "./config/metas.js";
 import { horas } from "./config/tempo-redes.js";
-import { BLOCOS, resumoDosEstudos } from "./config/estudos.js";
+import { BLOCOS, linkAgendaGoogle, resumoDosEstudos } from "./config/estudos.js";
 import { mapaDoAno } from "./config/ano.js";
 import { habitosDoDia } from "./config/habitos.js";
 import { cssDasCategorias, cssDoDiario, daCategoria, doDiario, ideiaDoDia, ordenar } from "./config/personalizar.js";
@@ -98,6 +98,20 @@ export default function (cfg) {
     habitosDoDia(doDiario(site).habitos, habitos, new Date().toLocaleString("sv-SE").slice(0, 10)),
   );
   // Meu ano: os dias escritos (sem rascunhos), por quanto escrevi e por como me senti
+  // Fotos: todas as fotos dos textos (menos rascunhos e trancados), por mês, as mais novas primeiro
+  cfg.addFilter("fotosDoDiario", (posts) => {
+    const meses = new Map();
+    for (const p of posts) {
+      if (onde(p) === "rascunho" || p.data.trancado === true) continue;
+      const data = p.date.toISOString().slice(0, 10);
+      for (const [, alt, src] of String(p.rawInput || "").matchAll(/!\[([^\]]*)\]\((\/fotos\/[^)\s]+)\)/g)) {
+        const mes = data.slice(0, 7);
+        if (!meses.has(mes)) meses.set(mes, []);
+        meses.get(mes).push({ src, alt, data, url: p.url, titulo: p.data.title || "" });
+      }
+    }
+    return [...meses].map(([mes, fotos]) => ({ mes, fotos }));
+  });
   cfg.addFilter("mapaDoAno", (posts) =>
     mapaDoAno(
       posts
@@ -150,6 +164,7 @@ export default function (cfg) {
   );
   cfg.addFilter("favoritos", (l) => l.filter((m) => m.nivel === "favorito"));
   cfg.addFilter("juntar", (l) => l.filter(Boolean).join(", "));
+  cfg.addFilter("agendaGoogle", linkAgendaGoogle);
   cfg.addFilter("virgulas", (t) =>
     [
       ...new Set(
@@ -289,6 +304,10 @@ export default function (cfg) {
   cfg.addFilter("metasNoTopo", (metas) =>
     (metas || []).filter((m) => m.inicio && m.situacao !== "concluída").slice(0, 2),
   );
+  cfg.addFilter("textoMes", (t) => {
+    const s = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(t));
+    return s[0].toUpperCase() + s.slice(1);
+  });
   cfg.addFilter("textoData", (t) =>
     new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(t)),
   );

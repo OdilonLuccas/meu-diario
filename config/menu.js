@@ -25,6 +25,7 @@ export const GRUPOS_AJUSTES = [
     [
       ["relatorio", "Relatório do mês", "Como foi o seu hábito no mês, comparado com o anterior."],
       ["exportar", "Exportar para PDF", "Os textos de um período num arquivo para guardar ou imprimir."],
+      ["livro", "Livro do ano", "O ano inteiro num livrinho com capa, números, textos, fotos, livros e metas."],
       ["pacote", "Levar o diário", "Nuvem, online ou arquivo trancado: as maneiras de ter o diário em outro lugar."],
     ],
   ],
@@ -39,7 +40,7 @@ export const GRUPOS_AJUSTES = [
   [
     "Avisos e acesso",
     [
-      ["lembrete", "Lembrete", "Um aviso por dia, se você ainda não escreveu.", true, "ou-android"],
+      ["notificacoes", "Lembretes, avisos e dicas", "Ligue ou desligue cada lembrete, aviso e dica."],
       ["celular", "Celular e outros PCs", "Abrir o diário de longe, pelo Tailscale.", true, true],
     ],
   ],
@@ -95,7 +96,7 @@ export function menu(site, atual, edicao, base = "") {
           : `<a href="${base}${i.url}${h && "#" + h}" data-vai="${h}">${n}</a>`,
       );
   const aqui = ITENS.find(
-    (i) => i.url === atual || (i.url === "/" && /^\/(posts|retrospectiva|caderno)\//.test(atual)),
+    (i) => i.url === atual || (i.url === "/" && /^\/(posts|retrospectiva|caderno|ano|galeria)\//.test(atual)),
   );
   const somar =
     !aqui || !edicao

@@ -1,0 +1,17 @@
+---
+layout: base.njk
+title: Fotos
+description: Todas as fotos dos textos do diário, mês a mês.
+---
+{% set meses = collections.posts | fotosDoDiario -%}
+<h1>Fotos</h1>
+{% if meses.length -%}
+<p class="nada">As fotos dos seus textos, mês a mês. Clique numa foto para abrir o texto dela.</p>
+{% for m in meses -%}
+<section class="galeria-mes"><h2>{{ (m.mes + "-01") | textoMes }}</h2>
+  <ul class="galeria">{% for f in m.fotos %}<li><a href="{{ f.url }}"><img src="{{ f.src }}" alt="{{ f.alt or f.titulo or ('Foto de ' + (f.data | textoData)) }}" loading="lazy" decoding="async"><span>{{ f.data | textoData }}{% if f.titulo %} · {{ f.titulo }}{% endif %}</span></a></li>{% endfor %}</ul>
+</section>
+{%- endfor %}
+{%- else -%}
+<p class="nada">Ainda não há fotos. Ao escrever, use o botão de foto na folha: elas aparecem aqui, mês a mês.</p>
+{%- endif %}

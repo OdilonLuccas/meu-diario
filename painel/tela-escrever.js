@@ -1,5 +1,6 @@
 // A tela de escrever no diário: uma folha em que o texto já aparece como vai ficar.
 import { doDiario, ideiaDoDia } from "../config/personalizar.js";
+import { ligado } from "../config/avisos.js";
 import { agora, erro, esc, lerDados } from "./comum.js";
 import { listar } from "./dados.js";
 import { opcoesDeHumor } from "./humores.js";
@@ -45,7 +46,8 @@ export async function paginaEscrever(q) {
   const id = q.get("editar"),
     edita = id && (await listar("diario")).find((i) => i.id === id);
   if (id && !edita) throw erro(404, "Esse texto não existe mais.");
-  const d = doDiario(await lerDados("site").catch(() => ({})));
+  const site = await lerDados("site").catch(() => ({})),
+    d = doDiario(site);
   const salvo = edita || { data: agora().slice(0, 10), onde: d.guardarComo, privado: d.soParaMim, humor: [] };
   const ideia = !edita && d.ideias ? ideiaDoDia(d) : "";
   const volta = await lerPendente(id); // o que ficou sem salvar da última vez
@@ -77,7 +79,7 @@ ${
     }
 ${
   !edita && d.modelosEmUso.length
-    ? `<label class="modelo-escrever">Começar com um modelo<select id="modelo" data-modelos="${esc(JSON.stringify(d.modelosEmUso))}"><option value="">Nenhum (folha em branco)</option>${d.modelosEmUso.map((m, i) => `<option value="${i}">${esc(m.nome)}</option>`).join("")}</select></label>`
+    ? `<label class="modelo-escrever">Começar com um modelo<select id="modelo" data-modelos="${esc(JSON.stringify(d.modelosEmUso))}" data-convite="${ligado(site, "modelos") ? "sim" : "nao"}"><option value="">Nenhum (folha em branco)</option>${d.modelosEmUso.map((m, i) => `<option value="${i}">${esc(m.nome)}</option>`).join("")}</select></label>`
     : ""
 }
 <fieldset class="trancar" id="caixa-trancar"><legend>Trancar com senha extra</legend>

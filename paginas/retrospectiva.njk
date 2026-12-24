@@ -18,6 +18,7 @@ title: Retrospectiva
 <p class="nao-imprime"><a href="{{ PAINEL }}/relatorio">Relatório de uso do mês</a>: em quantos dias você escreveu, palavras, sequência e metas.</p>
 {% for a in anos -%}
   {% if loop.first %}<h1>Meu {{ a.ano }}</h1>{% else %}<h2 class="ano">Meu {{ a.ano }}</h2>{% endif %}
+  {%- if previa and a.textos.length %}<p class="nao-imprime"><a href="{{ PAINEL }}/livro?ano={{ a.ano }}">Livro de {{ a.ano }}</a>: o ano inteiro num livrinho para guardar ou imprimir.</p>{% endif %}
   <ul class="numeros">
     <li><b>{{ a.textos.length }}</b> {{ "texto no diário" if a.textos.length == 1 else "textos no diário" }}</li>
     <li><b>{{ a.livros.length }}</b> {{ "livro lido" if a.livros.length == 1 else "livros lidos" }}</li>
@@ -42,6 +43,19 @@ title: Retrospectiva
   <section><h3>Como me senti</h3>{% if a.humores.length %}{{ sentimentos(a.humores) }}{% else %}<p class="nada">Marque como foi o dia ao escrever, e isso aparece aqui.</p>{% endif %}</section>
   <section><h3>O que mais ouvi</h3>{% if a.ouvi.length %}<ol class="maisouvi">{% for o in a.ouvi %}<li><a href="/discoteca/#c{{ o.id }}">{{ o.nome }}</a> <span>{{ o.tempo }}</span></li>{% endfor %}</ol>{% else %}<p class="nada">O tempo do que você ouve na Discoteca começa a contar agora.</p>{% endif %}</section>
   </div>
+  {% if a.humorMeses.length > 1 %}<section class="humor-meses"><h3>Como me senti, mês a mês</h3>
+    <p class="nada">Cada dia conta uma vez, pelos sentimentos marcados: bom, difícil ou no meio.</p>
+    <ul class="legenda-humor" aria-hidden="true"><li><i class="dificil"></i>Dias difíceis</li><li><i class="meio"></i>No meio</li><li><i class="bom"></i>Dias bons</li></ul>
+    <ol class="barras-humor" aria-label="Dias bons, no meio e difíceis em cada mês">
+    {%- for m in a.humorMeses %}
+      <li title="{{ m.nome }}: {{ m.bom }} bons, {{ m.meio }} no meio, {{ m.dificil }} difíceis"><span class="mes">{{ m.nome | truncate(3, true, "") }}</span>
+        <span class="lado esq">{% if m.dificil %}<i class="dificil" style="width:{{ m.pct.dificil }}%"></i>{% endif %}{% if m.meio %}<i class="meio" style="width:{{ m.pct.meio / 2 }}%"></i>{% endif %}</span>
+        <span class="lado dir">{% if m.meio %}<i class="meio" style="width:{{ m.pct.meio / 2 }}%"></i>{% endif %}{% if m.bom %}<i class="bom" style="width:{{ m.pct.bom }}%"></i>{% endif %}</span>
+        <span class="valor">{{ m.pct.bom }}% bons</span></li>
+    {%- endfor %}</ol>
+    <details class="tabela-humor"><summary>Ver em tabela</summary><table><thead><tr><th>Mês</th><th>Bons</th><th>No meio</th><th>Difíceis</th></tr></thead><tbody>
+    {%- for m in a.humorMeses %}<tr><td>{{ m.nome }}</td><td>{{ m.bom }}</td><td>{{ m.meio }}</td><td>{{ m.dificil }}</td></tr>{% endfor %}</tbody></table></details>
+  </section>{% endif %}
   <section><h3>Mês a mês</h3><ul class="meses">
   {%- for m in a.meses -%}
     <li><h4>{{ m.nome }}</h4><div>

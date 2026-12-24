@@ -71,12 +71,13 @@ larga: true
 </section>
 <section id="provas" data-vista><div class="topico"><h2>Provas</h2>{% if previa %}<p><a href="{{ PAINEL }}/estudos?formato=prova">Adicionar prova</a></p>{% endif %}</div>
 {%- if r.provas.length -%}
-  <ul class="provas">{% for p in r.provas %}<li class="{{ 'passou' if p.faltam < 0 }}"><b class="dias">{% if p.faltam > 0 %}{{ p.faltam }}<small>{{ "dia" if p.faltam == 1 else "dias" }}</small>{% elif p.faltam == 0 %}Hoje{% else %}✓{% endif %}</b><span><strong>{{ p.titulo }}</strong><br>{{ [p.banca, p.data | textoData] | juntar }}{% if p.link %} · <a href="{{ p.link }}" target="_blank" rel="noopener">Edital</a>{% endif %}{% if previa %} · <a href="{{ PAINEL }}/estudos?editar={{ p.id }}">Editar</a>{% endif %}</span></li>{% endfor %}</ul>
+  <ul class="provas">{% for p in r.provas %}<li class="{{ 'passou' if p.faltam < 0 }}"><b class="dias">{% if p.faltam > 0 %}{{ p.faltam }}<small>{{ "dia" if p.faltam == 1 else "dias" }}</small>{% elif p.faltam == 0 %}Hoje{% else %}✓{% endif %}</b><span><strong>{{ p.titulo }}</strong><br>{{ [p.banca, p.data | textoData] | juntar }}{% if p.link %} · <a href="{{ p.link }}" target="_blank" rel="noopener">Edital</a>{% endif %}{% if previa %} · <a href="{{ PAINEL }}/estudos?editar={{ p.id }}">Editar</a>{% if p.faltam >= 0 %} · <a href="{{ p | agendaGoogle }}" target="_blank" rel="noopener">Pôr na agenda do Google</a>{% endif %}{% endif %}</span></li>{% endfor %}</ul>
 {%- else -%}
   <p class="nada">Nenhuma prova marcada.</p>
 {%- endif -%}
 </section>
-<section id="revisoes" data-vista="so" hidden><div class="topico"><h2>Próximas revisões</h2></div>
+<section id="revisoes" data-vista="so" hidden><div class="topico"><h2>Próximas revisões</h2>{% if previa and (r.depois.length or r.provas.length) %}<p><a href="{{ PAINEL }}/estudos/agenda.ics" download>Levar para a agenda</a></p>{% endif %}</div>
+{%- if previa and (r.depois.length or r.provas.length) %}<p class="dica">O arquivo traz as revisões e as provas. No Google Agenda: Configurações › Importar e exportar › Importar. No celular, abra o arquivo e escolha a agenda. Importar de novo atualiza, sem repetir.</p>{% endif %}
 {%- if r.depois.length -%}
   <ul class="revisoes">{% for v in r.depois %}<li><span><b>{{ v.assunto }}</b> · {{ v.materia }}</span><small>{{ v.data | textoData }}</small></li>{% endfor %}</ul>
 {%- else -%}

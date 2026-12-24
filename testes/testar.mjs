@@ -1,19 +1,17 @@
 // npm run testar: monta um diário de exemplo do zero numa pasta temporária e confere o principal.
 // Não toca nas suas anotações: copia o programa para a pasta temporária e usa só dados inventados.
 import assert from "node:assert/strict";
-import { execFileSync, fork } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { CODIGO, diarioDeExemplo } from "./exemplo.mjs";
 
-const CODIGO = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PASTA = fs.mkdtempSync(path.join(os.tmpdir(), "meudiario-teste-"));
-const PORTA = 18900 + Math.floor(Math.random() * 500),
-  CHAVE = "teste-" + Date.now();
 let ok = 0,
   falhas = 0,
-  diario;
+  diario,
+  PASTA,
+  pedir;
 
 async function teste(nome, fn) {
   try {
@@ -26,59 +24,6 @@ async function teste(nome, fn) {
   }
 }
 
-// 1. A cópia do programa, sem as anotações de ninguém
-function prepararCopia() {
-  const arquivos = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { cwd: CODIGO, encoding: "utf8" })
-    .split("\n")
-    .filter((f) => f && !/^(_data\/|posts\/|capas\/|fotos\/|pessoas\/|node_modules\/|dist\/|lixeira\/)/.test(f));
-  for (const f of arquivos) {
-    const de = path.join(CODIGO, f);
-    if (!fs.existsSync(de) || fs.statSync(de).isDirectory()) continue;
-    fs.mkdirSync(path.dirname(path.join(PASTA, f)), { recursive: true });
-    fs.copyFileSync(de, path.join(PASTA, f));
-  }
-  for (const f of ["_data/humores.js", "_data/previa.js", "_data/niveis.json", "posts/posts.11tydata.js"]) {
-    fs.mkdirSync(path.dirname(path.join(PASTA, f)), { recursive: true });
-    if (fs.existsSync(path.join(CODIGO, f))) fs.copyFileSync(path.join(CODIGO, f), path.join(PASTA, f));
-  }
-  for (const d of ["capas", "fotos"]) fs.mkdirSync(path.join(PASTA, d), { recursive: true });
-  fs.symlinkSync(path.join(CODIGO, "node_modules"), path.join(PASTA, "node_modules"));
-}
-async function dadosDeExemplo() {
-  const { comeco } = await import(path.join(PASTA, "painel/pastas.js"));
-  for (const [k, v] of Object.entries(comeco("Teste")))
-    fs.writeFileSync(path.join(PASTA, "_data", k + ".json"), JSON.stringify(v, null, 2));
-  const hoje = new Date();
-  for (let i = 0; i < 12; i++) {
-    const d = new Date(hoje - i * 86400e3 * 3).toLocaleDateString("sv-SE");
-    fs.writeFileSync(
-      path.join(PASTA, "posts", `${d}-2000${String(i).padStart(2, "0")}.md`),
-      `---\ndate: ${d}\nhumor: ["Calma"]\nonde: dia\n---\n\nUm dia de exemplo, número ${i}.\n`,
-    );
-  }
-}
-
-// 2. O diário ligado, como a portaria faz
-function ligar() {
-  return new Promise((pronto, falhou) => {
-    diario = fork(path.join(PASTA, "painel/diario.js"), [], {
-      cwd: PASTA,
-      env: { ...process.env, BLOG_PASTA: PASTA, BLOG_SOQUETE: String(PORTA), BLOG_INTERNA: CHAVE, BLOG_DONO: "1" },
-      stdio: ["ignore", "ignore", "pipe", "ipc"],
-    });
-    let erros = "";
-    diario.stderr.on("data", (b) => (erros += b));
-    diario.on("message", (m) => m === "pronto" && setTimeout(pronto, 300));
-    diario.on("exit", (c) => falhou(new Error("O diário parou (" + c + "): " + erros.slice(-800))));
-  });
-}
-const pedir = (caminho, corpo) =>
-  fetch(`http://127.0.0.1:${PORTA}${caminho}`, {
-    method: corpo ? "POST" : "GET",
-    body: corpo ? new URLSearchParams(corpo) : undefined,
-    headers: { "x-blog-interna": CHAVE },
-    redirect: "manual",
-  });
 const pagina = async (caminho) => {
   const r = await pedir(caminho);
   assert.equal(r.status, 200, `${caminho} respondeu ${r.status}`);
@@ -103,11 +48,10 @@ async function espera(fn, ms = 20000) {
   }
 }
 
-console.log("Montando um diário de exemplo em", PASTA);
+console.log("Montando um diário de exemplo...");
 try {
-  prepararCopia();
-  await dadosDeExemplo();
-  await ligar();
+  diario = await diarioDeExemplo();
+  ({ pasta: PASTA, pedir } = diario);
 
   console.log("\nPáginas");
   for (const p of [
@@ -177,6 +121,26 @@ try {
     enviar("/painel/diario", { titulo: "x", texto: "não cifrado", trancado: "sim", data: "2030-01-01" }, 400),
   );
 
+  await teste("Fotos: a galeria mostra as fotos dos textos", async () => {
+    fs.copyFileSync(path.join(CODIGO, "app/icone-192.png"), path.join(PASTA, "fotos/teste.png"));
+    await enviar("/painel/diario", {
+      titulo: "Com foto",
+      texto: "Olha só.\n\n![Ícone](/fotos/teste.png)",
+      data: new Date().toLocaleDateString("sv-SE"),
+      onde: "pagina",
+    });
+    await espera(async () =>
+      assert.match(await pagina("/blog/galeria/"), /<img src="\/blog\/fotos\/teste\.png" alt="Ícone"/),
+    );
+  });
+  await teste("Livro do ano: capa, números e os textos do mês", async () => {
+    const ano = new Date().getFullYear();
+    const h = await pagina(`/painel/livro?ano=${ano}&frases=1&listas=1&ver=1`);
+    assert.match(h, new RegExp(`<section class="livro-capa">[\\s\\S]*<h1>${ano}</h1>`));
+    assert.match(h, /O ano em números/);
+    assert.match(h, /Frase de teste/);
+  });
+
   console.log("\nEstudos");
   await teste("anotar estudo cria as revisões", async () => {
     const m = dados("estudos").find((i) => i.formato === "matéria");
@@ -191,9 +155,94 @@ try {
     assert.equal(depois.sessoes.length, 1);
     assert.equal(depois.revisoes.length, 3);
   });
+  await teste("avisos de Estudos para o celular: revisão amanhã e contagem da prova", async () => {
+    const amanha = new Date(Date.now() + 864e5).toLocaleDateString("sv-SE");
+    const avisos = await espera(async () => {
+      const a = JSON.parse(fs.readFileSync(path.join(PASTA, ".estado/lembrar-estudos.json"), "utf8"));
+      assert.ok(
+        a.some((x) => x.data === amanha && /1 revisão/.test(x.titulo)),
+        "sem a revisão de amanhã",
+      );
+      return a;
+    });
+    const { lembretesDeEstudos } = await import(path.join(PASTA, "config/estudos.js"));
+    const prova = lembretesDeEstudos([{ formato: "prova", titulo: "TRF", data: "2030-01-10" }], "2030-01-01", 10);
+    assert.deepEqual(
+      prova.map((x) => x.titulo),
+      [
+        "TRF: faltam 7 dias",
+        "TRF: faltam 6 dias",
+        "TRF: faltam 5 dias",
+        "TRF: faltam 4 dias",
+        "TRF: faltam 3 dias",
+        "TRF: faltam 2 dias",
+        "TRF: amanhã",
+        "Hoje é a prova: TRF",
+      ],
+    );
+    assert.ok(avisos.length <= 120);
+  });
+  await teste("Levar para a agenda: arquivo .ics com revisões e prova", async () => {
+    const r = await pedir("/painel/estudos/agenda.ics");
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get("content-type"), /text\/calendar/);
+    const ics = await r.text();
+    assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
+    assert.match(ics, /SUMMARY:Prova: Prova de exemplo/);
+    assert.match(ics, /SUMMARY:Revisar: Crase \(/);
+    assert.ok(
+      ics.split("\r\n").every((l) => Buffer.byteLength(l) <= 75),
+      "linha longa demais",
+    );
+    assert.match(await pagina("/blog/estudos/"), /calendar\.google\.com\/calendar\/render\?action=TEMPLATE/);
+  });
   await teste("acertos maiores que questões são recusados", async () => {
     const m = dados("estudos").find((i) => i.formato === "matéria");
     await enviar("/painel/estudos/estudar", { id: m.id, minutos: "10", questoes: "2", acertos: "5" }, 400);
+  });
+
+  console.log("\nLembretes, avisos e dicas");
+  await teste("a tela abre com tudo ligado", async () => {
+    const h = await pagina("/painel/notificacoes");
+    assert.match(h, /name="retrospectiva" value="sim" role="switch" checked/);
+    assert.match(h, /name="modelos" value="sim" role="switch" checked/);
+  });
+  await teste("desligar avisos e dicas some com eles", async () => {
+    await enviar("/painel/avisos/salvar", { versao: "sim", sincronia: "sim", dicas: "nunca" });
+    const site = dados("site");
+    assert.equal(site.avisos.retrospectiva, false);
+    assert.equal(site.avisos.primeiraVez, false);
+    assert.equal(site.dicas, "nunca");
+    assert.match(await pagina("/painel/diario"), /data-convite="nao"/);
+    await espera(async () => {
+      const web = await pagina("/blog/web/");
+      assert.doesNotMatch(web, /class="configurar"/, "o cartão de primeira vez continuou");
+      assert.match(web, /data-dicas="nunca"/);
+      assert.doesNotMatch(await pagina("/blog/"), /class="chamada-retro"/, "o cartão da retrospectiva continuou");
+    });
+    const a = await (await pedir("/painel/avisos")).json();
+    assert.equal(a.relatorio, undefined);
+  });
+  await teste("uma escolha só (Não mostrar mais) e quando mostrar dicas inválido", async () => {
+    await enviar("/painel/avisos/salvar", { chave: "modelos", ligado: "sim" });
+    assert.equal(dados("site").avisos.modelos, true);
+    await enviar("/painel/avisos/salvar", { chave: "xyz", ligado: "sim" }, 400);
+    await enviar("/painel/avisos/salvar", { dicas: "às vezes" }, 400);
+  });
+  await teste("religar tudo traz de volta", async () => {
+    const tudo = Object.fromEntries(
+      ["versao", "novidades", "relatorio", "sincronia", "retrospectiva", "primeiraVez", "modelos"].map((k) => [
+        k,
+        "sim",
+      ]),
+    );
+    await enviar("/painel/avisos/salvar", { ...tudo, dicas: "sempre" });
+    await espera(async () => assert.match(await pagina("/blog/web/"), /class="configurar"/));
+  });
+  await teste("o endereço antigo do Lembrete leva à tela nova", async () => {
+    const r = await pedir("/painel/lembrete");
+    assert.equal(r.status, 303);
+    assert.match(r.headers.get("location"), /\/painel\/notificacoes/);
   });
 
   console.log("\nNovidades e atualização");
@@ -232,9 +281,7 @@ try {
   falhas++;
   console.log("\n✗", e.message);
 } finally {
-  diario?.removeAllListeners("exit");
-  diario?.kill();
-  fs.rmSync(PASTA, { recursive: true, force: true });
+  diario?.fechar();
 }
 console.log(`\n${ok} testes passaram${falhas ? `, ${falhas} falharam` : ""}.`);
 console.log(falhas ? "Há problemas: veja os ✗ acima." : "Tudo certo nos testes.");

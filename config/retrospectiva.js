@@ -37,6 +37,23 @@ function resumo(quando, { textos, livros, filmes, itens, ouvidas }) {
 }
 
 import { tempoNasRedes } from "./tempo-redes.js";
+import { tomDoDia } from "./ano.js";
+
+// Como me senti mês a mês: quantos dias foram bons, no meio ou difíceis (pelos sentimentos marcados no dia).
+// Só os meses com algum dia marcado. pct: { bom, meio, dificil } em % dos dias marcados do mês.
+function humorPorMes(ano, textos) {
+  const porDia = new Map();
+  for (const t of textos.filter((t) => t.data.startsWith(ano) && t.humor.length))
+    porDia.set(t.data, [...(porDia.get(t.data) || []), ...t.humor]);
+  return MESES.map((nome, i) => {
+    const mes = `${ano}-${String(i + 1).padStart(2, "0")}`,
+      n = { bom: 0, meio: 0, dificil: 0 };
+    for (const [d, h] of porDia) if (d.startsWith(mes)) n[tomDoDia(h)]++;
+    const total = n.bom + n.meio + n.dificil,
+      pct = (x) => (total ? Math.round((x / total) * 100) : 0);
+    return { nome, ...n, total, pct: { bom: pct(n.bom), meio: pct(n.meio), dificil: pct(n.dificil) } };
+  }).filter((m) => m.total);
+}
 
 export function retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvidas, redes, antes }) {
   const textos = posts.map((p) => ({
@@ -60,6 +77,7 @@ export function retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvid
       meses = MESES.map((nome, i) => ({ nome, ...resumo(`${ano}-${String(i + 1).padStart(2, "0")}`, tudo) }));
     r.meses = meses.filter((m) => !m.vazio).reverse();
     r.destaques = destaques(ano, r, meses, objetivos);
+    r.humorMeses = humorPorMes(ano, textos);
     r.redes = tempoNasRedes(
       redes,
       ano,

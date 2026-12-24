@@ -1,0 +1,28 @@
+[
+  {
+    "id": "exemplo-filme-1",
+    "formato": "filme",
+    "titulo": "Viagem à Lua",
+    "ano": "1902",
+    "situacao": "já vi",
+    "temporada": "",
+    "episodio": "",
+    "nota": "4",
+    "visto": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-filme-2",
+    "formato": "filme",
+    "titulo": "Metrópolis",
+    "ano": "1927",
+    "situacao": "quero assistir",
+    "temporada": "",
+    "episodio": "",
+    "nota": "",
+    "visto": "",
+    "opiniao": "",
+    "resumo": ""
+  }
+]

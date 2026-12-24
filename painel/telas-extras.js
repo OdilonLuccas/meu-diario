@@ -4,7 +4,6 @@ import { situacao } from "./celular.js";
 import { ANDROID, DONO, esc, LINUX } from "./comum.js";
 import { copiasLocais } from "./copia-local.js";
 import { copiaAutomatica, ultimaCopia } from "./copia.js";
-import { lerLembrete } from "./lembrete.js";
 import { listarLixeira } from "./lixeira.js";
 import { procurar } from "./procurar.js";
 import qrcode from "qrcode-generator";
@@ -12,7 +11,6 @@ import * as sincronia from "./sincronia.js";
 import * as atualizacoes from "./atualizacoes.js";
 import * as github from "./github-versoes.js";
 import { htmlNovidade } from "../config/novidades.js";
-import fs from "node:fs/promises";
 import { botoesNuvem } from "./telas-entrada.js";
 import { casca } from "./telas.js";
 import { gruposAjustes } from "../config/menu.js";
@@ -108,32 +106,6 @@ ${lista}
   );
 }
 
-export async function paginaLembrete(q, noCelular) {
-  const { hora, ligado } = await lerLembrete();
-  const ok = {
-    ligado: `Pronto. O aviso aparece às ${hora}.`,
-    desligado: "Lembrete desligado.",
-    teste: ANDROID
-      ? "Enviei um aviso de teste. Ele aparece nas notificações do celular."
-      : "Enviei um aviso de teste. Ele aparece na tela do computador.",
-  }[q.get("ok")];
-  // no celular, o aplicativo agenda (ou cancela) o aviso do Android sempre que esta página abre
-  const app = ANDROID
-    ? `<script>try{window.MeuDiarioApp&&MeuDiarioApp.lembrete(${q.get("ok") === "teste"})}catch(e){}</script>`
-    : "";
-  return casca(
-    "Lembrete",
-    `<h1>Lembrete</h1><p>Um aviso por dia ${ANDROID ? "nas notificações do celular" : "na tela do computador"}, só se você ainda não tiver escrito nada. ${ANDROID ? "Tocar nele abre o diário." : 'Clicar nele abre o blog em "Como foi hoje?".'}</p>${app}
-${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}${
-      noCelular
-        ? "<p>O horário só muda no computador.</p>"
-        : `<form class="ficha cartao" method="post" action="/painel/lembrete/ligar"><label>Horário do aviso<input type="time" name="hora" required value="${hora}"></label>
-<div class="acoes"><button>${ligado ? "Mudar o horário" : "Ligar o lembrete"}</button>${ligado ? '<button class="leve" formaction="/painel/lembrete/desligar">Desligar</button>' : ""}<button class="leve" formaction="/painel/lembrete/testar">Testar agora</button></div></form>`
-    }`,
-    "ajustes",
-  );
-}
-
 // O QR code de um endereço, em SVG (preto no branco, para qualquer câmera ler, em qualquer tema).
 function qr(texto) {
   const c = qrcode(0, "M");
@@ -197,6 +169,8 @@ const ICONES_AJUSTES = {
   comecar: "M5 21V4M5 4h11l-2 4 2 4H5",
   relatorio: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   exportar: "M7 3h7l5 5v13H7zM14 3v5h5M10 14h6M10 17h4",
+  notificacoes: "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0",
+  livro: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",
   pacote: "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8",
   copia: "M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12l2 2 4-4",
   lixeira: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
@@ -260,26 +234,33 @@ export async function paginaVersoes(q) {
     fixada: "Pronto. O diário fica nesta versão até você liberar.",
     solta: "Pronto. As versões novas voltam a ser oferecidas.",
     baixando: "Baixando a versão nova…",
+    atualizado: `Pronto: o diário foi atualizado para a versão ${esc(sincronia.rotulo(instalada))}.`,
     semresposta: "O GitHub não respondeu agora. Tente de novo mais tarde.",
   }[q.get("ok")];
   if (ANDROID) {
-    const [nova, s, gh] = await Promise.all([atualizacoes.novaParaOferecer(), sincronia.situacao(), github.situacao()]);
-    const achada = !nova && gh.encontrada,
+    const [apk, s, gh, leve] = await Promise.all([
+      atualizacoes.novaParaOferecer(),
+      sincronia.situacao(),
+      github.situacao(),
+      github.levePronto(),
+    ]);
+    // o pacote leve (só o programa) vem antes do aplicativo inteiro: troca sozinho, sem a tela de instalar
+    const nova = leve || apk,
+      achada = !nova && gh.encontrada,
       mostrar = nova || achada,
       mb = (b) => Math.max(1, Math.round(b / 1e6)) + " MB";
-    let baixado = 0;
-    if (gh.baixando)
-      baixado =
-        (await fs.stat(path.join(sincronia.PASTA_VERSOES, `${gh.baixando.versao}.apk.baixando`)).catch(() => null))
-          ?.size || 0;
+    const baixado = gh.baixando ? await github.baixado(gh.baixando) : 0;
     const parte = gh.baixando
       ? `<div class="cartao baixando"><h2>Baixando a versão ${esc(sincronia.rotulo(gh.baixando.versao))}</h2><progress max="${gh.baixando.tamanho}" value="${baixado}"></progress><p>${mb(baixado)} de ${mb(gh.baixando.tamanho)}. Pode continuar usando o diário; esta página se atualiza sozinha.</p></div><meta http-equiv="refresh" content="3">`
-      : nova
-        ? `<div class="cartao"><h2>Versão ${esc(sincronia.rotulo(nova.versao))} pronta</h2><p>Ela foi conferida: é do Meu Diário. Toque no botão e depois em <b>Atualizar</b>. O diário guardado no celular continua igual.</p><p class="dica">Na primeira vez, o Android pede para permitir que o Meu Diário instale aplicativos: toque em <b>Configurações</b>, ligue a permissão e volte.</p><button type="button" id="instalar">Atualizar agora</button></div>
+      : leve
+        ? `<div class="cartao"><h2>Versão ${esc(sincronia.rotulo(leve.versao))} pronta</h2><p>Ela foi conferida: é do Meu Diário. Ao tocar no botão, o diário fecha por alguns segundos, troca o programa e abre de novo, sem instalar nada. As suas anotações continuam iguais.</p><button type="button" id="atualizar-leve">Atualizar agora</button></div>
+<script>document.getElementById("atualizar-leve").onclick=()=>{try{MeuDiarioApp.atualizarPrograma(${JSON.stringify(leve.nome)})}catch(e){alert("Abra pelo aplicativo Meu Diário.")}}</script>`
+        : nova
+          ? `<div class="cartao"><h2>Versão ${esc(sincronia.rotulo(nova.versao))} pronta</h2><p>Ela foi conferida: é do Meu Diário. Toque no botão e depois em <b>Atualizar</b>. O diário guardado no celular continua igual.</p><p class="dica">Na primeira vez, o Android pede para permitir que o Meu Diário instale aplicativos: toque em <b>Configurações</b>, ligue a permissão e volte.</p><button type="button" id="instalar">Atualizar agora</button></div>
 <script>document.getElementById("instalar").onclick=()=>{try{MeuDiarioApp.instalar(${JSON.stringify(path.basename(nova.arquivo))})}catch(e){alert("Abra pelo aplicativo Meu Diário.")}}</script>`
-        : achada
-          ? `<div class="cartao"><h2>Versão ${esc(achada.rotulo)} disponível</h2><p>Ela está no GitHub, a página de versões do Meu Diário. O arquivo tem ${mb(achada.tamanho)}: se estiver sem Wi-Fi, ele usa o seu pacote de dados. Depois de baixar, o diário confere a assinatura antes de instalar.</p><form method="post" action="/painel/versoes/baixar"><button>Baixar e atualizar</button></form></div>`
-          : `<p>Nenhuma versão nova agora. As versões novas chegam pela sincronização${s.ligada ? "" : ' (que está <a href="/painel/sincronia">desligada</a>)'} ou pelo GitHub.</p>`;
+          : achada
+            ? `<div class="cartao"><h2>Versão ${esc(achada.rotulo)} disponível</h2><p>Ela está no GitHub, a página de versões do Meu Diário. ${achada.leve ? `É uma atualização leve, de ${mb(achada.tamanho)}: só o programa do diário, trocado sem instalar nada.` : `O arquivo tem ${mb(achada.tamanho)}: se estiver sem Wi-Fi, ele usa o seu pacote de dados.`} Depois de baixar, o diário confere a assinatura antes de ${achada.leve ? "trocar" : "instalar"}.</p><form method="post" action="/painel/versoes/baixar"><button>Baixar e atualizar</button></form></div>`
+            : `<p>Nenhuma versão nova agora. As versões novas chegam pela sincronização${s.ligada ? "" : ' (que está <a href="/painel/sincronia">desligada</a>)'} ou pelo GitHub.</p>`;
     const nov = mostrar && (await github.novidadesDaProxima(mostrar.versao));
     return casca(
       "Atualizações e versões",

@@ -28,7 +28,7 @@ export async function configurar(form) {
   const parte = form.get("parte") || "",
     acao = form.get("acao") || "pronto";
   if (!Object.hasOwn(PERGUNTAS, parte)) throw erro(400, "Parte desconhecida.");
-  if (!["pronto", "depois", "desligar"].includes(acao)) throw erro(400, "Escolha uma das opções.");
+  if (!["pronto", "depois", "desligar", "sem-cartoes"].includes(acao)) throw erro(400, "Escolha uma das opções.");
   const volta = parte === "diario" ? "/blog/" : TIPOS[parte].ver;
 
   if (acao === "pronto") {
@@ -76,6 +76,12 @@ export async function configurar(form) {
     return volta;
   }
   const site = await lerDados("site");
+  if (acao === "sem-cartoes") {
+    // nenhuma parte pergunta mais (volta em Ajustes › Lembretes, avisos e dicas)
+    site.avisos = { ...(site.avisos || {}), primeiraVez: false };
+    await gravarDados("site", site);
+    return volta;
+  }
   site.configurado = { ...(site.configurado || {}), [parte]: acao };
   if (acao === "desligar" && CHAVE_DA_PARTE[parte]) site[CHAVE_DA_PARTE[parte]] = false;
   await gravarDados("site", site);

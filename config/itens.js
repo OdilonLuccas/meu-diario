@@ -11,6 +11,7 @@ export const ITENS = [
       ["/caderno/", "Páginas do diário"],
       ["arquivo", "Todos por mês"],
       ["/ano/", "Meu ano"],
+      ["/galeria/", "Fotos"],
       ["rascunhos", "Rascunhos", true],
       ["/retrospectiva/", "Retrospectiva", true], // começa com barra: é uma página, não uma seção
     ],

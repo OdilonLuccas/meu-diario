@@ -31,8 +31,10 @@ public class Lembrete extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         if (ACAO.equals(i.getAction())) {
-            if (naoEscreveuHoje(c)) avisar(c);
-            avisarMetas(c);
+            JSONObject e = escolha(c);
+            if ((e == null || e.optBoolean("escrever", true)) && naoEscreveuHoje(c)) avisar(c);
+            if (e == null || e.optBoolean("metas", true)) avisarMetas(c);
+            if (e == null || e.optBoolean("estudos", true)) avisarEstudos(c);
         }
         agendar(c);
     }
@@ -106,6 +108,37 @@ public class Lembrete extends BroadcastReceiver {
             }
         } catch (Exception e) {
             // sem metas para lembrar
+        }
+    }
+
+    /** Os avisos de Estudos do dia (diario/.estado/lembrar-estudos.json, já calculados pelo diário para 60 dias). */
+    private static void avisarEstudos(Context c) {
+        try {
+            File f = new File(c.getFilesDir(), "diario/.estado/lembrar-estudos.json");
+            org.json.JSONArray lista = new org.json.JSONArray(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            String hoje = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            nm.createNotificationChannel(
+                    new NotificationChannel("estudos", "Revisões e provas", NotificationManager.IMPORTANCE_DEFAULT));
+            PendingIntent abrir = PendingIntent.getActivity(c, 4,
+                    new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("meudiario://abrir/blog/estudos/"), c, Principal.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_IMMUTABLE);
+            int n = 0;
+            for (int k = 0; k < lista.length() && n < 2; k++) {
+                JSONObject a = lista.getJSONObject(k);
+                if (!hoje.equals(a.optString("data"))) continue;
+                nm.notify(30 + n++, new Notification.Builder(c, "estudos")
+                        .setSmallIcon(R.drawable.aviso)
+                        .setContentTitle(a.optString("titulo"))
+                        .setContentText(a.optString("texto"))
+                        .setStyle(new Notification.BigTextStyle().bigText(a.optString("texto")))
+                        .setContentIntent(abrir)
+                        .setAutoCancel(true)
+                        .build());
+            }
+        } catch (Exception e) {
+            // sem estudos para lembrar
         }
     }
 

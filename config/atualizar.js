@@ -8,6 +8,11 @@ MCowBQYDK2VwAyEAzcpRnJaTLqqZXq4gI79sR5+5sHgLykB0IEpgijBjjS8=
 // O que é assinado: a versão, para qual aparelho e o conteúdo (sha256). Assim um arquivo velho não passa por novo.
 export const mensagemAssinada = (versao, plataforma, sha256) => `meudiario|${versao}|${plataforma}|${sha256}`;
 // Nomes dos arquivos na página da versão: MeuDiario-0.20A.apk e MeuDiario-0.20W-Instalador.exe
+// O pacote leve do celular: só o programa do diário, sem a base do aplicativo (janela, notificações, Node). Serve para
+// os celulares com a mesma base (a impressão digital no nome, que também vai na assinatura).
+export const BASE_ANDROID = /^[0-9a-f]{16}$/;
+export const NOME_LEVE = (rotulo, base) => `MeuDiario-${rotulo}A-programa-${base}.zip`;
+export const PLATAFORMA_LEVE = (base) => `android-programa-${base}`;
 export const NOME_NO_GITHUB = {
   android: (rotulo) => `MeuDiario-${rotulo}A.apk`,
   win32: (rotulo) => `MeuDiario-${rotulo}W-Instalador.exe`,
