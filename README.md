@@ -1,63 +1,104 @@
 # Meu diário
 
-Um diário pessoal que roda no seu computador, com estante de livros, filmes e séries, músicas, podcasts e
-metas. Sem conta, sem anúncio e sem mensalidade.
+Um diário pessoal completo — textos e humor do dia, livros, filmes e séries, músicas e podcasts, estudos e metas — que
+fica **no seu computador ou no seu celular**, e não no servidor de uma empresa. Sem conta, sem anúncio e sem
+mensalidade.
+
+[![Versão](https://img.shields.io/github/v/release/OdilonLuccas/meu-diario?label=vers%C3%A3o)](../../releases/latest)
+![Linux · Windows · Android](https://img.shields.io/badge/Linux%20%C2%B7%20Windows%20%C2%B7%20Android-3d5a80)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3d5a80)](LICENSE)
+
+![Meu diário no computador e no celular](docs/capa.png)
+
+**[⬇ Baixar a versão mais nova](../../releases/latest)** (Windows e Android) · [Instalar no Linux](#instalar) ·
+[Manual de uso](docs/1-manual-de-uso.md)
+
+## Por que usar
+
+- **Privado de verdade:** as anotações ficam no aparelho. Se você ligar a sincronização, o que vai para a nuvem sai
+  trancado com a sua senha (AES-256): nem a nuvem consegue ler.
+- **Funciona sem internet**, inclusive o aplicativo do celular.
+- **Para qualquer pessoa:** ao criar, só o nome e as cores. Cada parte pergunta o que precisa na primeira visita, e o
+  que você não usa pode ser desligado.
+- **Em português**, com manuais com imagens, e o código aberto para estudar ou mudar.
+
+## Veja como é
 
 ![Página inicial](docs/inicio.png)
 
+![No celular: início, escrever, estudos e resumo da semana](docs/celular.png)
+
+| Estante                      | Um livro                    | Estudos                      | Aparência                        |
+| ---------------------------- | --------------------------- | ---------------------------- | -------------------------------- |
+| ![Estante](docs/estante.png) | ![Um livro](docs/livro.png) | ![Estudos](docs/estudos.png) | ![Aparência](docs/aparencia.png) |
+
 ## O que faz
+
+### Escrever
 
 - **Diário:** uma frase rápida por dia com o humor, ou textos com fotos numa folha que já mostra como vai ficar.
 - **Páginas do diário:** os textos maiores, um por vez, como num caderno. O que não está pronto fica em Rascunhos.
 - **Modelos, voz, áudio e textos trancados:** comece com um modelo pronto, fale em vez de digitar, grave um recado de
   voz dentro do texto e tranque um texto com uma senha extra (cifrado no navegador).
+- **Salvamento automático:** se o navegador fechar sem salvar, o texto volta quando você abrir de novo.
+- **Fotos e Ouvir:** todas as fotos dos textos numa galeria, mês a mês, e o diário lendo um texto em voz alta.
+
+### Olhar para trás
+
 - **Hábitos do dia e Meu ano:** caixinhas de hábitos com dias seguidos e um quadradinho por dia do ano, pela escrita ou
   pelo sentimento.
-- **Salvamento automático:** se o navegador fechar sem salvar, o texto volta quando você abrir de novo.
-- **Lembretes, avisos e dicas:** lembretes no Linux e no Android (escrever, revisões e provas, metas) e um interruptor
-  para cada aviso e dica.
-- **Fotos e Ouvir:** todas as fotos dos textos numa galeria, mês a mês, e o diário lendo um texto em voz alta.
 - **Neste dia:** o que você escreveu há um mês, há 6 meses ou em outros anos.
+- **Resumo da semana:** no domingo, um aviso com os dias escritos, como você se sentiu, os estudos e o que terminou.
+- **Relatório do mês:** em quantos dias você escreveu, sequência, palavras e metas, comparado com o mês anterior.
 - **Retrospectiva:** o resumo de cada mês e de cada ano, com os destaques: dias escritos, maior sequência, palavras,
   metas cumpridas e preferidos, e como você se sentiu mês a mês. O **Livro do ano** junta tudo para salvar em PDF ou
   imprimir.
+
+### Guardar o que você lê, assiste, ouve e joga
+
 - **Biblioteca:** o que quero ler, estou lendo e já li, com notas, página em que parou, frases marcadas e uma estante
   com as lombadas. Traz a lista do Goodreads ou de uma planilha.
 - **Locadora:** filmes e séries, com temporada e episódio, onde assistir, com quem ver e aviso de episódio novo.
-- **Estudos:** matérias e provas, blocos de 15, 25 ou 45 minutos, revisões em 1, 7 e 30 dias e contagem até a prova, que vai para a agenda do
-  Google. Cartões de pergunta e resposta que voltam no tempo certo, e a sua rotina (dias da semana, uma escala que se
-  repete, férias) decide os dias de estudo.
+- **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir. Nos podcasts, episódios completos,
+  velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes.
 - **Fliperama e Receitas:** jogos (traz da pasta de jogos e do RetroArch) e receitas com ingredientes e preparo.
-- **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir. Nos podcasts, episódios
-  completos, velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes.
-- **Web:** links para ver depois. YouTube, Instagram, Reddit, TikTok, X, Vimeo e Spotify abrem ali mesmo. Dá para filtrar
-  pela fonte.
-- **Metas do seu jeito:** só anotações, contador, lista de etapas ou contadas sozinhas (livros lidos, textos escritos...),
-  com progresso, ritmo e ideias prontas.
-- **Resumo da semana:** no domingo, um aviso com os dias escritos, como você se sentiu, os estudos e o que terminou.
-- **Cabe em qualquer tela:** celular pequeno, letra grande ou zoom no computador, sem nada cortado.
-- **Relatório do mês:** em quantos dias você escreveu, sequência, palavras e metas, comparado com o mês anterior.
+- **Web:** links para ver depois. YouTube, Instagram, Reddit, TikTok, X, Vimeo e Spotify abrem ali mesmo. Dá para
+  filtrar pela fonte.
+
+### Estudos e metas
+
+- **Estudos:** matérias e provas, blocos de 15, 25 ou 45 minutos, revisões em 1, 7 e 30 dias e contagem até a prova,
+  que vai para a agenda do Google. Cartões de pergunta e resposta que voltam no tempo certo, e a sua rotina (dias da
+  semana, uma escala que se repete, férias) decide os dias de estudo.
+- **Metas do seu jeito:** só anotações, contador, lista de etapas ou contadas sozinhas (livros lidos, textos
+  escritos...), com progresso, ritmo e ideias prontas.
 - **Longe das redes sociais (opcional):** anote o tempo do dia e veja quanto tempo ganhou de volta.
-- **Busca, lixeira e cópia de todo dia:** achar, restaurar e voltar o diário para como estava num dos últimos 7 dias.
-- **Perfis:** cada pessoa da casa com o próprio diário e senha, com "esqueci a senha" por e-mail e "sair sozinho".
+- **Lembretes, avisos e dicas:** lembretes no Linux e no Android (escrever, revisões e provas, metas, resumo da semana)
+  e um interruptor para cada aviso e dica.
+
+### No computador e no celular
+
 - **Aplicativo:** abre numa janela própria no Linux e no Windows (instalador .exe). No **Android**, um aplicativo (.apk)
   guarda o diário no próprio celular, funciona sem internet, tem o menu embaixo, se atualiza sozinho no Wi-Fi, aparece
   no Compartilhar do Android (links, textos e fotos) e pode pedir a digital para abrir.
-- **Sincronização (opcional):** o diário igual em vários computadores e no celular pelo OneDrive, Google Drive ou Dropbox, trancado
-  com a sua senha (AES-256).
-- **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
-- **Exportar para PDF**, **atualizações** (automáticas, perguntando ou manuais) e escolha da versão no Windows.
+- **Cabe em qualquer tela:** celular pequeno, letra grande ou zoom no computador, sem nada cortado.
+- **Sincronização (opcional):** o diário igual em vários computadores e no celular pelo OneDrive, Google Drive ou
+  Dropbox, trancado com a sua senha (AES-256).
 - **Atualizar pelo próprio aplicativo:** o celular e o Windows acham a versão nova aqui no GitHub, conferem a assinatura
-  e instalam. No celular, a maioria das atualizações é leve (só o programa, sem instalar de novo). Depois de atualizar, a janela de **Novidades** mostra o que mudou, com imagens e animações curtas.
-- **Começo leve:** ao criar o diário, só o nome e as cores. Cada parte pergunta o que precisa na primeira visita.
+  e instalam (automático, perguntando ou só quando você mandar). No celular, a maioria das atualizações é leve (só o
+  programa, sem instalar de novo). Depois de atualizar, a janela de **Novidades** mostra o que mudou, com imagens e
+  animações curtas.
 - **Celular pelo navegador (opcional):** acesso com senha, por um caminho privado do [Tailscale](https://tailscale.com).
-- **Aparência e Personalizar:** paletas (ou a sua, com 3 cores), letras, tamanhos, claro e escuro (ou pelo horário),
-  foto no topo, enfeites em datas especiais, modo leitura; papel e letra dos textos, ideias para
-  escrever, sentimentos próprios, modo foco; e, em cada parte, nomes, ordem, tamanho das capas e busca.
 
-| Estante                      | Um livro                    | Aparência                        |
-| ---------------------------- | --------------------------- | -------------------------------- |
-| ![Estante](docs/estante.png) | ![Um livro](docs/livro.png) | ![Aparência](docs/aparencia.png) |
+### Seus dados, do seu jeito
+
+- **Perfis:** cada pessoa da casa com o próprio diário e senha, com "esqueci a senha" por e-mail e "sair sozinho".
+- **Busca, lixeira e cópia de todo dia:** achar, restaurar e voltar o diário para como estava num dos últimos 7 dias.
+- **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
+- **Exportar para PDF** um período de textos, e escolher a versão no Windows.
+- **Aparência e Personalizar:** paletas (ou a sua, com 3 cores), letras, tamanhos, claro e escuro (ou pelo horário),
+  foto no topo, enfeites em datas especiais, modo leitura; papel e letra dos textos, ideias para escrever, sentimentos
+  próprios, modo foco; e, em cada parte, nomes, ordem, tamanho das capas e busca.
 
 ## Instalar
 
