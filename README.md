@@ -9,8 +9,8 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 
 - **Diário:** uma frase rápida por dia com o humor, ou textos com fotos numa folha que já mostra como vai ficar.
 - **Páginas do diário:** os textos maiores, um por vez, como num caderno. O que não está pronto fica em Rascunhos.
-- **Modelos, voz e textos trancados:** comece com um modelo pronto, fale em vez de digitar e tranque um texto com uma
-  senha extra (cifrado no navegador).
+- **Modelos, voz, áudio e textos trancados:** comece com um modelo pronto, fale em vez de digitar, grave um recado de
+  voz dentro do texto e tranque um texto com uma senha extra (cifrado no navegador).
 - **Hábitos do dia e Meu ano:** caixinhas de hábitos com dias seguidos e um quadradinho por dia do ano, pela escrita ou
   pelo sentimento.
 - **Salvamento automático:** se o navegador fechar sem salvar, o texto volta quando você abrir de novo.
@@ -25,7 +25,8 @@ metas. Sem conta, sem anúncio e sem mensalidade.
   com as lombadas. Traz a lista do Goodreads ou de uma planilha.
 - **Locadora:** filmes e séries, com temporada e episódio, onde assistir, com quem ver e aviso de episódio novo.
 - **Estudos:** matérias e provas, blocos de 15, 25 ou 45 minutos, revisões em 1, 7 e 30 dias e contagem até a prova, que vai para a agenda do
-  Google.
+  Google. Cartões de pergunta e resposta que voltam no tempo certo, e a sua rotina (dias da semana, uma escala que se
+  repete, férias) decide os dias de estudo.
 - **Fliperama e Receitas:** jogos (traz da pasta de jogos e do RetroArch) e receitas com ingredientes e preparo.
 - **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir. Nos podcasts, episódios
   completos, velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes.
@@ -33,12 +34,15 @@ metas. Sem conta, sem anúncio e sem mensalidade.
   pela fonte.
 - **Metas do seu jeito:** só anotações, contador, lista de etapas ou contadas sozinhas (livros lidos, textos escritos...),
   com progresso, ritmo e ideias prontas.
+- **Resumo da semana:** no domingo, um aviso com os dias escritos, como você se sentiu, os estudos e o que terminou.
+- **Cabe em qualquer tela:** celular pequeno, letra grande ou zoom no computador, sem nada cortado.
 - **Relatório do mês:** em quantos dias você escreveu, sequência, palavras e metas, comparado com o mês anterior.
 - **Longe das redes sociais (opcional):** anote o tempo do dia e veja quanto tempo ganhou de volta.
 - **Busca, lixeira e cópia de todo dia:** achar, restaurar e voltar o diário para como estava num dos últimos 7 dias.
 - **Perfis:** cada pessoa da casa com o próprio diário e senha, com "esqueci a senha" por e-mail e "sair sozinho".
 - **Aplicativo:** abre numa janela própria no Linux e no Windows (instalador .exe). No **Android**, um aplicativo (.apk)
-  guarda o diário no próprio celular, funciona sem internet, tem o menu embaixo e se atualiza sozinho.
+  guarda o diário no próprio celular, funciona sem internet, tem o menu embaixo, se atualiza sozinho no Wi-Fi, aparece
+  no Compartilhar do Android (links, textos e fotos) e pode pedir a digital para abrir.
 - **Sincronização (opcional):** o diário igual em vários computadores e no celular pelo OneDrive, Google Drive ou Dropbox, trancado
   com a sua senha (AES-256).
 - **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
