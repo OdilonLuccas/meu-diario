@@ -28,9 +28,9 @@ mensalidade.
 
 ![No celular: início, escrever, estudos e resumo da semana](docs/celular.png)
 
-| Estante                      | Um livro                    | Estudos                      | Aparência                        |
-| ---------------------------- | --------------------------- | ---------------------------- | -------------------------------- |
-| ![Estante](docs/estante.png) | ![Um livro](docs/livro.png) | ![Estudos](docs/estudos.png) | ![Aparência](docs/aparencia.png) |
+| Estante                      | Um livro                    | Estudos                      | Cores e letras                        |
+| ---------------------------- | --------------------------- | ---------------------------- | ------------------------------------- |
+| ![Estante](docs/estante.png) | ![Um livro](docs/livro.png) | ![Estudos](docs/estudos.png) | ![Cores e letras](docs/aparencia.png) |
 
 ## O que faz
 
@@ -57,11 +57,15 @@ mensalidade.
 ### Guardar o que você lê, assiste, ouve e joga
 
 - **Biblioteca:** o que quero ler, estou lendo e já li, com notas, página em que parou, frases marcadas e uma estante
-  com as lombadas. Traz a lista do Goodreads ou de uma planilha.
-- **Locadora:** filmes e séries, com temporada e episódio, onde assistir, com quem ver e aviso de episódio novo.
+  com as lombadas, num móvel com luz e enfeites. Cada parte tem estantes feitas só para ela (sebo, cinema de rua, loja
+  de discos, quarto gamer, cozinha da vó...), além de nove estilos para qualquer parte. Traz a lista do Goodreads ou de uma planilha.
+- **Locadora:** filmes e séries, com temporada e episódio, onde assistir, com quem ver e aviso de episódio novo, e
+  prateleiras com caixinhas de DVD.
 - **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir. Nos podcasts, episódios completos,
-  velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes.
-- **Fliperama e Receitas:** jogos (traz da pasta de jogos e do RetroArch) e receitas com ingredientes e preparo.
+  velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes. Uma estante de discos mostra
+  os álbuns de frente, com o que você está ouvindo num toca-discos (ou num aparelho de CD).
+- **Fliperama e Receitas:** jogos (traz da pasta de jogos e do RetroArch) e receitas com ingredientes e preparo. Cada um
+  com a sua estante: jogos em caixas com um console, receitas em fichas numa parede de azulejo.
 - **Web:** links para ver depois. YouTube, Instagram, Reddit, TikTok, X, Vimeo e Spotify abrem ali mesmo. Dá para
   filtrar pela fonte.
 
@@ -96,9 +100,10 @@ mensalidade.
 - **Busca, lixeira e cópia de todo dia:** achar, restaurar e voltar o diário para como estava num dos últimos 7 dias.
 - **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
 - **Exportar para PDF** um período de textos, e escolher a versão no Windows.
-- **Aparência e Personalizar:** paletas (ou a sua, com 3 cores), letras, tamanhos, claro e escuro (ou pelo horário),
-  foto no topo, enfeites em datas especiais, modo leitura; papel e letra dos textos, ideias para escrever, sentimentos
-  próprios, modo foco; e, em cada parte, nomes, ordem, tamanho das capas e busca.
+- **Ajustes simples:** os mais usados em destaque e uma busca que leva direto ao ajuste. Em **Cores e letras**: paletas
+  (ou a sua, com 3 cores), letras, tamanhos, claro e escuro (ou pelo horário), foto no topo, enfeites em datas especiais.
+  Em **Cada parte do diário**: papel e letra dos textos, ideias para escrever, sentimentos próprios, modo foco; e, em
+  cada parte, nomes, ordem, tamanho das capas e o estilo da estante, com a prévia mostrando os seus itens.
 
 ## Instalar
 
