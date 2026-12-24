@@ -1,5 +1,36 @@
 [
   {
+    "versao": "0.23",
+    "data": "dezembro de 2026",
+    "titulo": "Uma estante feita para cada parte, a prévia com os seus itens e os Ajustes bem mais fáceis.",
+    "destaques": [
+      {
+        "titulo": "Uma estante para cada parte",
+        "texto": "Cada parte ganhou estantes feitas só para ela: Sebo de esquina e Nórdica na Biblioteca, Cinema de rua e Locadora anos 90 na Locadora, Loja de discos e Sala anos 70 na Discoteca, Quarto gamer e Pixel no Fliperama, Cozinha da vó e Cafeteria nas Receitas.",
+        "midia": "0.23/estantes.webp",
+        "descricao": "As estantes da Biblioteca, da Locadora, do Fliperama e das Receitas"
+      },
+      {
+        "titulo": "Escolha vendo a sua estante",
+        "texto": "Em Ajustes › Cada parte do diário, a estante aparece com os seus próprios itens e muda na hora em que você toca num estilo. Primeiro vêm os feitos para aquela parte; depois, os outros nove.",
+        "midia": "0.23/estilos.webp",
+        "descricao": "A prévia da estante do Fliperama, com os estilos embaixo"
+      },
+      {
+        "titulo": "Ajustes mais fáceis",
+        "texto": "Os quatro mais usados ficam em destaque, e o resto em cinco grupos claros. A busca leva direto ao ajuste: escreva “estante”, “tema escuro” ou “senha”. Aparência agora se chama Cores e letras, e Personalizar se chama Cada parte do diário.",
+        "midia": "0.23/ajustes.webp",
+        "descricao": "A nova página de Ajustes"
+      },
+      {
+        "titulo": "Capas desenhadas e abas que cabem",
+        "texto": "Quem não tem capa ganha uma desenhada: livro com moldura, cartaz de filme e jogo, ficha de receita. E o “Organizar lista” não fica mais cortado: quando falta espaço, vira um ícone.",
+        "midia": "",
+        "descricao": ""
+      }
+    ]
+  },
+  {
     "versao": "0.22",
     "data": "dezembro de 2026",
     "titulo": "Cabe em qualquer tela, cartões de revisão, sua rotina e o resumo da semana.",

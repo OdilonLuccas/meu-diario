@@ -31,7 +31,7 @@ layout: base.njk
 {% if previa and dd.redes %}{% set rh = redes | redesHoje(site) -%}
   <form class="redes-hoje" id="redes" method="post" action="{{ PAINEL }}/redes"><label for="min-redes">Tempo nas redes sociais hoje</label>
   <span class="campo"><input type="number" id="min-redes" name="minutos" min="0" max="1440" step="1" inputmode="numeric" required value="{{ rh.hoje }}" placeholder="0"> min</span><button>Anotar</button>
-  <small>{% if rh.ganho %}Nos últimos 7 dias você ganhou {{ rh.ganho }} longe das redes.{% elif not dd.redesAntes %}Diga em <a href="{{ PAINEL }}/personalizar#s-redes">Personalizar</a> quanto usava antes, para ver o tempo que ganhou.{% else %}Anote um pouco a cada dia; o Relatório do mês junta tudo.{% endif %}</small></form>
+  <small>{% if rh.ganho %}Nos últimos 7 dias você ganhou {{ rh.ganho }} longe das redes.{% elif not dd.redesAntes %}Diga em <a href="{{ PAINEL }}/personalizar#s-redes">Ajustes › Cada parte do diário</a> quanto usava antes, para ver o tempo que ganhou.{% else %}Anote um pouco a cada dia; o Relatório do mês junta tudo.{% endif %}</small></form>
 {%- endif %}
 {% set anoRetro = "" | anoDaRetrospectiva %}{% if previa and anoRetro and collections.posts.length and not (site.avisos and site.avisos.retrospectiva == false) -%}
   <a class="chamada-retro" href="/retrospectiva/"><b>Meu {{ anoRetro }}</b><span>A retrospectiva do ano está pronta: o que você escreveu, leu, assistiu e sentiu.</span></a>

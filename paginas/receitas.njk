@@ -6,6 +6,7 @@ description: As receitas que quero fazer e as que já fiz.
 larga: true
 ---
 {% from "pecas.njk" import obra, cartazes, vazio %}
+{% from "estante.njk" import estante, nicho, vaga, receita %}
 {% set cat = site | daCategoria("receitas") -%}
 {% set todos = (receitas or []) | ordenar("receitas", site) -%}
 {% set fazer = todos | situacao("quero fazer") -%}
@@ -43,4 +44,21 @@ larga: true
   {%- endif -%}
   </section>
 {%- endif %}
+
+{# A prateleira da cozinha: as receitas em fichas, de pé #}
+<section id="estante" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.estante }}</h2></div>
+{%- call estante(cat, "receitas") -%}
+{%- for p in [[cat.secoes.fazer,fazer,"quero fazer"],[cat.secoes.feitas,feitas,"já fiz"]] -%}
+  {%- set aqui = vaga(PAINEL + "/receitas?situacao=" + (p[2] | urlencode), p[0]) if previa and p[1].length < 5 else "" -%}
+  {%- call nicho(p[0], p[1].length, "receita", "receitas", "receitas", loop.index0, aqui) -%}
+    {%- for i in p[1] %}{{ receita(i, site, cat) }}{% endfor -%}
+  {%- endcall -%}
+{%- endfor -%}
+{%- if favoritos.length -%}
+  {%- call nicho(cat.secoes.favoritos, favoritos.length, "receita", "receitas", "receitas", 2, "", "favoritos") -%}
+    {%- for i in favoritos %}{{ receita(i, site, cat) }}{% endfor -%}
+  {%- endcall -%}
+{%- endif -%}
+{%- endcall -%}
+</section>
 </div>

@@ -123,7 +123,7 @@
     {%- if d.capa -%}
       <img src="/capas/{{ d.capa }}" alt="" loading="lazy">
     {%- else -%}
-      <span class="semarte" aria-hidden="true">{{ d.titulo }}</span>
+      <span class="semarte feita" aria-hidden="true"><b>{{ d.titulo }}</b>{% if d.autor or d.plataforma or d.formato == "série" %}<small>{{ d.autor or d.plataforma or "Série" }}</small>{% endif %}</span>
     {%- endif -%}
     <span class="sr">Ver {{ d.titulo }}</span>{% if d.novos %}<span class="selo-novo canto">Novo episódio</span>{% endif %}</button>
     {% set nota = d.nota if d.situacao in ["lido", "já vi", "zerei", "já fiz"] else "" -%}

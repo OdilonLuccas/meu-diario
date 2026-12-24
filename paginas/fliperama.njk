@@ -6,6 +6,7 @@ description: Os jogos que quero jogar, que estou jogando e os que já zerei.
 larga: true
 ---
 {% from "pecas.njk" import obra, cartazes, vazio %}
+{% from "estante.njk" import estante, nicho, vaga, jogo %}
 {% set cat = site | daCategoria("jogos") -%}
 {% set todos = (jogos or []) | ordenar("jogos", site) -%}
 {% set jogando = todos | situacao("jogando") -%}
@@ -44,4 +45,23 @@ larga: true
   {%- endif -%}
   </section>
 {%- endif %}
+
+{# A estante de jogos: o primeiro de "Jogando" no console e os outros em caixas #}
+<section id="estante" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.estante }}</h2></div>
+{%- call estante(cat, "jogos") -%}
+{%- for p in [[cat.secoes.jogando,jogando,"jogando"],[cat.secoes.quero,quero,"quero jogar"],[cat.secoes.zerados,zerados,"zerei"]] -%}
+  {%- if p[1].length or p[2] != "jogando" -%}
+  {%- set aqui = vaga(PAINEL + "/jogos?situacao=" + (p[2] | urlencode), p[0]) if previa and p[1].length < 5 else "" -%}
+  {%- call nicho(p[0], p[1].length, "jogo", "jogos", "jogos", loop.index0, aqui) -%}
+    {%- for i in p[1] %}{{ jogo(i, site, cat, loop.first and p[2] == "jogando") }}{% endfor -%}
+  {%- endcall -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if favoritos.length -%}
+  {%- call nicho(cat.secoes.favoritos, favoritos.length, "jogo", "jogos", "jogos", 1, "", "favoritos") -%}
+    {%- for i in favoritos %}{{ jogo(i, site, cat, false) }}{% endfor -%}
+  {%- endcall -%}
+{%- endif -%}
+{%- endcall -%}
+</section>
 </div>

@@ -1,7 +1,7 @@
 // A tela Aparência: paletas, letras, formato, o topo do diário e as partes do menu, em abas.
 import { FORMATO, LETRAS, MODOS, TAMANHOS, TEMAS } from "../config/aparencia.js";
 import { SERVICOS } from "../config/ouvir.js";
-import { esc, lerDados } from "./comum.js";
+import { esc, lerDados, trocaVisual } from "./comum.js";
 import { casca } from "./telas.js";
 import { MOSTRAR, PARTES } from "./tipos.js";
 
@@ -154,7 +154,7 @@ const abas = (c) => [
   ],
   [
     "partes",
-    "Partes e dicas",
+    "Menu e dicas",
     ic("M4 6h16M4 12h16M4 18h10"),
     "O que aparece no menu, as dicas no canto da tela e onde tocar música.",
     `${c.partes}${c.dicas}${c.ouvir}`,
@@ -166,9 +166,10 @@ export async function paginaAparencia(q) {
     c = campos(s),
     lista = abas(c);
   return casca(
-    "Aparência",
-    `<a class="voltar" href="/painel/ajustes">Voltar para os ajustes</a><h1>Aparência</h1>
-<p class="abertura-ajuste">Escolha uma aba. A prévia mostra como fica na hora; o diário só muda quando você salvar.</p>
+    "Cores e letras",
+    `<a class="voltar" href="/painel/ajustes">Voltar para os ajustes</a><h1>Cores e letras</h1>
+${trocaVisual("aparencia")}
+<p class="abertura-ajuste">O visual do diário inteiro. Escolha uma aba: a prévia mostra como fica na hora, e o diário só muda quando você salvar.</p>
 <form class="ficha aparencia" id="aparencia" method="post" action="/painel/aparencia">
 <div class="abas" role="tablist" aria-label="Partes da aparência">${lista
       .map(

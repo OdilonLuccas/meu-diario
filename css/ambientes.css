@@ -1,111 +1,1025 @@
-/* Estante e prateleiras: parede lisa na cor do tema, tábuas finas e luz embutida. */
-.lombada,
-.caixa,
-.exposto {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  transition: translate 0.25s;
-}
-.lombada:focus-visible,
-.caixa:focus-visible,
-.exposto:focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 3px;
-}
-.lombada:hover,
-.lombada:focus-visible,
-.exposto:hover,
-.exposto:focus-visible,
-.caixa:hover,
-.caixa:focus-visible {
-  translate: 0 -0.6rem;
-}
-.placa {
+/* ===== Estantes (Biblioteca, Locadora, Discoteca, Fliperama e Receitas) =====
+   Um móvel (.prateleiras) com nichos (.nicho); cada nicho tem a plaquinha, as fileiras (.fileira) e um enfeite.
+   Cada fileira desenha a própria tábua (o tampo, em perspectiva, e a frente, com veio) e a luz de cima.
+   O estilo (Personalizar › cada parte) só troca as variáveis de cor e textura, logo abaixo. */
+.prateleiras {
+  --esp: 0.8rem; /* a espessura da madeira do móvel */
+  --tampo-a: 0.6rem;
+  --frente-a: 1.45rem;
+  --tab: calc(var(--tampo-a) + var(--frente-a));
+  --veio-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='96'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .2' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.2 0 0 0 -.48'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --veio-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='640'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.2 .003' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* Madeira clara (o padrão): carvalho, parede na cor do tema */
+  --moldura: var(--grao), linear-gradient(#d4a979, #c39466);
+  --parede: linear-gradient(color-mix(in srgb, var(--link) 9%, #f7f0e6), color-mix(in srgb, var(--link) 17%, #ebdfcd));
+  --sombra-nicho: #5b3b1a59;
+  --luz: #fff6dcb3;
+  --ao: #4a2e1030;
+  --tampo2: #c99a68;
+  --tampo: #e9c99d;
+  --fio: #f7e2c2;
+  --frente: #cb9c6c;
+  --frente2: #b9895a;
+  --veio-op: 0.55;
+  --sombra: #3a22094d;
+  --cor: #3b2a1a;
+  --placa-fundo: linear-gradient(#fffaf0, #f1e6d2);
+  --placa-cor: #4a3521;
+  --placa-sombra: 0 1px 0 #ffffff80 inset, 0 1px 3px #3a220940;
+  --tag-fundo: #fffaf0e6;
+  --tag-cor: #3b2a1a;
+  --plinto: linear-gradient(160deg, #6b4a32, #3e2a1c);
+  position: relative;
   display: flex;
-  align-items: baseline;
-  gap: 0.7rem;
-  margin: 0;
-  font-size: calc(1.15rem * var(--escala));
+  flex-wrap: wrap;
+  gap: var(--esp);
+  padding: var(--esp) var(--esp) calc(var(--esp) * 1.4);
+  border-radius: 6px;
+  background: var(--moldura);
+  color: var(--cor);
+  box-shadow:
+    0 1.6rem 2.2rem -1.4rem #00000080,
+    0 0.15rem 0.4rem #00000026,
+    inset 0 1px 0 #ffffff47,
+    inset 0 calc(var(--esp) * -0.9) 0 #00000024;
 }
-.placa small {
+.prateleiras[data-estilo="noite"] {
+  --moldura: var(--grao), linear-gradient(#4a3020, #3a2517);
+  --parede:
+    repeating-linear-gradient(
+      90deg,
+      #ffffff06 0 1px,
+      #0000 1px 3.4rem,
+      #00000026 3.4rem calc(3.4rem + 1px),
+      #0000 0 6.8rem
+    ),
+    var(--grao), linear-gradient(#2a1d14, #1b130d);
+  --sombra-nicho: #000000b3;
+  --luz: #ffbf7a52;
+  --ao: #00000066;
+  --tampo2: #4a2f1e;
+  --tampo: #6e4a30;
+  --fio: #9b7050;
+  --frente: #5a3a25;
+  --frente2: #432a1a;
+  --veio-op: 0.7;
+  --sombra: #000000a6;
+  --cor: #f3e7d9;
+  --placa-fundo: linear-gradient(#f1d88f, #c9a24e);
+  --placa-cor: #3b2a0e;
+  --placa-sombra: 0 1px 0 #fff6 inset, 0 1px 3px #0009;
+  --tag-fundo: #1b130dd9;
+  --tag-cor: #f3e7d9;
+  --plinto: linear-gradient(160deg, #2c2019, #15100c);
+}
+.prateleiras[data-estilo="classica"] {
+  --moldura: var(--grao), linear-gradient(#6a2c1d, #521f14);
+  --parede:
+    radial-gradient(110% 60% at 50% 0, #fff2c41f, #0000),
+    repeating-linear-gradient(90deg, #ffffff07 0 1.1rem, #0000 1.1rem 2.2rem), linear-gradient(#24483a, #1a3529);
+  --sombra-nicho: #000000a6;
+  --luz: #ffd9944a;
+  --ao: #00000059;
+  --tampo2: #5e2618;
+  --tampo: #86402a;
+  --fio: #d8b25e;
+  --frente: #6e2d1d;
+  --frente2: #521f14;
+  --veio-op: 0.6;
+  --sombra: #00000099;
+  --cor: #f3ead8;
+  --placa-fundo: linear-gradient(#f4dc95, #c39a45 60%, #e2c072);
+  --placa-cor: #3a280b;
+  --placa-letra: Playfair, Georgia, serif;
+  --placa-sombra: 0 0 0 1px #8a6a2a, 0 1px 3px #0009;
+  --tag-fundo: #f4ead2;
+  --tag-cor: #3a280b;
+  --plinto: linear-gradient(160deg, #3b1a10, #22100a);
+  box-shadow:
+    0 1.6rem 2.2rem -1.4rem #00000080,
+    inset 0 0 0 2px #c39a4566,
+    inset 0 calc(var(--esp) * -0.9) 0 #00000033;
+}
+.prateleiras[data-estilo="moderna"] {
+  --moldura: linear-gradient(#fbfbfa, #f1f2f4);
+  --parede: linear-gradient(#ffffff, #f3f4f6);
+  --sombra-nicho: #1b263a24;
+  --luz: #ffffff00;
+  --ao: #1b263a14;
+  --tampo2: #e8eaee;
+  --tampo: #f8f9fa;
+  --fio: #ffffff;
+  --frente: #f4f5f7;
+  --frente2: #e7e9ec;
+  --veio-op: 0;
+  --sombra: #1b263a33;
+  --cor: #1d232b;
+  --placa-fundo: #0000;
+  --placa-cor: #4d5662;
+  --placa-sombra: none;
+  --tag-fundo: #0000;
+  --tag-cor: #3d4550;
+  --plinto: linear-gradient(160deg, #ffffff, #e3e6ea);
+  box-shadow:
+    0 1.2rem 2rem -1.4rem #1b263a59,
+    0 0 0 1px #e1e4e8;
+}
+.prateleiras[data-estilo="colorida"] {
+  --moldura: linear-gradient(#ffffff, #f4f4f2);
+  --parede: linear-gradient(#0000, #0000000d), var(--cor-nicho, #ffd8a8);
+  --sombra-nicho: #00000033;
+  --luz: #ffffff59;
+  --ao: #00000017;
+  --tampo2: #ececea;
+  --tampo: #ffffff;
+  --fio: #ffffff;
+  --frente: #fbfbfa;
+  --frente2: #ecebe8;
+  --veio-op: 0;
+  --sombra: #00000033;
+  --cor: #2b2b2b;
+  --placa-fundo: #ffffffe6;
+  --placa-cor: #2b2b2b;
+  --placa-sombra: 0 1px 3px #0000002e;
+  --tag-fundo: #0000;
+  --tag-cor: #444;
+  --plinto: linear-gradient(160deg, #ffffff, #e3e6ea);
+  box-shadow:
+    0 1.2rem 2rem -1.4rem #0000004d,
+    0 0 0 1px #e6e4df;
+}
+/* cada nicho resolve a própria cor */
+.prateleiras[data-estilo="colorida"] > * {
+  --parede: linear-gradient(#0000, #0000000d), var(--cor-nicho, #ffd8a8);
+}
+.prateleiras[data-estilo="colorida"] > :nth-child(5n + 1) {
+  --cor-nicho: #ffd6a5;
+}
+.prateleiras[data-estilo="colorida"] > :nth-child(5n + 2) {
+  --cor-nicho: #b9e8c4;
+}
+.prateleiras[data-estilo="colorida"] > :nth-child(5n + 3) {
+  --cor-nicho: #a9def9;
+}
+.prateleiras[data-estilo="colorida"] > :nth-child(5n + 4) {
+  --cor-nicho: #d7c6ff;
+}
+.prateleiras[data-estilo="colorida"] > :nth-child(5n + 5) {
+  --cor-nicho: #ffc8dd;
+}
+.prateleiras[data-estilo="industrial"] {
+  --moldura: linear-gradient(135deg, #3a3b3e, #1f2023 60%, #2c2d30);
+  --parede:
+    linear-gradient(#0000004d, #00000026 40%, #0000004d),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Crect width='64' height='32' fill='%23c9bcae'/%3E%3Crect x='1' y='1' width='30' height='14' fill='%238e4f3c'/%3E%3Crect x='33' y='1' width='30' height='14' fill='%239b5b45'/%3E%3Crect x='-15' y='17' width='30' height='14' fill='%2384483a'/%3E%3Crect x='17' y='17' width='30' height='14' fill='%23955540'/%3E%3Crect x='49' y='17' width='30' height='14' fill='%2384483a'/%3E%3C/svg%3E")
+      0 0 / 4rem 2rem;
+  --sombra-nicho: #000000a6;
+  --luz: #ffe2b040;
+  --ao: #00000066;
+  --tampo2: #a77d52;
+  --tampo: #d4ab7c;
+  --fio: #e8c79c;
+  --frente: #b88a5a;
+  --frente2: #9c7046;
+  --veio-op: 0.8;
+  --sombra: #0000008c;
+  --cor: #fff;
+  --placa-fundo: #d9bd90;
+  --placa-cor: #1f1a14;
+  --placa-letra: JetBrains, monospace;
+  --placa-sombra: 0 1px 3px #0008;
+  --tag-fundo: #1f2023e6;
+  --tag-cor: #f2f2f2;
+  --plinto: linear-gradient(160deg, #3a3b3e, #1f2023);
+}
+.prateleiras[data-estilo="cozinha"] {
+  --moldura: linear-gradient(#f4f0e9, #e8e1d6);
+  --parede:
+    radial-gradient(120% 70% at 50% 0, #fffdf8, #0000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='%23dcd6cb'/%3E%3Crect x='1' y='1' width='46' height='22' rx='2' fill='%23faf8f3'/%3E%3Crect x='-23' y='25' width='46' height='22' rx='2' fill='%23f6f3ec'/%3E%3Crect x='25' y='25' width='46' height='22' rx='2' fill='%23f6f3ec'/%3E%3Crect x='3' y='3' width='42' height='5' rx='2' fill='%23fff' opacity='.7'/%3E%3C/svg%3E")
+      0 0 / 3rem 3rem;
+  --sombra-nicho: #5a4a3038;
+  --luz: #fff8e870;
+  --ao: #5a4a3026;
+  --tampo2: #c48f57;
+  --tampo: #e2b47f;
+  --fio: #f1cf9f;
+  --frente: #cf9a62;
+  --frente2: #b88350;
+  --veio-op: 0.5;
+  --sombra: #5a3a1a4d;
+  --cor: #3a3128;
+  --placa-fundo: linear-gradient(#3b423d, #2c322e);
+  --placa-cor: #f4f1ea;
+  --placa-letra: Caveat, cursive;
+  --placa-sombra: 0 0 0 2px #b88350, 0 1px 3px #0006;
+  --tag-fundo: #fffaf0e6;
+  --tag-cor: #3a3128;
+  --plinto: linear-gradient(160deg, #6b4a32, #3e2a1c);
+}
+.prateleiras[data-estilo="vitrine"] {
+  --moldura: linear-gradient(#22252d, #16181e);
+  --parede: linear-gradient(color-mix(in srgb, var(--link) 16%, #191b22), #14161c 70%);
+  --sombra-nicho: #000000b3;
+  --luz: color-mix(in srgb, color-mix(in srgb, var(--link) 35%, #fff) 30%, #0000);
+  --ao: #00000080;
+  --tampo2: #2c2f38;
+  --tampo: #474b58;
+  --fio: color-mix(in srgb, var(--link) 40%, #fff);
+  --frente: #2a2d36;
+  --frente2: #1d1f26;
+  --veio-op: 0;
+  --sombra: #000000b3;
+  --cor: #f1f2f5;
+  --placa-fundo: color-mix(in srgb, var(--link) 70%, #000);
+  --placa-cor: #fff;
+  --placa-sombra: 0 0 0.9rem color-mix(in srgb, var(--link) 45%, #0000);
+  --tag-fundo: #0000;
+  --tag-cor: #e6e8ee;
+  --plinto: linear-gradient(160deg, #30343e, #191b21);
+}
+.prateleiras[data-estilo="neon"] {
+  --moldura: linear-gradient(#1c1338, #120c26);
+  --parede:
+    radial-gradient(100% 55% at 50% 0, #7c5cff40, #0000), linear-gradient(#0000 92%, #ff4fd81f 92%) 0 0 / 100% 1.6rem,
+    linear-gradient(90deg, #0000 92%, #21d4fd14 92%) 0 0 / 1.6rem 100%, #160e2e;
+  --sombra-nicho: #000000b3;
+  --luz: #b47cff3d;
+  --ao: #00000080;
+  --tampo2: #1f1640;
+  --tampo: #33255f;
+  --fio: #ff4fd8;
+  --frente: #241a4a;
+  --frente2: #1a1236;
+  --veio-op: 0;
+  --sombra: #000000b3;
+  --cor: #f4efff;
+  --placa-fundo: #0d0820;
+  --placa-cor: #8ff6ff;
+  --placa-letra: JetBrains, monospace;
+  --placa-sombra: 0 0 0 1.5px #21d4fd, 0 0 0.8rem #21d4fd99, inset 0 0 0.5rem #21d4fd59;
+  --tag-fundo: #0d0820cc;
+  --tag-cor: #ffd3f5;
+  --plinto: linear-gradient(160deg, #2c2152, #150f2b);
+}
+.prateleiras[data-estilo="neon"] .fileira {
+  --neon: 0 0 0.5rem #ff4fd8;
+}
+.prateleiras[data-estilo="neon"] .placa {
+  text-shadow: 0 0 0.45rem #21d4fd;
+}
+
+/* --- Estilos feitos para uma parte só --- */
+/* Biblioteca: Sebo de esquina */
+.prateleiras[data-estilo="sebo"] {
+  --moldura: var(--grao), linear-gradient(#5a3a26, #3f2819);
+  --parede:
+    radial-gradient(140% 100% at 50% 30%, #0000 45%, #4a2a1238),
+    repeating-linear-gradient(
+      90deg,
+      #0000 0 1.7rem,
+      #8b3a3a26 1.7rem 2.2rem,
+      #0000 2.2rem 2.35rem,
+      #8b3a3a1c 2.35rem 2.45rem,
+      #0000 2.45rem 3.2rem
+    ),
+    var(--grao), linear-gradient(#efe2c4, #e0cda6);
+  --sombra-nicho: #3a200c80;
+  --luz: #fff1c84d;
+  --ao: #3a200c40;
+  --tampo2: #4e3220;
+  --tampo: #7a5236;
+  --fio: #a77a52;
+  --frente: #5e3d27;
+  --frente2: #472d1c;
+  --veio-op: 0.75;
+  --sombra: #2a14067a;
+  --cor: #2d1d10;
+  --placa-fundo: linear-gradient(#f6ebcf, #e8d6aa);
+  --placa-cor: #3a2612;
+  --placa-letra: Caveat, cursive;
+  --placa-sombra: 0 2px 4px #2a140666;
+  --tag-fundo: #f6ebcfe6;
+  --tag-cor: #3a2612;
+  --plinto: linear-gradient(160deg, #3f2819, #24170e);
+  --grao-op: 0.3;
+}
+.prateleiras[data-estilo="sebo"] .placa {
+  rotate: -1.2deg;
+}
+.prateleiras[data-estilo="sebo"] .nicho:nth-child(even) .placa {
+  rotate: 1deg;
+}
+/* Biblioteca: Nórdica */
+.prateleiras[data-estilo="nordica"] {
+  --moldura: var(--grao), linear-gradient(#f0dfc2, #e3cca6);
+  --parede:
+    repeating-linear-gradient(0deg, #0000000a 0 1px, #0000 1px 3px),
+    repeating-linear-gradient(90deg, #00000008 0 1px, #0000 1px 3px),
+    linear-gradient(color-mix(in srgb, var(--link) 6%, #fbf8f3), color-mix(in srgb, var(--link) 11%, #efe9df));
+  --sombra-nicho: #6b4e2a2e;
+  --luz: #ffffff80;
+  --ao: #6b4e2a1f;
+  --tampo2: #e2c9a0;
+  --tampo: #f5e6cc;
+  --fio: #fff6e6;
+  --frente: #efdcbc;
+  --frente2: #e0c79f;
+  --veio-op: 0.35;
+  --sombra: #6b4e2a40;
+  --cor: #2f2a24;
+  --placa-fundo: #2f2a24;
+  --placa-cor: #fbf8f3;
+  --placa-sombra: none;
+  --tag-fundo: #fbf8f3e6;
+  --tag-cor: #2f2a24;
+  --plinto: linear-gradient(160deg, #e3cca6, #cdb185);
+  --grao-op: 0.15;
+  border-radius: 16px;
+}
+.prateleiras[data-estilo="nordica"] .nicho {
+  border-radius: 10px;
+}
+.prateleiras[data-estilo="nordica"] .placa {
+  border-radius: 99px;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  padding: 0.3rem 0.9rem;
+}
+/* Locadora: Locadora anos 90 */
+.prateleiras[data-estilo="locadora"] {
+  --moldura: linear-gradient(#f1f3f7, #d9dee8);
+  --parede:
+    radial-gradient(100% 60% at 50% 0, #6b8cff4d, #0000),
+    repeating-linear-gradient(135deg, #ffffff0b 0 0.6rem, #0000 0.6rem 1.2rem), linear-gradient(#2147b0, #162d7a);
+  --sombra-nicho: #0a1440b3;
+  --luz: #ffffff2e;
+  --ao: #00000059;
+  --tampo2: #c9ced8;
+  --tampo: #eef1f6;
+  --fio: #ffffff;
+  --frente: #d8262f;
+  --frente2: #a91b22;
+  --veio-op: 1;
+  --sombra: #000000a0;
+  --cor: #fff;
+  --placa-fundo: #ffd23f;
+  --placa-cor: #111;
+  --placa-sombra: 3px 3px 0 #111;
+  --tag-fundo: #ffd23f;
+  --tag-cor: #111;
+  --plinto: linear-gradient(160deg, #c9ced8, #9aa2b2);
+  --grao-op: 0.12;
+}
+.prateleiras[data-estilo="locadora"] .placa {
+  font-weight: 800;
+  font-style: italic;
+  font-size: 0.82rem;
+  transform: skewX(-8deg);
+}
+.prateleiras[data-estilo="locadora"] .fileira::after {
+  background: linear-gradient(
+      #0000 calc(100% - var(--frente-a) + 0.3rem),
+      #ffd23f 0,
+      #ffd23f calc(100% - var(--frente-a) + 0.5rem),
+      #0000 0
+    )
+    0 0 / 100% var(--alt);
+  -webkit-mask: none;
+  mask: none;
+}
+/* Locadora: Cinema de rua */
+.prateleiras[data-estilo="cinema"] {
+  --moldura: var(--grao), linear-gradient(#3a1612, #24100d);
+  --parede:
+    radial-gradient(circle at 50% 0, #6e0f19 0 0.55rem, #0000 0.6rem) 0 0.9rem / 1.2rem 0.7rem repeat-x,
+    linear-gradient(#d8b25e, #d8b25e) 0 0.9rem / 100% 2px no-repeat,
+    linear-gradient(#5e0b15, #8e1824) 0 0 / 100% 0.9rem no-repeat,
+    linear-gradient(#000000a6, #0000 24%, #0000 76%, #00000080),
+    repeating-linear-gradient(90deg, #560a12 0, #a3202b 0.8rem, #7a121c 1.3rem, #560a12 1.8rem);
+  --sombra-nicho: #000000cc;
+  --luz: #ffd27a40;
+  --ao: #00000080;
+  --tampo2: #2e1410;
+  --tampo: #5a2a1e;
+  --fio: #d8b25e;
+  --frente: #3e1a14;
+  --frente2: #2a110d;
+  --veio-op: 0.6;
+  --sombra: #000000b3;
+  --cor: #fff3dc;
+  --placa-fundo:
+    radial-gradient(circle, #fff6d0 0 1.5px, #ffc44d 2.1px, #0000 2.9px) 0 0 / 10px 7px repeat-x,
+    radial-gradient(circle, #fff6d0 0 1.5px, #ffc44d 2.1px, #0000 2.9px) 0 100% / 10px 7px repeat-x,
+    linear-gradient(#2a1712, #170c09);
+  --placa-cor: #ffe9a8;
+  --placa-letra: Playfair, Georgia, serif;
+  --placa-sombra: 0 0 0 1.5px #c99a45, 0 0 1rem #ffc44d55, 0 2px 4px #000a;
+  --tag-fundo: #170c09d9;
+  --tag-cor: #ffe9a8;
+  --plinto: linear-gradient(160deg, #2a110d, #140806);
+}
+.prateleiras[data-estilo="cinema"] .placa {
+  padding: 0.55rem 0.95rem;
+  text-shadow: 0 0 0.4rem #ffc44d99;
+}
+/* Discoteca: Loja de discos */
+.prateleiras[data-estilo="loja"] {
+  --frente-a: 2rem;
+  --moldura: var(--grao), linear-gradient(#26292b, #181a1b);
+  --parede:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='150'%3E%3Cg opacity='.3'%3E%3Crect x='18' y='14' width='46' height='64' fill='%23e9b44c' transform='rotate(-4 41 46)'/%3E%3Ccircle cx='41' cy='40' r='13' fill='%23d1495b' transform='rotate(-4 41 46)'/%3E%3Crect x='100' y='34' width='42' height='58' fill='%23d1495b' transform='rotate(3 121 63)'/%3E%3Crect x='106' y='70' width='30' height='4' fill='%23f6e7c8' transform='rotate(3 121 63)'/%3E%3Crect x='106' y='78' width='22' height='4' fill='%23f6e7c8' transform='rotate(3 121 63)'/%3E%3Crect x='178' y='10' width='44' height='60' fill='%238ecae6' transform='rotate(-2 200 40)'/%3E%3Cpath d='M184 58 l14 -30 l14 30 z' fill='%23023047' transform='rotate(-2 200 40)'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 15rem 9.4rem,
+    var(--grao), linear-gradient(#21403f, #182f2e);
+  --sombra-nicho: #000000a6;
+  --luz: #fff0c840;
+  --ao: #00000066;
+  --tampo2: #8e6a40;
+  --tampo: #b48a58;
+  --fio: #dcbb8a;
+  --frente: #c8a06a;
+  --frente2: #a8804e;
+  --veio-op: 0.65;
+  --sombra: #00000099;
+  --cor: #f4efe6;
+  --placa-fundo: linear-gradient(#fbf7ee, #efe7d6);
+  --placa-cor: #1a1a1a;
+  --placa-sombra: 0 2px 6px #0007;
+  --tag-fundo: #1a1a1ad9;
+  --tag-cor: #fff;
+  --plinto: linear-gradient(160deg, #26292b, #111);
+}
+.prateleiras[data-estilo="loja"] .placa {
+  font-weight: 800;
+  border-radius: 8px 8px 2px 2px;
+}
+.prateleiras[data-estilo="loja"] .fileira::after {
+  background:
+    linear-gradient(
+        #0000 calc(100% - var(--frente-a) / 2 - 1px),
+        #0000005c 0,
+        #0000005c calc(100% - var(--frente-a) / 2 + 1px),
+        #0000 0
+      )
+      0 0 / 100% var(--alt),
+    var(--veio-h);
+}
+/* Discoteca: Sala anos 70 */
+.prateleiras[data-estilo="setenta"] {
+  --moldura: var(--grao), linear-gradient(#5b2e1a, #3e1d10);
+  --parede:
+    radial-gradient(140% 100% at 50% 20%, #0000 50%, #3e1d1033), linear-gradient(#f6ead28c, #f3e2c08c),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect width='56' height='56' fill='%23f3e2c0'/%3E%3Cg%3E%3Ccircle cx='14' cy='14' r='11' fill='%23e8894a'/%3E%3Ccircle cx='14' cy='14' r='7.5' fill='%23f2b134'/%3E%3Ccircle cx='14' cy='14' r='3.5' fill='%239a5426'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='42' cy='42' r='11' fill='%23c9652e'/%3E%3Ccircle cx='42' cy='42' r='7.5' fill='%23f3e2c0'/%3E%3Ccircle cx='42' cy='42' r='3.5' fill='%23e8894a'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 3.5rem 3.5rem;
+  --sombra-nicho: #3e1d1073;
+  --luz: #fff2c44d;
+  --ao: #3e1d1038;
+  --tampo2: #6b3a22;
+  --tampo: #94573a;
+  --fio: #f2b134;
+  --frente: #74402a;
+  --frente2: #5a2f1d;
+  --veio-op: 0.7;
+  --sombra: #3e1d1066;
+  --cor: #2e1a0e;
+  --placa-fundo: #f7ecd6;
+  --placa-cor: #5a2f1d;
+  --placa-letra: Playfair, Georgia, serif;
+  --placa-sombra: 0 0 0 2px #e07a2e, 0 2px 4px #0005;
+  --tag-fundo: #f7ecd6e6;
+  --tag-cor: #3e1d10;
+  --plinto: linear-gradient(160deg, #3e1d10, #24100a);
+  --grao-op: 0.2;
+  border-radius: 1.2rem;
+}
+.prateleiras[data-estilo="setenta"] .nicho {
+  border-radius: 0.9rem;
+}
+.prateleiras[data-estilo="setenta"] .placa {
+  border-radius: 99px;
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+/* Fliperama: Quarto gamer */
+.prateleiras[data-estilo="gamer"] {
+  --moldura: linear-gradient(#17181c, #0d0e11);
+  --parede:
+    radial-gradient(90% 60% at 50% 0, #6a5cff2e, #0000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48'%3E%3Cpath d='M14 0L28 8V24L14 32L0 24V8Z M14 32V48' fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='1.2'/%3E%3C/svg%3E")
+      0 0 / 1.75rem 3rem,
+    #0f1014;
+  --sombra-nicho: #000000cc;
+  --luz: #8a7cff2e;
+  --ao: #00000099;
+  --tampo2: #1a1b20;
+  --tampo: #2a2c33;
+  --fio: #3a3d46;
+  --frente: #15161a;
+  --frente2: #0d0e11;
+  --veio-op: 1;
+  --sombra: #000c;
+  --cor: #eef0ff;
+  --placa-fundo:
+    linear-gradient(#0d0e12, #0d0e12) padding-box,
+    linear-gradient(90deg, #ff3b6b, #ffb02e, #3bff8a, #2ea8ff, #b04bff) border-box;
+  --placa-cor: #fff;
+  --placa-letra: JetBrains, monospace;
+  --placa-sombra: 0 0 0.9rem #8a5cff59;
+  --tag-fundo: #0d0e12d9;
+  --tag-cor: #eef0ff;
+  --plinto: linear-gradient(160deg, #1a1b20, #08090b);
+  --grao-op: 0.3;
+}
+.prateleiras[data-estilo="gamer"] .placa {
+  border: 2px solid #0000;
+  border-radius: 6px;
+}
+.prateleiras[data-estilo="gamer"] .fileira::after {
+  background: linear-gradient(90deg, #ff3b6b, #ffb02e, #3bff8a, #2ea8ff, #b04bff, #ff3b6b);
+  -webkit-mask: linear-gradient(
+      #0000 calc(100% - var(--frente-a) - 0.35rem),
+      #0005 calc(100% - var(--frente-a) + 0.1rem),
+      #000 calc(100% - var(--frente-a) + 0.25rem),
+      #000 calc(100% - var(--frente-a) + 0.45rem),
+      #0005 calc(100% - var(--frente-a) + 0.65rem),
+      #0000 calc(100% - var(--frente-a) + 1rem)
+    )
+    0 0 / 100% var(--alt);
+  mask: linear-gradient(
+      #0000 calc(100% - var(--frente-a) - 0.35rem),
+      #0005 calc(100% - var(--frente-a) + 0.1rem),
+      #000 calc(100% - var(--frente-a) + 0.25rem),
+      #000 calc(100% - var(--frente-a) + 0.45rem),
+      #0005 calc(100% - var(--frente-a) + 0.65rem),
+      #0000 calc(100% - var(--frente-a) + 1rem)
+    )
+    0 0 / 100% var(--alt);
+  animation: rgb-estante 12s linear infinite;
+}
+@keyframes rgb-estante {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prateleiras[data-estilo="gamer"] .fileira::after {
+    animation: none;
+  }
+}
+/* Fliperama: Pixel */
+.prateleiras[data-estilo="pixel"] {
+  --moldura: #2b2d6e;
+  --parede:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' shape-rendering='crispEdges'%3E%3Cg fill='%23fff'%3E%3Crect x='10' y='12' width='3' height='3'/%3E%3Crect x='60' y='6' width='3' height='3' opacity='.6'/%3E%3Crect x='78' y='40' width='3' height='3'/%3E%3Crect x='30' y='58' width='3' height='3' opacity='.5'/%3E%3Crect x='86' y='80' width='3' height='3' opacity='.7'/%3E%3C/g%3E%3Cg fill='%23ffd84d'%3E%3Crect x='42' y='30' width='3' height='9'/%3E%3Crect x='39' y='33' width='9' height='3'/%3E%3Crect x='12' y='84' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 6rem 6rem,
+    linear-gradient(#1b1f4a 55%, #2d2f7a);
+  --sombra-nicho: #0000;
+  --luz: #ffffff12;
+  --ao: #00000066;
+  --tampo2: #8c90e6;
+  --tampo: #b5b9ff;
+  --fio: #ffffff;
+  --frente: #5c61c9;
+  --frente2: #3d41a0;
+  --veio-op: 1;
+  --sombra: #000000a6;
+  --cor: #fff;
+  --placa-fundo: #ffd84d;
+  --placa-cor: #1b1f4a;
+  --placa-letra: JetBrains, monospace;
+  --placa-sombra: 0 0 0 3px #1b1f4a, 4px 4px 0 3px #000a;
+  --tag-fundo: #1b1f4a;
+  --tag-cor: #ffd84d;
+  --plinto: #14163a;
+  --grao-op: 0;
+  border-radius: 0;
+  box-shadow:
+    0 0 0 4px #14163a,
+    8px 8px 0 4px #00000059;
+}
+.prateleiras[data-estilo="pixel"] .nicho {
+  border-radius: 0;
+  box-shadow: inset 0 0 0 3px #14163a;
+}
+.prateleiras[data-estilo="pixel"] .placa {
+  border-radius: 0;
+  font-weight: 800;
+}
+.prateleiras[data-estilo="pixel"] .fileira::after {
+  background: repeating-linear-gradient(90deg, #0000 0 0.75rem, #00000033 0.75rem 1.5rem);
+}
+/* Receitas: Cozinha da vó */
+.prateleiras[data-estilo="vovo"] {
+  --moldura: var(--grao), linear-gradient(#8a5a36, #6e4426);
+  --parede:
+    radial-gradient(120% 70% at 50% 0, #fffdf880, #0000), linear-gradient(#fffdf833, #fffdf833),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='%23f8f6f0'/%3E%3Cg fill='%232f5fa8'%3E%3Cpath d='M0 0h13a13 13 0 0 1-13 13zM60 0v13a13 13 0 0 1-13-13zM0 60v-13a13 13 0 0 1 13 13zM60 60h-13a13 13 0 0 1 13-13z'/%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3Cg fill='none' stroke='%232f5fa8' stroke-width='2.4'%3E%3Cpath d='M30 9L51 30L30 51L9 30Z'/%3E%3Ccircle cx='30' cy='30' r='10'/%3E%3C/g%3E%3Crect x='.5' y='.5' width='59' height='59' fill='none' stroke='%23d6d0c2'/%3E%3C/svg%3E")
+      0 0 / 3.8rem 3.8rem;
+  --sombra-nicho: #2a1a0a59;
+  --luz: #fff8e866;
+  --ao: #2a1a0a33;
+  --tampo2: #7a4c2c;
+  --tampo: #a8774e;
+  --fio: #c99c70;
+  --frente: #8a5a36;
+  --frente2: #6e4426;
+  --veio-op: 0.85;
+  --sombra: #2a1a0a66;
+  --cor: #2a2a3a;
+  --placa-fundo: repeating-linear-gradient(0deg, #0000 0 3px, #c0392b12 3px 4px), linear-gradient(#fffaf0, #f6ecd8);
+  --placa-cor: #8e2a1f;
+  --placa-letra: Caveat, cursive;
+  --placa-sombra: 0 2px 4px #0004;
+  --tag-fundo: #fffaf0e6;
+  --tag-cor: #2a2a3a;
+  --plinto: linear-gradient(160deg, #6e4426, #3e2614);
+  --grao-op: 0.2;
+}
+.prateleiras[data-estilo="vovo"] .placa {
+  outline: 1.5px dashed #c0392b;
+  outline-offset: -4px;
+  padding: 0.2rem 1rem;
+}
+/* Receitas: Cafeteria */
+.prateleiras[data-estilo="cafe"] {
+  --moldura: var(--grao), linear-gradient(#2a1d15, #1c130d);
+  --parede:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 70h40v22a14 14 0 0 1-14 14h-12a14 14 0 0 1-14-14zM70 76h6a7 7 0 0 1 0 14h-6M42 60q-5-8 0-16M56 60q-5-8 0-16'/%3E%3Cpath d='M170 130q20-30 52-20q-10 30-52 20zM170 130l42-16'/%3E%3Cpath d='M150 40h8M154 36v8M230 60h6M233 57v6'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 16rem 10.5rem,
+    radial-gradient(60% 40% at 30% 30%, #ffffff0f, #0000), radial-gradient(50% 35% at 75% 65%, #ffffff0b, #0000),
+    var(--grao), linear-gradient(#2f3531, #232825);
+  --sombra-nicho: #000000b3;
+  --luz: #ffe2b033;
+  --ao: #00000080;
+  --tampo2: #3e2a1c;
+  --tampo: #5e4230;
+  --fio: #7a5a42;
+  --frente: #3e2a1c;
+  --frente2: #2c1d13;
+  --veio-op: 0.7;
+  --sombra: #000000a6;
+  --cor: #f1ece2;
+  --placa-fundo: linear-gradient(#d2b076, #b8945a);
+  --placa-cor: #2d2116;
+  --placa-letra: Caveat, cursive;
+  --placa-sombra: 0 2px 4px #0009;
+  --tag-fundo: #2d2116d9;
+  --tag-cor: #f1ece2;
+  --plinto: linear-gradient(160deg, #2a1d15, #120c08);
+}
+
+/* o nicho: a parede com a sombra das bordas, a plaquinha em cima */
+.nicho {
+  position: relative;
+  flex: 1 0
+    min(
+      100%,
+      calc(
+        min(var(--n), 8) * var(--passo, 3rem) + var(--resto, 9.5rem) + var(--mais-vaga, 0rem) + var(--mais-toca, 0rem)
+      )
+    );
+  min-width: min(100%, var(--min-nicho, 12.5rem));
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      80% 17rem at 50% 0,
+      var(--luz),
+      color-mix(in srgb, var(--luz) 55%, #0000) 30%,
+      color-mix(in srgb, var(--luz) 20%, #0000) 60%,
+      #0000 90%
+    ),
+    var(--parede);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1.2rem 1.3rem -1rem var(--sombra-nicho),
+    inset 1rem 0 1.1rem -1rem var(--sombra-nicho),
+    inset -1rem 0 1.1rem -1rem var(--sombra-nicho);
+}
+.nicho:has(.livre) {
+  --mais-vaga: calc(var(--vaga-l, var(--il, 6rem)) + 1.2rem);
+}
+.nicho:has(.toca) {
+  --mais-toca: 5rem;
+}
+.nicho .placa {
+  align-self: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  max-width: calc(100% - 1.5rem);
+  margin: 0.8rem 0.75rem 0.2rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 3px;
+  background: var(--placa-fundo);
+  color: var(--placa-cor);
+  box-shadow: var(--placa-sombra);
+  font: 650 0.78rem/1.25 var(--placa-letra, Bricolage, system-ui, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prateleiras:is([data-estilo="cozinha"], [data-estilo="sebo"], [data-estilo="vovo"], [data-estilo="cafe"]) .placa {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  padding: 0.1rem 0.8rem;
+}
+.nicho .placa small {
+  font-size: 0.92em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.8;
+}
+
+/* a fileira: a luz de cima, a sombra junto da tábua, o tampo e a frente; repete a cada --alt */
+.fileira {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--folga, 1rem);
+  min-height: var(--alt);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-end;
+  column-gap: var(--vao, 0.9rem);
+  background: linear-gradient(
+    #0000 calc(100% - var(--tab) - 1rem),
+    var(--ao) calc(100% - var(--tab)),
+    var(--tampo2) calc(100% - var(--tab)),
+    var(--tampo) calc(100% - var(--frente-a) - 1px),
+    var(--fio) calc(100% - var(--frente-a) - 1px),
+    var(--fio) calc(100% - var(--frente-a)),
+    var(--frente) calc(100% - var(--frente-a)),
+    var(--frente2) calc(100% - 2px),
+    #00000047 calc(100% - 2px)
+  );
+  background-size: 100% var(--alt);
+}
+/* um granulado bem leve por cima de tudo, para a luz não fazer degraus */
+.fileira::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--grao);
+  opacity: var(--grao-op, 0.45);
+}
+.prateleiras:is([data-estilo="moderna"], [data-estilo="colorida"]) {
+  --grao-op: 0;
+}
+.prateleiras:is([data-estilo="madeira"], [data-estilo="cozinha"]) {
+  --grao-op: 0.2;
+}
+/* o veio da madeira, só na frente das tábuas */
+.fileira::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--veio-h);
+  opacity: var(--veio-op);
+  -webkit-mask: linear-gradient(#0000 calc(100% - var(--frente-a)), #000 0) 0 0 / 100% var(--alt) repeat-y;
+  mask: linear-gradient(#0000 calc(100% - var(--frente-a)), #000 0) 0 0 / 100% var(--alt) repeat-y;
+}
+.prateleiras[data-estilo="neon"] .fileira::after {
+  opacity: 1;
+  background: linear-gradient(
+      #0000 calc(100% - var(--frente-a)),
+      #ff4fd8 0,
+      #ff4fd8 calc(100% - var(--frente-a) + 2px),
+      #0000 0
+    )
+    0 0 / 100% var(--alt);
+  -webkit-mask: none;
+  mask: none;
+  filter: drop-shadow(0 0 0.35rem #ff4fd8);
+}
+.fileira > li {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  height: var(--alt);
+  padding-bottom: calc(var(--tab) - 0.3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+/* o nome de cada um, numa etiqueta presa na frente da tábua */
+.fileira .etiqueta {
+  position: absolute;
+  bottom: calc((var(--frente-a) - 1.2rem) / 2);
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100% + var(--vao, 0.9rem) - 0.3rem);
+  margin: 0;
+  padding: 0.12rem 0.45rem;
+  box-sizing: border-box;
+  border-radius: 2px;
+  background: var(--tag-fundo);
+  color: var(--tag-cor);
   font:
-    500 0.95rem/1 Bricolage,
+    600 0.72rem/1.35 Bricolage,
     system-ui,
     sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.vaga {
+.fileira .etiqueta small {
+  font-weight: 500;
+  opacity: 0.8;
+}
+/* o lugar para adicionar */
+.fileira .livre {
+  margin-left: 0.3rem;
+}
+.fileira .vaga {
+  box-sizing: border-box;
+  width: var(--vaga-l, var(--il, 6rem));
+  height: var(--vaga-a, var(--ia, 8.5rem));
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
+  border: 1.5px dashed color-mix(in srgb, var(--cor) 42%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--cor) 5%, transparent);
+  color: color-mix(in srgb, var(--cor) 80%, transparent);
   text-decoration: none;
-  border: 1.5px dashed currentColor;
-  border-radius: 6px;
+  text-align: center;
   font:
-    500 0.95rem/1.25 Bricolage,
+    500 0.85rem/1.2 Bricolage,
     system-ui,
     sans-serif;
-  text-align: center;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
 }
-.vaga b {
-  font-size: 1.7rem;
-  font-weight: 400;
+.fileira .vaga:hover {
+  background: color-mix(in srgb, var(--cor) 12%, transparent);
+  border-color: color-mix(in srgb, var(--cor) 70%, transparent);
+}
+.fileira .vaga b {
+  font-size: 1.6rem;
+  font-weight: 300;
   line-height: 1;
 }
-
-/* Estante */
-.movel {
-  --alt: 17.5rem;
-  --tabua: 0.8rem;
-  --sombra: 1.5rem;
-  --parede: color-mix(in srgb, var(--link) 24%, var(--papel));
-  background: linear-gradient(165deg, color-mix(in srgb, var(--link) 11%, var(--papel)), var(--parede));
-  border-radius: 18px;
-  padding: clamp(1.25rem, 3.5vw, 2.75rem);
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 1.75rem 3rem;
-}
-.movel section {
+/* os enfeites: ocupam o que sobra no fim da fileira, encostados à direita; sem espaço, somem
+   (nunca abrem uma fileira só para eles) */
+.fileira .enfeite {
+  flex: 1 1 0;
   min-width: 0;
-}
-.movel section:last-child {
-  grid-column: 1/-1;
-}
-.movel .placa small,
-.movel .vaga {
-  color: var(--tinta);
-}
-.movel .vaga:hover {
-  color: var(--link);
-}
-.fileira {
-  list-style: none;
-  margin: 0;
-  padding: 0 1.1rem;
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 3px;
-  min-height: var(--alt);
-  background: repeating-linear-gradient(
-    #0000 0,
-    #0000 calc(var(--alt) - var(--tabua) - var(--sombra)),
-    #e9cfac calc(var(--alt) - var(--tabua) - var(--sombra)),
-    #d6b184 calc(var(--alt) - var(--sombra) - 3px),
-    #a67c4e calc(var(--alt) - var(--sombra) - 3px),
-    #a67c4e calc(var(--alt) - var(--sombra)),
-    #0000002e calc(var(--alt) - var(--sombra)),
-    #0000 var(--alt)
-  );
-}
-.fileira li {
-  height: var(--alt);
-  padding-bottom: calc(var(--tabua) + var(--sombra));
-  display: flex;
+  /* desconta o vão, para caber mesmo com a fileira cheia (e nunca ir sozinho para outra) */
+  margin-left: calc(-1 * var(--vao, 0.9rem));
+  container-type: inline-size;
   align-items: flex-end;
 }
-.lombada {
+@container (max-width: 3.4rem) {
+  .enfeite svg {
+    visibility: hidden;
+  }
+}
+.prateleiras .enfeite svg {
+  display: block;
+  flex: none;
+  margin-right: 0.15rem;
+  width: auto;
+  max-width: calc(100% - 0.6rem);
+  height: var(--e, 6rem);
+  max-height: calc(var(--alt) - var(--tab) - 1.2rem);
+  filter: drop-shadow(0.4rem 0.15rem 0.35rem var(--sombra));
+}
+.prateleiras .e-planta {
+  --e: 7.2rem;
+}
+.prateleiras .e-pilha {
+  --e: 4.6rem;
+}
+.prateleiras .e-globo {
+  --e: 6.8rem;
+}
+.prateleiras .e-ampulheta {
+  --e: 5.4rem;
+}
+.prateleiras .e-retrato {
+  --e: 5.4rem;
+}
+.prateleiras .e-pipoca {
+  --e: 6rem;
+}
+.prateleiras .e-claquete {
+  --e: 4.4rem;
+}
+.prateleiras .e-rolo {
+  --e: 5rem;
+}
+.prateleiras .e-som {
+  --e: 7.4rem;
+}
+.prateleiras .e-fone {
+  --e: 7rem;
+}
+.prateleiras .e-controle {
+  --e: 3.6rem;
+}
+.prateleiras .e-arcade {
+  --e: 7.6rem;
+}
+.prateleiras .e-dado {
+  --e: 2.4rem;
+}
+.prateleiras .e-potes {
+  --e: 4.8rem;
+}
+.prateleiras .e-ervas {
+  --e: 6rem;
+}
+.prateleiras .e-chaleira {
+  --e: 5rem;
+}
+.prateleiras .e-utensilios {
+  --e: 6.4rem;
+}
+
+/* o que dá para clicar: sobe um pouco ao passar o mouse */
+.prateleiras :is(.lombada, .exposto, .caixa, .disco, .aparelho, .jogo, .console, .receita) {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  cursor: pointer;
+  transition: translate 0.25s;
+}
+.prateleiras :is(.lombada, .exposto, .caixa, .disco, .aparelho, .jogo, .console, .receita):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.prateleiras :is(.lombada, .exposto, .caixa, .disco, .jogo, .receita):is(:hover, :focus-visible) {
+  translate: 0 -0.5rem;
+}
+.prateleiras .lombada:is(:hover, :focus-visible) {
+  translate: 0 -0.7rem;
+}
+
+/* ----- Biblioteca: lombadas e livros de frente ----- */
+.prateleiras[data-tipo="livros"] {
+  --alt: 17.4rem;
+  --passo: 3.6rem;
+  --vao: 2px;
+  --vaga-l: 5.4rem;
+  --vaga-a: 8.6rem;
+}
+.prateleiras .lombada {
+  --ouro: color-mix(in srgb, #e9c873 80%, var(--c));
+  --d0: linear-gradient(
+    #0000 6.5%,
+    var(--ouro) 6.5% 7.2%,
+    #0000 7.2% 8.6%,
+    var(--ouro) 8.6% 9.3%,
+    #0000 9.3% 90.7%,
+    var(--ouro) 90.7% 91.4%,
+    #0000 91.4% 92.8%,
+    var(--ouro) 92.8% 93.5%,
+    #0000 93.5%
+  );
+  --d1:
+    linear-gradient(#0000 76%, var(--ouro) 76% 76.6%, #00000052 76.6% 89.4%, var(--ouro) 89.4% 90%, #0000 90%),
+    linear-gradient(#0000 5%, #0000002e 5% 8%, #0000 8%);
+  --d2:
+    linear-gradient(#0000 7%, #00000042 7% 16%, #0000 16%),
+    linear-gradient(#0000 94%, var(--ouro) 94% 94.6%, #0000 94.6%);
+  --d3: linear-gradient(
+    #0000 13%,
+    #ffffff2e 13% 14%,
+    #00000038 14% 15.6%,
+    #0000 15.6% 27%,
+    #ffffff2e 27% 28%,
+    #00000038 28% 29.6%,
+    #0000 29.6% 70.4%,
+    #ffffff2e 70.4% 71.4%,
+    #00000038 71.4% 73%,
+    #0000 73% 84.4%,
+    #ffffff2e 84.4% 85.4%,
+    #00000038 85.4% 87%,
+    #0000 87%
+  );
+  --f0: 650 0.95rem/1.15 Bricolage, system-ui, sans-serif;
+  --f1: 600 1rem/1.12 Playfair, Georgia, serif;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   height: var(--h);
@@ -114,18 +1028,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 1rem 0.2rem;
+  padding: 1.6rem 0.2rem;
   color: var(--t);
-  border-radius: 3px;
-  background: linear-gradient(90deg, #0003, #0000 12%, #ffffff1f 30%, #0000 55%, #0000 88%, #00000038), var(--c);
-  box-shadow: 3px 0 8px #0000002b;
+  border-radius: 2px 2px 3px 3px;
+  background:
+    var(--deco),
+    linear-gradient(90deg, #00000066, #0000 14%, #ffffff2b 32%, #ffffff0f 46%, #0000 62%, #00000029 86%, #00000070),
+    var(--c);
+  box-shadow:
+    -0.3rem 0 0.55rem -0.15rem var(--sombra),
+    inset 0 -1px 0 #ffffff33;
 }
-.lombada .t {
-  font:
-    650 1rem/1.15 Bricolage,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.01em;
+.prateleiras .lombada .t {
+  font: var(--letra, var(--f0));
   flex: 1;
   max-height: 100%;
   display: -webkit-box;
@@ -133,158 +1048,690 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
-.lombada .a {
+.prateleiras .lombada .a {
   font:
-    500 0.8rem/1.1 Bricolage,
+    500 0.75rem/1.1 Bricolage,
     system-ui,
     sans-serif;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   max-height: 40%;
   overflow: hidden;
   text-overflow: ellipsis;
+  opacity: 0.9;
 }
-.exposto {
-  display: block;
-  margin: 0 1rem 0 0.4rem;
-  position: relative;
+.prateleiras .exposto {
+  margin: 0 1rem 0 0.5rem;
 }
-.exposto img,
-.exposto .semarte {
+.prateleiras .exposto img,
+.prateleiras .exposto .semarte {
   display: block;
-  height: 13.4rem;
+  height: 13.2rem;
   width: auto;
-  max-width: 11rem;
+  max-width: min(10rem, 58vw);
   object-fit: cover;
-  border-radius: 3px 5px 5px 3px;
-  box-shadow: 0.5rem 0.2rem 1.2rem #0000004d;
+  border-radius: 2px 4px 4px 2px;
+  /* o bloco das folhas, à direita, e a sombra na parede */
+  box-shadow:
+    1px 0 0 #f6f1e7,
+    2px 1px 0 #d8d0c1,
+    3px 1px 0 #f1ebdf,
+    4px 2px 0 #cdc4b4,
+    5px 2px 0 #ece5d8,
+    0.9rem 0.3rem 1.1rem -0.2rem var(--sombra);
 }
-.exposto .semarte {
-  width: 9rem;
-  display: grid;
-}
-.exposto::after {
+.prateleiras .exposto::after {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
-  width: 8%;
-  background: linear-gradient(90deg, #fff3, #0003 55%, #fff2 75%, #0000);
-}
-.movel .vaga {
-  width: 6.5rem;
-  height: 11rem;
-  margin-left: 0.9rem;
-}
-
-/* luz embutida, que some nas pontas */
-.fileira,
-.gondola {
-  position: relative;
-  isolation: isolate;
-}
-.fileira::before,
-.gondola::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  width: 9%;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(90deg, #ffffff38, #00000038 55%, #ffffff26 75%, #0000);
   pointer-events: none;
-  mask-image: linear-gradient(90deg, #0000, #000 18% 82%, #0000);
 }
-.fileira::before {
-  background: repeating-linear-gradient(
-    #ffe3b000 0,
-    #ffe3b000 calc(var(--alt) * 0.3),
-    #ffe3b070 calc(var(--alt) - var(--tabua) - var(--sombra)),
-    #0000 calc(var(--alt) - var(--tabua) - var(--sombra)),
-    #0000 var(--alt)
-  );
+/* sem capa: uma capa feita aqui, com moldura fina, o nome e o autor */
+.prateleiras .semarte {
+  box-sizing: border-box;
+  width: 9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.2rem 1rem;
+  text-align: center;
+  color: var(--t);
+  background:
+    radial-gradient(120% 70% at 25% 0, #ffffff2e, #0000 60%), linear-gradient(165deg, #0000 40%, #00000047), var(--c);
+  outline: 1px solid color-mix(in srgb, var(--t) 45%, transparent);
+  outline-offset: -0.5rem;
+  overflow: hidden;
 }
-.gondola::before {
-  background: repeating-linear-gradient(
-    #0000 0,
-    #0000 calc(var(--alt) * 0.25),
-    color-mix(in srgb, var(--luz) 26%, #0000) calc(var(--alt) - var(--nome)),
-    #0000 calc(var(--alt) - var(--nome)),
-    #0000 var(--alt)
-  );
+.prateleiras .semarte b {
+  font:
+    600 1.05rem/1.18 Playfair,
+    Georgia,
+    serif;
+  overflow-wrap: normal;
+  hyphens: auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+.prateleiras .semarte b::after {
+  content: "";
+  display: block;
+  width: 1.8rem;
+  height: 1px;
+  margin: 0.7rem auto 0;
+  background: currentColor;
+  opacity: 0.6;
+}
+.prateleiras .semarte small {
+  font:
+    600 0.6rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
 }
 
-/* Prateleiras de filmes */
-.loja {
-  --alt: 21rem;
-  --nome: 4.4rem;
-  --luz: color-mix(in srgb, var(--link) 35%, #fff);
-  background: radial-gradient(90% 60% at 50% 0, color-mix(in srgb, var(--link) 34%, #14161c), #0000), #14161c;
-  color: #fff;
-  border-radius: 18px;
-  padding: clamp(1.25rem, 3.5vw, 2.75rem);
+/* ----- Locadora: caixinhas de DVD ----- */
+.prateleiras[data-tipo="filmes"] {
+  --alt: 14.2rem;
+  --il: 7.2rem;
+  --ia: 10.2rem;
+  --passo: 8.2rem;
+  --min-nicho: 15rem;
 }
-.loja .placa small,
-.loja .vaga {
-  color: #c9ccd5;
-}
-.loja .vaga:hover {
-  color: #fff;
-}
-.loja :focus-visible {
-  outline-color: #fff;
-}
-.gondola {
-  list-style: none;
-  margin: 0;
-  padding: 0 1rem;
-  min-height: var(--alt);
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
-  grid-auto-rows: var(--alt);
-  column-gap: 1.5rem;
-  background: repeating-linear-gradient(
-    #0000 0,
-    #0000 calc(var(--alt) - var(--nome)),
-    var(--luz) calc(var(--alt) - var(--nome)),
-    var(--luz) calc(var(--alt) - var(--nome) + 2px),
-    #3a3e4a calc(var(--alt) - var(--nome) + 2px),
-    #262932 calc(var(--alt) - var(--nome) + 0.65rem),
-    #0006 calc(var(--alt) - var(--nome) + 0.65rem),
-    #0000 calc(var(--alt) - var(--nome) + 1.8rem),
-    #0000 var(--alt)
-  );
-}
-.gondola li {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) var(--nome);
-  justify-items: center;
-  min-width: 0;
-}
-.caixa {
-  align-self: end;
-  position: relative;
-  width: 9.4rem;
-  height: 14.1rem;
+.prateleiras .caixa {
+  width: var(--il);
+  height: var(--ia);
   background: var(--c);
   color: var(--t);
-  border-radius: 5px;
-  box-shadow: 0 0.4rem 1.5rem #000a;
+  border-radius: 4px;
+  box-shadow:
+    0.5rem 0.25rem 0.9rem -0.15rem var(--sombra),
+    0 0 0 1px #0000004d;
 }
-.caixa img,
-.caixa .semcapa {
+.prateleiras .caixa img,
+.prateleiras .caixa .semcapa {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  border-radius: 5px;
+  border-radius: 4px;
 }
-.caixa .semcapa {
+/* sem capa: um encarte impresso, com a faixa de cima e o nome embaixo */
+.prateleiras .caixa .semcapa {
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 0.6rem 0.5rem 0.7rem 0.8rem;
+  font-size: calc(var(--il) * 0.13);
+  line-height: 1.12;
+  overflow-wrap: normal;
+  hyphens: auto;
+  background:
+    radial-gradient(90% 55% at 70% 25%, #ffffff40, #0000 70%), linear-gradient(#0000 40%, #00000052), var(--c);
 }
-.caixa::after {
+.prateleiras .caixa .semcapa small {
+  font:
+    700 0.6rem/1 Bricolage,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid currentColor;
+}
+.prateleiras .caixa .semcapa b {
+  font:
+    700 1em/1.12 Playfair,
+    Georgia,
+    serif;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+/* o estojo de plástico: a borda da esquerda, a dobradiça e o brilho */
+.prateleiras .caixa::after,
+.prateleiras .jogo::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 5px;
-  box-shadow: inset 0 0 0 1px #ffffff30;
-  background: linear-gradient(90deg, #ffffff40, #0003 2.5%, #0000 6%), linear-gradient(120deg, #ffffff2e, #fff0 30%);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px #ffffff38,
+    inset 0.42rem 0 0 #0000003d;
+  background:
+    linear-gradient(90deg, #ffffff50, #0000 2%, #0000 5.6%, #ffffff30 6%, #0000 7.5%),
+    linear-gradient(118deg, #ffffff38, #fff0 28%, #fff0 62%, #ffffff14 70%, #fff0 78%);
   pointer-events: none;
+}
+.prateleiras .adesivo {
+  position: absolute;
+  right: -0.45rem;
+  top: -0.45rem;
+  z-index: 1;
+  background: #101115e6;
+  color: #ffcf5c;
+  border-radius: 99px;
+  padding: 0.3rem 0.55rem;
+  box-shadow: 0 2px 6px #0006;
+  font:
+    700 0.8rem/1 Bricolage,
+    system-ui,
+    sans-serif;
+}
+
+/* ----- Discoteca: capas de frente, com o disco atrás; o primeiro de "Ouvindo agora" no aparelho ----- */
+.prateleiras[data-tipo="musicas"] {
+  --alt: 12.8rem;
+  --il: 7.4rem;
+  --ia: 7.4rem;
+  --passo: 9.8rem;
+  --vao: 1.4rem;
+  --min-nicho: 15rem;
+}
+.prateleiras .disco {
+  width: var(--il);
+  height: var(--ia);
+  margin-right: 0.9rem;
+}
+.prateleiras .disco .luva {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--c);
+  color: var(--t);
+  box-shadow:
+    0.45rem 0.25rem 0.9rem -0.15rem var(--sombra),
+    0 0 0 1px #0000003d;
+}
+.prateleiras .disco .luva img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.prateleiras .disco .luva::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(125deg, #ffffff2e, #fff0 32%, #fff0 70%, #0000001f);
+}
+.prateleiras .disco .semcapa {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  line-height: 1.12;
+  overflow-wrap: normal;
+  hyphens: auto;
+  background:
+    radial-gradient(circle at 75% 25%, #0000 0 18%, #ffffff1f 18% 19%, #0000 19% 30%, #ffffff17 30% 31%, #0000 31%),
+    linear-gradient(#0000 45%, #00000040), var(--c);
+}
+.prateleiras .disco .semcapa b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.prateleiras .disco .semcapa small {
+  font-weight: 500;
+  font-size: 0.75rem;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* o disco: vinil com sulcos e o selo na cor do item */
+.prateleiras .vinil {
+  position: absolute;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    conic-gradient(from 35deg, #fff0 0 4%, #ffffff26 9%, #fff0 15% 50%, #ffffff26 58%, #fff0 65%),
+    repeating-radial-gradient(#0d0d10 0 1px, #1c1c21 1.5px 2.5px);
+  box-shadow: 0.3rem 0.2rem 0.8rem var(--sombra);
+}
+.prateleiras .vinil::after {
+  content: "";
+  position: absolute;
+  inset: 33%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0d0d10 0 9%, var(--c) 10%);
+}
+.prateleiras .disco .vinil {
+  top: 4%;
+  left: 4%;
+  width: 92%;
+  aspect-ratio: 1;
+  translate: 16% 0;
+  transition: translate 0.35s;
+}
+.prateleiras .disco:is(:hover, :focus-visible) .vinil {
+  translate: 46% 0;
+}
+.prateleiras .toca {
+  margin-right: 0.6rem;
+}
+.prateleiras .aparelho {
+  width: calc(var(--ia) * 2);
+  max-width: 100%;
+  height: calc(var(--ia) * 1.25);
+  border-radius: 10px;
+  background: var(--plinto);
+  box-shadow:
+    0.6rem 0.3rem 1.1rem -0.2rem var(--sombra),
+    inset 0 1px 0 #ffffff33,
+    inset 0 -3px 0 #0000002e;
+}
+.prateleiras .aparelho .prato {
+  position: absolute;
+  left: 5%;
+  top: 50%;
+  translate: 0 -50%;
+  height: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2b2b30 0 62%, #1a1a1e 63%);
+  box-shadow: inset 0 0 0 2px #ffffff1f;
+}
+.prateleiras .aparelho .vinil {
+  inset: 3%;
+  animation: gira 5s linear infinite;
+}
+.prateleiras .aparelho .vinil img {
+  position: relative;
+  z-index: 1;
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.prateleiras .aparelho .braco {
+  position: absolute;
+  right: 12%;
+  top: 11%;
+  width: 0.32rem;
+  height: 64%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f1f3f6, #9aa1ab);
+  transform-origin: 50% 0;
+  rotate: 26deg;
+  box-shadow: 1px 2px 4px #0006;
+}
+.prateleiras .aparelho .braco::before {
+  content: "";
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  translate: -50% 0;
+  width: 1.2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d9dde3 0 35%, #5b616b 38%);
+}
+.prateleiras .aparelho .braco::after {
+  content: "";
+  position: absolute;
+  bottom: -0.3rem;
+  left: -0.25rem;
+  width: 0.8rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  background: #2a2c31;
+}
+.prateleiras .aparelho .botoes {
+  position: absolute;
+  right: 6%;
+  bottom: 9%;
+  width: 0.7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #8ef0a2 0 40%, #2d8a45 45%);
+  box-shadow: 0 0 0.5rem #6fe08a99;
+}
+/* CD: o disco espelhado, a caixa de acrílico e o aparelho sem braço */
+.prateleiras[data-discos="cd"] .vinil {
+  background: conic-gradient(
+    from 20deg,
+    #dfe4ec,
+    #a9d8ea,
+    #dcb9e8,
+    #f2e3b0,
+    #b4e4c4,
+    #dfe4ec 45%,
+    #a9b5cc,
+    #cfb3e2,
+    #f0d9ae,
+    #afdcdc,
+    #dfe4ec
+  );
+}
+.prateleiras[data-discos="cd"] .vinil::after {
+  inset: 39%;
+  background: radial-gradient(circle, #15161b 0 27%, #e3e8f0 29% 62%, #a7b0c0 65%);
+}
+.prateleiras[data-discos="cd"] .aparelho .vinil img {
+  width: 100%;
+  mask: radial-gradient(circle, #0000 0 22%, #000 23%);
+}
+.prateleiras[data-discos="cd"] .aparelho .braco {
+  display: none;
+}
+.prateleiras[data-discos="cd"] .disco .luva::after {
+  box-shadow:
+    inset 0.55rem 0 0 #ffffff24,
+    inset 0.6rem 0 0 #0000002e,
+    inset 0 0 0 1px #ffffff40;
+  background: linear-gradient(125deg, #ffffff40, #fff0 30%, #fff0 64%, #ffffff1a 72%, #fff0 80%);
+}
+
+/* ----- Fliperama: caixas de jogo, com a faixa do aparelho, e o primeiro de "Jogando" no console ----- */
+.prateleiras[data-tipo="jogos"] {
+  --alt: 13rem;
+  --il: 6.9rem;
+  --ia: 9.4rem;
+  --passo: 7.9rem;
+  --min-nicho: 15rem;
+}
+.prateleiras .jogo {
+  width: var(--il);
+  height: var(--ia);
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  background: var(--c);
+  color: var(--t);
+  box-shadow:
+    0.5rem 0.25rem 0.9rem -0.15rem var(--sombra),
+    0 0 0 1px #0000004d;
+}
+.prateleiras .jogo .faixa {
+  flex: none;
+  border-radius: 4px 4px 0 0;
+  padding: 0.22rem 0.5rem 0.2rem 0.75rem;
+  background: linear-gradient(#26282e, #121317);
+  color: #f2f2f2;
+  font:
+    700 0.55rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prateleiras .jogo img,
+.prateleiras .jogo .semcapa {
+  border-radius: 0 0 4px 4px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+.prateleiras .jogo .semcapa {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.6rem 0.5rem 0.6rem 0.8rem;
+  font:
+    800 0.92rem/1.08 Bricolage,
+    system-ui,
+    sans-serif;
+  overflow-wrap: normal;
+  hyphens: auto;
+  background:
+    linear-gradient(#0000 30%, #00000059), repeating-linear-gradient(135deg, #ffffff14 0 0.5rem, #0000 0.5rem 1rem),
+    var(--c);
+}
+.prateleiras .console {
+  width: 10.4rem;
+  max-width: 100%;
+  height: 8.6rem;
+}
+.prateleiras .console .cartucho {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 3rem;
+  width: 6.2rem;
+  height: 5.4rem;
+  border-radius: 5px 5px 0 0;
+  background:
+    repeating-linear-gradient(90deg, #0000 0 0.35rem, #00000033 0.35rem 0.5rem) 0 0 / 100% 0.9rem no-repeat,
+    linear-gradient(#4a4d57, #33363e);
+  box-shadow: 0.3rem 0 0.6rem -0.1rem var(--sombra);
+  transition: translate 0.3s;
+}
+.prateleiras .console:is(:hover, :focus-visible) .cartucho {
+  translate: -50% -0.6rem;
+}
+.prateleiras .console .rotulo {
+  position: absolute;
+  inset: 1.15rem 0.45rem 0.4rem;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--c);
+  color: var(--t);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font:
+    800 0.68rem/1.1 Bricolage,
+    system-ui,
+    sans-serif;
+  padding: 0.2rem;
+}
+.prateleiras .console .rotulo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.prateleiras .console .corpo {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3.6rem;
+  border-radius: 0.7rem 0.7rem 0.55rem 0.55rem;
+  background: linear-gradient(#e4e2ea, #c3c0cd);
+  box-shadow:
+    0.6rem 0.3rem 1rem -0.2rem var(--sombra),
+    inset 0 2px 0 #ffffffb3,
+    inset 0 -4px 0 #0000001f;
+}
+.prateleiras .console .corpo::before {
+  /* a fenda do cartucho */
+  content: "";
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: 0.35rem;
+  width: 6.8rem;
+  height: 0.6rem;
+  border-radius: 3px;
+  background: #2b2c33;
+  box-shadow: inset 0 2px 3px #000a;
+}
+.prateleiras .console .corpo i {
+  position: absolute;
+  bottom: 0.75rem;
+  width: 1.5rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  background: linear-gradient(#a7a3b5, #8d899c);
+  box-shadow: inset 0 -2px 0 #0000002e;
+}
+.prateleiras .console .corpo i:first-of-type {
+  left: 1rem;
+}
+.prateleiras .console .corpo i:last-of-type {
+  right: 1rem;
+}
+.prateleiras .console .corpo b {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 1rem;
+  width: 0.45rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff3b5c;
+  box-shadow: 0 0 0.45rem #ff3b5ccc;
+}
+
+/* ----- Receitas: fichas em pé, com a foto e o nome ----- */
+.prateleiras[data-tipo="receitas"] {
+  --alt: 13.4rem;
+  --il: 7.6rem;
+  --ia: 10rem;
+  --passo: 8.6rem;
+  --min-nicho: 15rem;
+}
+.prateleiras .receita {
+  width: var(--il);
+  height: var(--ia);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.45rem 0.45rem 0.5rem;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(#0000 0 1.05rem, #9fb7cf38 1.05rem calc(1.05rem + 1px)) 0 6rem / 100% 100% no-repeat,
+    #fffaf1;
+  color: #3a3128;
+  box-shadow:
+    0.5rem 0.25rem 0.9rem -0.15rem var(--sombra),
+    0 0 0 1px #00000014;
+  rotate: -1.5deg;
+}
+.fileira > li:nth-child(even) .receita {
+  rotate: 1.2deg;
+}
+.prateleiras .receita .foto {
+  flex: none;
+  height: 5.4rem;
+  border-radius: 2px;
+  overflow: hidden;
+  /* sem foto: uma toalha xadrez na cor da receita */
+  background:
+    linear-gradient(90deg, #ffffff73 50%, #0000 0) 0 0 / 1.1rem 1.1rem,
+    linear-gradient(#ffffff73 50%, #0000 0) 0 0 / 1.1rem 1.1rem,
+    var(--c);
+}
+.prateleiras .receita .foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.prateleiras .receita b {
+  flex: none;
+  font:
+    600 0.85rem/1.18 Playfair,
+    Georgia,
+    serif;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+.prateleiras .receita small {
+  margin-top: auto;
+  font:
+    500 0.7rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+  color: #6b5d4f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----- Favoritos: um nicho com tudo de frente ----- */
+.prateleiras .de-frente {
+  --passo: 10.5rem;
+}
+.nicho.favoritos .placa::before {
+  content: "♥";
+  color: #e0475d;
+  letter-spacing: 0;
+}
+
+@media (max-width: 44rem) {
+  .prateleiras {
+    --esp: 0.6rem;
+  }
+  .fileira {
+    --folga: 0.6rem;
+  }
+  .prateleiras[data-tipo="filmes"] {
+    --alt: 12.6rem;
+    --il: 6.1rem;
+    --ia: 8.7rem;
+    --vao: 0.6rem;
+  }
+  .prateleiras[data-tipo="musicas"] {
+    --alt: 11.4rem;
+    --il: 6.1rem;
+    --ia: 6.1rem;
+    --vao: 0.6rem;
+  }
+  .prateleiras[data-tipo="jogos"] {
+    --alt: 11.8rem;
+    --il: 5.8rem;
+    --ia: 7.9rem;
+    --vao: 0.6rem;
+  }
+  .prateleiras[data-tipo="receitas"] {
+    --alt: 12rem;
+    --il: 6.4rem;
+    --ia: 8.6rem;
+    --vao: 0.6rem;
+  }
+  .prateleiras .receita .foto {
+    height: 3.9rem;
+  }
+  .prateleiras .disco {
+    margin-right: 0.7rem;
+  }
+  .fileira .enfeite {
+    padding-left: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prateleiras :is(.lombada, .exposto, .caixa, .disco, .jogo, .console, .receita),
+  .prateleiras .disco .vinil,
+  .prateleiras .console .cartucho {
+    transition: none;
+  }
+  .prateleiras .aparelho .vinil {
+    animation: none;
+  }
 }
 .semcapa {
   display: flex;
@@ -297,56 +1744,239 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-.adesivo {
-  position: absolute;
-  left: 0.5rem;
-  bottom: 0.5rem;
-  z-index: 1;
-  background: #101115e6;
-  color: #ffcf5c;
-  border-radius: 99px;
-  padding: 0.35rem 0.7rem;
-  font:
-    700 0.95rem/1 Bricolage,
-    system-ui,
-    sans-serif;
+
+/* Personalizar: um pedacinho de cada estilo de estante */
+.ficha .estilos-estante label.estilo-estante {
+  grid-column: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 2px solid var(--linha);
+  border-radius: 10px;
+  cursor: pointer;
 }
-.etiqueta {
-  margin: 1.15rem 0 0;
-  align-self: start;
+.estilo-estante:has(:checked) {
+  border-color: var(--link);
+  background: color-mix(in srgb, var(--link) 7%, transparent);
+}
+.estilo-estante input {
+  position: absolute;
+  opacity: 0;
+}
+.estilo-estante:has(:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+.estilo-estante small {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+.prateleiras.mini-estante {
+  --esp: 5px;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 5px;
+  height: 4.6rem;
+  padding: 5px 5px 8px;
+  border-radius: 4px;
+}
+.mini-estante > span {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 0.5rem 0.45rem;
+  background:
+    linear-gradient(
+      #0000 calc(100% - 0.45rem),
+      var(--tampo2) calc(100% - 0.45rem),
+      var(--tampo) calc(100% - 3px),
+      var(--fio) calc(100% - 3px)
+    ),
+    radial-gradient(70% 90% at 50% 0, var(--luz), #0000 75%), var(--parede);
+  box-shadow: inset 0 0.5rem 0.6rem -0.45rem var(--sombra-nicho);
+}
+.mini-estante > span:nth-child(2) {
+  --cor-nicho: #b9e8c4;
+}
+.mini-estante i {
+  width: 0.62rem;
+  height: 2.3rem;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #0004, #0000 30%, #0000 70%, #0004), #23395b;
+}
+.mini-estante i:nth-child(2) {
+  height: 2.75rem;
+  background-color: #7c2d3b;
+}
+.mini-estante i:nth-child(3) {
+  height: 2.05rem;
+  width: 0.8rem;
+  background-color: #c8962e;
+}
+.mini-estante i:nth-child(4) {
+  height: 2.5rem;
+  background-color: #2e5e4e;
+}
+.mini-estante:is([data-estilo="moderna"], [data-estilo="colorida"], [data-estilo="cozinha"], [data-estilo="nordica"])
+  i {
+  background-color: var(--l1);
+}
+.mini-estante:is([data-estilo="moderna"], [data-estilo="colorida"], [data-estilo="cozinha"], [data-estilo="nordica"])
+  i:nth-child(2) {
+  background-color: var(--l2);
+}
+.mini-estante:is([data-estilo="moderna"], [data-estilo="colorida"], [data-estilo="cozinha"], [data-estilo="nordica"])
+  i:nth-child(3) {
+  background-color: var(--l3);
+}
+.mini-estante:is([data-estilo="neon"], [data-estilo="gamer"], [data-estilo="pixel"], [data-estilo="locadora"]) i {
+  background-color: #ff4fa3;
+}
+.mini-estante:is([data-estilo="neon"], [data-estilo="gamer"], [data-estilo="pixel"], [data-estilo="locadora"])
+  i:nth-child(2) {
+  background-color: #21d4fd;
+}
+.mini-estante:is([data-estilo="neon"], [data-estilo="gamer"], [data-estilo="pixel"], [data-estilo="locadora"])
+  i:nth-child(3) {
+  background-color: #ffb627;
+}
+
+/* A prévia da estante em Personalizar: a página da parte, num quadro, mostrando só a estante */
+.previa-estante {
+  margin: 0.4rem 0 1.4rem;
+  padding: 0.6rem;
+  border-radius: 14px;
+  background: var(--fundo);
+  box-shadow: inset 0 0 0 1px var(--linha);
+}
+.previa-estante iframe {
+  display: block;
   width: 100%;
-  color: #f1f2f5;
+  height: 22rem;
+  border: 0;
+  pointer-events: none;
+  transition: height 0.25s;
+}
+html.so-estante,
+html.so-estante body {
+  overflow: hidden;
+  background: transparent;
+}
+html.so-estante body {
+  visibility: hidden;
+}
+html.so-estante .prateleiras {
+  visibility: visible;
+  position: fixed;
+  z-index: 9999;
+  inset: 0.6rem 0.6rem auto;
+  margin: 0;
+}
+html.so-estante .prateleiras .livre {
+  display: none;
+}
+html.so-estante .prateleiras * {
+  transition: none !important;
+}
+.grupo-estilos {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--suave);
+}
+.lista-estilos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
+/* Nas listas, quem não tem capa ganha uma feita aqui: livro com moldura fina, cartaz de filme e jogo,
+   ficha de receita com toalha xadrez. */
+.peca .semarte.feita {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.3rem 1rem;
+  background:
+    radial-gradient(120% 70% at 25% 0, #ffffff47, #0000 60%), linear-gradient(165deg, #0000 45%, #00000024), var(--c);
+}
+.peca .semarte.feita b {
   font:
-    600 0.95rem/1.25 Bricolage,
+    600 1.15rem/1.18 Playfair,
+    Georgia,
+    serif;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+.peca .semarte.feita small {
+  font:
+    600 0.62rem/1.3 Bricolage,
     system-ui,
     sans-serif;
-  text-align: center;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.loja .vaga {
-  align-self: end;
-  width: 9.4rem;
-  height: 14.1rem;
+[data-tipo="livros"] .peca .semarte.feita {
+  outline: 1px solid color-mix(in srgb, var(--t) 40%, transparent);
+  outline-offset: -0.6rem;
 }
-@media (max-width: 44rem) {
-  .movel {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-  }
-  .gondola {
-    grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
-    column-gap: 0.75rem;
-    padding: 0 0.25rem;
-    --alt: 18.5rem;
-  }
-  .caixa,
-  .loja .vaga {
-    width: 8rem;
-    height: 12rem;
-  }
+[data-tipo="livros"] .peca .semarte.feita b::after {
+  content: "";
+  display: block;
+  width: 1.8rem;
+  height: 1px;
+  margin: 0.7rem auto 0;
+  background: currentColor;
+  opacity: 0.5;
+}
+[data-tipo="livros"] .peca .semarte.feita::before {
+  /* a dobra da capa, junto da lombada */
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7%;
+  background: linear-gradient(90deg, #00000024, #ffffff2e 55%, #0000);
+}
+:is([data-tipo="filmes"], [data-tipo="jogos"]) .peca .semarte.feita {
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: left;
+  background:
+    radial-gradient(60% 40% at 78% 22%, #ffffff4d, #0000 70%),
+    radial-gradient(45% 30% at 20% 45%, #ffffff26, #0000 70%), linear-gradient(#0000 35%, #00000047), var(--c);
+}
+:is([data-tipo="filmes"], [data-tipo="jogos"]) .peca .semarte.feita b {
+  font:
+    800 1.2rem/1.05 Bricolage,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+[data-tipo="receitas"] .peca .semarte.feita {
+  justify-content: flex-end;
+  background:
+    linear-gradient(#0000 58%, #fffaf1 58%),
+    linear-gradient(90deg, #ffffff6b 50%, #0000 0) 0 0 / 1.3rem 1.3rem,
+    linear-gradient(#ffffff6b 50%, #0000 0) 0 0 / 1.3rem 1.3rem,
+    var(--c);
+  color: #3a3128;
+  padding-bottom: 1.6rem;
+}
+[data-tipo="receitas"] .peca .semarte.feita b {
+  font-size: 1.05rem;
 }
 
 /* Escolha de capas no painel */
@@ -384,16 +2014,11 @@
   width: 5rem;
   border-radius: 3px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .lombada,
-  .caixa,
-  .exposto {
-    transition: none;
-  }
+.espelho .prateleiras {
+  display: flex;
 }
-.espelho .movel {
-  display: block;
-  padding: 1.25rem;
+.espelho .nicho {
+  flex: 1;
 }
 .espelho .lombada {
   cursor: default;

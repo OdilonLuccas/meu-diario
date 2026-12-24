@@ -507,6 +507,44 @@ export function lombada(item, site) {
   return `--c:${c};--t:${sobre(c)};--w:${(1.5 + linhas * 1.15).toFixed(2)}rem;--h:${12.6 + (n % 5) * 0.45}rem`;
 }
 
+// Nas estantes: cores de livro de verdade (ou as do tema, nos estilos claros), um enfeite na lombada e a letra.
+const CORES_ESTANTE = {
+  classicas: [
+    "#23395b",
+    "#7c2d3b",
+    "#2e5e4e",
+    "#a4552a",
+    "#e6d5b8",
+    "#4a4e69",
+    "#6b705c",
+    "#c8962e",
+    "#355c7d",
+    "#3d405b",
+    "#8e5572",
+    "#1f4e5f",
+  ],
+  neon: ["#ff4fa3", "#7c5cff", "#21d4fd", "#ffb627", "#2ee59d", "#ff6b4a", "#b84dff", "#3a86ff"],
+};
+const PASTEIS = ["moderna", "colorida", "cozinha", "nordica"],
+  VIVAS = ["neon", "pixel", "gamer", "locadora"];
+export function naEstante(item, site, estilo) {
+  let n = 7;
+  for (const c of item.id || item.titulo) n = (n * 31 + c.codePointAt(0)) >>> 0;
+  const lista = PASTEIS.includes(estilo)
+    ? tem(TEMAS, site.tema, "mar").livros.concat(["#e9e2d0", "#c9d6cf"])
+    : CORES_ESTANTE[VIVAS.includes(estilo) ? "neon" : "classicas"];
+  const c = /^#[0-9a-f]{6}$/i.test(item.tom || "") ? item.tom : lista[n % lista.length];
+  const t = sobre(c),
+    escuro = t === "#ffffff";
+  const linhas = Math.min(3, Math.ceil(item.titulo.length / (item.autor && item.titulo.length <= 26 ? 13 : 17)));
+  const m = (n >>> 3) % 4;
+  return (
+    `--c:${c};--t:${escuro && !VIVAS.includes(estilo) && m % 2 === 0 ? "#f1dca6" : t};` +
+    `--w:${(1.6 + linhas * 1.15).toFixed(2)}rem;--h:${12.4 + (n % 5) * 0.5}rem;` +
+    `--deco:var(--d${m});--letra:var(--f${(n >>> 5) % 2})`
+  );
+}
+
 const tem = (o, k, padrao) => (Object.hasOwn(o, k) ? o[k] : o[padrao]);
 export function estilo(site) {
   const tema = tem(TEMAS, site.tema, "mar"),

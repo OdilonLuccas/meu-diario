@@ -16,7 +16,8 @@ for (const a of subs) if (a.dataset.vai && secoes.length && !secoes.some((s) => 
 
 function rota() {
   if (!secoes.length) return;
-  const h = location.hash.slice(1),
+  // a prévia da estante (Personalizar) diz a aba pelo endereço, sem # (com #, o navegador rolaria a página de fora)
+  const h = location.hash.slice(1) || document.documentElement.dataset.aba || "",
     t = cena(h);
   if (!t) vista = secoes.some((s) => s.id === h) ? h : "";
   for (const s of secoes) s.hidden = vista ? s.id !== vista : s.dataset.vista === "so";

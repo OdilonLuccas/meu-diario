@@ -105,7 +105,7 @@ function redes(mes, d) {
         ? `<p class="ganho"><b>${r.ganhoTexto}</b> ganhos de volta, comparando com os ${d.antes} min por dia de antes.</p><p>Esse tempo dá para ler umas ${r.paginas.toLocaleString("pt-BR")} páginas (${PAGINAS_POR_HORA} por hora)${r.filmes ? ` ou ver ${r.filmes} ${r.filmes === 1 ? "filme" : "filmes"} (${MINUTOS_POR_FILME} min cada)` : ""}.</p>`
         : d.antes
           ? `<p>Neste mês o tempo nas redes ficou igual ou acima dos ${d.antes} min por dia de antes.</p>`
-          : `<p>Diga em <a href="/painel/personalizar#s-redes">Personalizar</a> quanto usava antes, para ver o tempo que ganhou.</p>`,
+          : `<p>Diga em <a href="/painel/personalizar#s-redes">Ajustes › Cada parte do diário</a> quanto usava antes, para ver o tempo que ganhou.</p>`,
       c
         ? `<p>Nos dias com menos redes, você escreveu em ${c.escreveuMenos} de ${c.menos}; nos dias com mais, em ${c.escreveuMais} de ${c.mais}.</p>`
         : "",

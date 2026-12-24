@@ -66,7 +66,7 @@ Clique em **Escrever no diário**. O texto já aparece na folha como vai ficar.
   continua ou descarta.
 
 - **Começar com um modelo:** ao lado da folha, escolha um modelo ("3 coisas boas", "Resumo da semana", "Dia de
-  trabalho", "Como estou") e o começo do texto aparece na folha. Os modelos mudam em **Personalizar** › **Ao escrever**.
+  trabalho", "Como estou") e o começo do texto aparece na folha. Os modelos mudam em **Ajustes** › **Cada parte do diário** › **Ao escrever**.
   Com a folha em branco, três deles aparecem logo acima dela, num clique (no fim de semana, o resumo da semana vem
   primeiro). **Não mostrar mais** tira o convite neste aparelho.
 - **Falar em vez de digitar:** clique no microfone e fale. No celular, abre a janela de voz do Android; no computador,
@@ -83,7 +83,7 @@ Para mudar um texto, clique em **Editar** embaixo dele.
 
 ## Hábitos do dia
 
-Em **Personalizar** › **Hábitos do dia**, escreva seus hábitos, um por linha (por exemplo: "Beber 2 litros de água",
+Em **Ajustes** › **Cada parte do diário** › **Hábitos do dia**, escreva seus hábitos, um por linha (por exemplo: "Beber 2 litros de água",
 "Estudar 1 bloco"). Eles viram caixinhas no início do diário. Marque quando fizer: aparecem os **dias seguidos** e a
 semana em tracinhos.
 
@@ -138,7 +138,7 @@ relatório num arquivo.
 
 ## Longe das redes sociais
 
-Em **Ajustes > Personalizar**, aba **Diário**, ligue **Acompanhar o tempo nas redes sociais** e diga quanto tempo você
+Em **Ajustes > Cada parte do diário**, aba **Diário**, ligue **Acompanhar o tempo nas redes sociais** e diga quanto tempo você
 passava por dia nas redes antes (um chute serve; o celular mostra em **Bem-estar digital**). Aparece no início do
 diário o campo **Tempo nas redes sociais hoje**: escreva os minutos e toque em **Anotar** (pode anotar de novo no mesmo
 dia, que vale o último). Ali mesmo aparece quanto você ganhou nos últimos 7 dias; o Relatório do mês e a Retrospectiva
@@ -165,8 +165,10 @@ Tudo é salvo na hora.
 
 ### Biblioteca
 
-A **Estante** mostra as lombadas dos livros. Em "Lendo agora", até 2 livros ficam de frente. A partir de 3, todos ficam
-de lado.
+A **Estante** é um móvel com um nicho para cada lista (Lendo agora, Quero ler, Já li e, se houver, Favoritos), com
+as lombadas dos livros, uma plaquinha com o nome e um enfeite (planta, globo, pilha de livros...). Em "Lendo agora", até
+2 livros ficam de frente; a partir de 3, todos ficam de lado. Livro sem capa ganha uma capa desenhada, com o nome e o
+autor. O estilo da estante muda em **Cada parte do diário** › **Biblioteca** (veja [Cada parte do diário](#cada-parte-do-diário)).
 
 ![Estante](estante.png)
 
@@ -174,10 +176,18 @@ de lado.
 
 Nas séries que está assistindo, use **Próximo episódio** e **Próxima temporada** para marcar onde parou.
 
+Em **Prateleiras**, os filmes e as séries ficam em caixinhas de DVD, com a nota num adesivo e o nome numa etiqueta
+presa na tábua. Sem capa, a caixinha mostra o nome. O estilo muda em **Cada parte do diário** › **Locadora**.
+
 ### Discoteca
 
 Guarda músicas, álbuns, artistas e podcasts. A setinha ao lado do botão de ouvir mostra os outros serviços. O preferido é
-escolhido em **Aparência**.
+escolhido em **Cores e letras**.
+
+Em **Estante**, os álbuns e as músicas ficam de frente nas prateleiras, com o disco aparecendo atrás da capa (passe o
+mouse para ele sair um pouco). O primeiro de "Ouvindo agora" fica no toca-discos, girando; um toque nele (ou em
+qualquer disco) mostra os detalhes no alto. Em **Cada parte do diário** › **Discoteca**, escolha o estilo da estante e entre
+**discos de vinil** ou **CDs** (com um aparelho de CD).
 
 ### Fliperama
 
@@ -185,10 +195,16 @@ Os jogos que você quer jogar, está jogando e já zerou, com capa, nota e comen
 computador** procura os jogos na pasta **Jogos** (uma pasta por videogame, como `SNES` ou `PS2`) e nas listas do
 RetroArch, e busca as capas na Wikipédia. Você escolhe quais trazer.
 
+Em **Estante**, os jogos ficam em caixas com a faixa do videogame em cima, e o primeiro de "Jogando" fica com o
+cartucho encaixado num console. O estilo padrão é o **Quarto gamer**; muda em **Cada parte do diário** › **Fliperama**.
+
 ### Receitas
 
 Foto, tempo de preparo, quanto rende, ingredientes (um por linha) e modo de preparo (um passo por linha). Quando fizer,
 mude para **Já fiz**, dê a nota e conte como ficou.
+
+Em **Prateleira**, as receitas ficam de pé como fichas, com a foto (ou uma toalha xadrez), o nome e o tempo, numa
+parede de azulejo com potes de tempero e chaleira. O estilo muda em **Cada parte do diário** › **Receitas**.
 
 ### Mais em cada parte
 
@@ -291,12 +307,16 @@ metas, links, comentários e episódios.
 
 ## Ajustes
 
-**Ajustes**, no alto à direita, mostra tudo o que dá para mudar, em grupos e com um ícone para cada um. Não achou? Escreva
-no campo **Procurar um ajuste** (por exemplo “cor”, “senha” ou “celular”).
+**Ajustes**, no alto à direita, mostra tudo o que dá para mudar. No alto ficam os quatro mais usados (**Cores e letras**,
+**Cada parte do diário**, **Lembretes** e **Cópia de segurança**); embaixo, cinco grupos: **Visual do diário**,
+**Lembretes e celular**, **Segurança e cópias**, **Relatórios e exportar** e **Ajuda**. Não achou? Escreva no campo de
+busca (por exemplo “estante”, “tema escuro” ou “senha”): além das páginas, aparece **Direto ao ponto**, que leva ao
+lugar exato do ajuste. **Enter** abre o primeiro resultado.
 
-## Aparência
+## Cores e letras
 
-Em **Ajustes > Aparência** ficam as cores, as letras e o desenho do diário, separados em **abas**. Ao lado há uma
+Em **Ajustes > Cores e letras** (antes chamado Aparência) fica o visual do diário inteiro: as cores, as letras e o
+desenho da página, separados em **abas**. No alto, a troca leva para **Cada parte do diário**. Ao lado há uma
 **prévia** que muda na hora, e embaixo, sempre à vista, a barra com **Salvar** e **Desfazer** (ela avisa quando há
 mudanças ainda não salvas).
 
@@ -323,9 +343,9 @@ computador, a voz em português do navegador. Se o aparelho não tiver nenhuma v
 Desligar Biblioteca, Locadora, Discoteca, Fliperama, Receitas, Estudos, Metas ou Web tira a parte do menu (e o cartão dela do topo). Nada do que foi
 guardado nela é apagado: ligue de novo e tudo volta.
 
-## Personalizar o diário
+## Cada parte do diário
 
-Em **Ajustes > Personalizar**, na aba **Diário**, ficam as escolhas só dos textos do diário. A prévia no alto da página muda na
+Em **Ajustes > Cada parte do diário** (antes chamado Personalizar), na aba **Diário**, ficam as escolhas só dos textos do diário. A prévia no alto da página muda na
 hora.
 
 - **Folha e letra:** o papel das páginas (liso, pautado como caderno, quadriculado, pontilhado ou envelhecido), uma
@@ -343,9 +363,9 @@ hora.
 
 **Voltar tudo ao padrão** desfaz todas essas escolhas (pede um segundo clique).
 
-### Personalizar cada parte
+### As outras partes
 
-No alto de **Personalizar** há uma aba para cada parte ligada: **Biblioteca, Locadora, Discoteca, Metas e Web**. Em
+No alto de **Cada parte do diário** há uma aba para cada parte ligada: **Biblioteca, Locadora, Discoteca, Metas e Web**. Em
 cada uma dá para:
 
 - **Mudar os nomes:** o nome no menu (por exemplo, “Biblioteca” vira “Estante”) e o de cada seção (“Lendo agora” vira
@@ -353,6 +373,18 @@ cada uma dá para:
 - **Escolher a ordem:** os adicionados por último, os primeiros, pelo nome, pelo autor ou artista, pela nota, pela data
   em que terminou, pelo ano, pelo quanto gosta (Discoteca) ou pelo prazo e pelo quanto já andou (Metas).
 - **Tamanho das capas:** médias, pequenas (cabem mais) ou grandes.
+- **Estilo da estante** (Biblioteca, Locadora, Discoteca, Fliperama e Receitas). No alto aparece a **sua estante de
+  verdade**, com os seus itens, e ela muda na hora em que você toca num estilo. Primeiro vêm os **feitos para aquela
+  parte**:
+  - Biblioteca: **Sebo de esquina** (o padrão) e **Nórdica**;
+  - Locadora: **Cinema de rua** (o padrão) e **Locadora anos 90**;
+  - Discoteca: **Loja de discos** (o padrão) e **Sala anos 70**;
+  - Fliperama: **Quarto gamer** (o padrão) e **Pixel**;
+  - Receitas: **Cozinha da vó** (o padrão) e **Cafeteria**.
+
+  Depois, os **outros estilos**, que servem para qualquer parte: madeira clara, madeira escura, biblioteca antiga,
+  branca e moderna, colorida, tijolo e ferro, cozinha, vitrine iluminada e neon. Na Discoteca, também **vinil ou CD**.
+
 - **O que mostrar:** o nome embaixo das capas, as notas e os favoritos; na Web, a faixa “De onde veio”; nas Metas, o
   ritmo e as ideias de metas prontas.
 
@@ -368,11 +400,11 @@ perguntas daquela parte. Por exemplo, a meta de leitura na Biblioteca, onde voc�
 matérias em Estudos e os hábitos no início do diário. Responda e clique em **Pronto**, ou:
 
 - **Agora não:** o cartão some e a parte fica como veio;
-- **Não vou usar:** a parte sai do menu (dá para ligar de novo em **Ajustes** › **Aparência** › **Partes e dicas**).
+- **Não vou usar:** a parte sai do menu (dá para ligar de novo em **Ajustes** › **Cores e letras** › **Menu e dicas**).
 
 O cartão também some sozinho quando a parte já tem alguma coisa guardada. Todas as escolhas continuam em **Ajustes**.
 
-![Aparência](aparencia.png)
+![Cores e letras](aparencia.png)
 
 ## Apaguei sem querer
 
@@ -573,7 +605,7 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 GitHub (veja [Atualizações e versões](#atualizações-e-versões)). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.22A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.23A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o
@@ -602,7 +634,7 @@ redes, como as de empresas, bloqueiam o Tailscale.
 ## Dicas
 
 Uma dica pequena aparece no canto de baixo e some sozinha. Clique nela para ver o trecho do manual que explica aquilo.
-Em **Ajustes**, **Aparência**, **Dicas no canto da tela** (ou no **Ajustar** da própria dica), você escolhe:
+Em **Ajustes**, **Cores e letras**, **Dicas no canto da tela** (ou no **Ajustar** da própria dica), você escolhe:
 
 - **O tempo todo:** uma dica de vez em quando, enquanto você usa;
 - **Só ao abrir:** uma dica quando você abre o diário, e pronto;

@@ -241,12 +241,18 @@ export const CATEGORIAS = {
   livros: {
     ordens: { ...ORDENS, autor: "Pelo autor, de A a Z", nota: "Pela minha nota", data: "Pela data em que terminei" },
     capas: true,
+    estante: "sebo",
   },
   filmes: {
     ordens: { ...ORDENS, ano: "Pelo ano de lançamento", nota: "Pela minha nota", data: "Pela data em que assisti" },
     capas: true,
+    estante: "cinema",
   },
-  musicas: { ordens: { ...ORDENS, autor: "Pelo artista, de A a Z", gosto: "Do que mais gosto" }, capas: true },
+  musicas: {
+    ordens: { ...ORDENS, autor: "Pelo artista, de A a Z", gosto: "Do que mais gosto" },
+    capas: true,
+    estante: "loja",
+  },
   metas: {
     ordens: { ...ORDENS, prazo: "Pelo prazo mais perto", progresso: "As mais adiantadas primeiro" },
     marcas: {
@@ -258,14 +264,47 @@ export const CATEGORIAS = {
   jogos: {
     ordens: { ...ORDENS, ano: "Pelo ano de lançamento", nota: "Pela minha nota", data: "Pela data em que zerei" },
     capas: true,
+    estante: "gamer",
   },
-  receitas: { ordens: { ...ORDENS, nota: "Pela minha nota", data: "Pela data em que fiz" }, capas: true },
+  receitas: {
+    ordens: { ...ORDENS, nota: "Pela minha nota", data: "Pela data em que fiz" },
+    capas: true,
+    estante: "vovo",
+  },
   web: {
     ordens: ORDENS,
     capas: true,
     marcas: { fontes: ["Mostrar “De onde veio”", "A faixa que separa os links por site (YouTube, Instagram...)."] },
   },
 };
+// As estantes da Biblioteca, da Locadora, da Discoteca, do Fliperama e das Receitas: o mesmo jeito de escolher
+export const ESTILOS_ESTANTE = {
+  madeira: ["Madeira clara", "Carvalho claro, com a parede na cor do tema e luz suave."],
+  noite: ["Madeira escura", "Nogueira, parede escura e luz quente, como uma sala à noite."],
+  classica: ["Biblioteca antiga", "Mogno, parede verde e plaquinhas douradas."],
+  moderna: ["Branca e moderna", "Nichos brancos, limpos, com as cores do tema."],
+  colorida: ["Colorida", "Cada nicho de uma cor, alegre como quarto de criança."],
+  industrial: ["Tijolo e ferro", "Parede de tijolinho, ferro preto e madeira crua."],
+  cozinha: ["Cozinha", "Azulejo branco, madeira de tábua de cortar e plaquinha de giz."],
+  vitrine: ["Vitrine iluminada", "Fundo escuro e luz na beira das prateleiras, como uma locadora."],
+  neon: ["Neon", "Roxo escuro com luzes de neon, como um fliperama."],
+  // feitos para uma parte só (o terceiro item diz qual)
+  sebo: ["Sebo de esquina", "Papel de parede listrado e antigo, madeira gasta e etiquetas escritas à mão.", "livros"],
+  nordica: ["Nórdica", "Pinho bem claro, parede de linho, cantos redondos e livros em tons suaves.", "livros"],
+  locadora: ["Locadora anos 90", "Parede azul, prateleiras vermelhas e plaquinhas amarelas de lançamento.", "filmes"],
+  cinema: ["Cinema de rua", "Cortina de veludo vermelho e letreiro com lâmpadas, como na marquise.", "filmes"],
+  loja: ["Loja de discos", "Caixotes de madeira, divisórias de papelão e pôsteres na parede.", "musicas"],
+  setenta: ["Sala anos 70", "Jacarandá, papel de parede de bolinhas laranja e cantos arredondados.", "musicas"],
+  gamer: ["Quarto gamer", "Preto fosco, parede de colmeia e fita de LED colorida nas prateleiras.", "jogos"],
+  pixel: ["Pixel", "Céu estrelado e prateleiras quadradinhas, como num videogame antigo.", "jogos"],
+  vovo: ["Cozinha da vó", "Azulejo azul e branco, madeira rústica e plaquinha bordada.", "receitas"],
+  cafe: ["Cafeteria", "Parede de quadro-negro, madeira escura e etiquetas de papel pardo.", "receitas"],
+};
+// os estilos que uma parte pode usar: os dela primeiro, depois os de todas
+export const estilosDe = (tipo) => Object.entries(ESTILOS_ESTANTE).filter(([, [, , so]]) => !so || so === tipo);
+const estiloValido = (tipo, v) =>
+  Object.hasOwn(ESTILOS_ESTANTE, v || "") && [undefined, tipo].includes(ESTILOS_ESTANTE[v][2]);
+export const DISCOS = { vinil: "Discos de vinil, com toca-discos", cd: "CDs, com aparelho de CD" };
 export const TAMANHOS_CAPA = { medias: "Médias", pequenas: "Pequenas, cabem mais", grandes: "Grandes" };
 const MARCAS_CAPA = {
   legenda: ["Mostrar o nome embaixo de cada capa", "Desligado, ficam só as capas, como uma vitrine."],
@@ -295,6 +334,8 @@ export function daCategoria(site, tipo) {
     ordem: Object.hasOwn(c.ordens, salvo.ordem) ? salvo.ordem : "recentes",
     capas: Object.hasOwn(TAMANHOS_CAPA, salvo.capas) ? salvo.capas : "medias",
   };
+  if (c.estante) d.estante = estiloValido(tipo, salvo.estante) ? salvo.estante : c.estante;
+  if (tipo === "musicas") d.discos = Object.hasOwn(DISCOS, salvo.discos) ? salvo.discos : "vinil";
   for (const [h, n] of Object.entries(menu.secoes)) {
     const s = salvo.secoes?.[h];
     d.secoes[h] = typeof s === "string" && s.trim() ? s.slice(0, 24) : n;
@@ -314,6 +355,14 @@ export function lerCategoria(tipo, form) {
   if (c.capas) {
     if (!Object.hasOwn(TAMANHOS_CAPA, p("capas"))) return { erro: "Escolha um tamanho de capa." };
     d.capas = p("capas");
+  }
+  if (c.estante) {
+    if (!estiloValido(tipo, p("estante"))) return { erro: "Escolha um estilo de estante." };
+    d.estante = p("estante");
+  }
+  if (tipo === "musicas") {
+    if (!Object.hasOwn(DISCOS, p("discos"))) return { erro: "Escolha vinil ou CD." };
+    d.discos = p("discos");
   }
   const nome = corta(p("nome"), 20);
   if (nome && nome !== menu.nome) d.nome = nome;

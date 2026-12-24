@@ -1,0 +1,67 @@
+[
+  {
+    "id": "exemplo-jogo-1",
+    "titulo": "Estrela Distante",
+    "plataforma": "PC",
+    "situacao": "jogando",
+    "nota": "",
+    "nivel": "",
+    "porque": "",
+    "link": "",
+    "ano": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-jogo-2",
+    "titulo": "Ilha dos Ventos",
+    "plataforma": "Super Nintendo",
+    "situacao": "quero jogar",
+    "nota": "",
+    "nivel": "",
+    "porque": "",
+    "link": "",
+    "ano": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-jogo-3",
+    "titulo": "Corrida das Nuvens",
+    "plataforma": "PlayStation",
+    "situacao": "quero jogar",
+    "nota": "",
+    "nivel": "",
+    "porque": "",
+    "link": "",
+    "ano": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-jogo-4",
+    "titulo": "Labirinto de Cristal",
+    "plataforma": "Game Boy",
+    "situacao": "zerei",
+    "nota": "5",
+    "nivel": "favorito",
+    "porque": "",
+    "link": "",
+    "ano": "",
+    "opiniao": "",
+    "resumo": ""
+  },
+  {
+    "id": "exemplo-jogo-5",
+    "titulo": "Fazendinha Feliz",
+    "plataforma": "Celular",
+    "situacao": "zerei",
+    "nota": "4",
+    "nivel": "",
+    "porque": "",
+    "link": "",
+    "ano": "",
+    "opiniao": "",
+    "resumo": ""
+  }
+]

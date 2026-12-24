@@ -6,6 +6,7 @@ description: Os artistas, álbuns e músicas que estou ouvindo, e por quê.
 larga: true
 ---
 {% from "pecas.njk" import escolha, comentarios, coracao %}
+{% from "estante.njk" import estante, nicho, vaga, disco %}
 {% macro tempo(s) %}{% if s %}{{ s | duracao }}{% endif %}{% endmacro %}
 {% macro destaque(m, previa, site, humores, niveis) -%}
   {% set art = m.formato == 'Artista' -%}
@@ -142,6 +143,24 @@ larga: true
 {%- else -%}
   <p class="nada">Em Editar, escreva em quais playlists a música entra (por exemplo: Treino, Estudar), e as playlists aparecem aqui.</p>
 {%- endif -%}
+</section>
+{# A estante de discos: o primeiro de "Ouvindo agora" no aparelho (toca-discos ou de CD) e os outros nas prateleiras #}
+<section id="estante" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.estante }}</h2></div>
+{%- call estante(cat, "musicas", ' data-discos="' + cat.discos + '"') -%}
+{%- for p in [[cat.secoes.agora,agora,"ouvindo agora"],[cat.secoes.antes,antes,"ouvi antes"]] -%}
+  {%- if p[1].length or previa -%}
+  {%- set aqui = vaga(PAINEL + "/musicas?formato=CD&situacao=" + (p[2] | urlencode), p[0]) if previa and p[1].length < 5 else "" -%}
+  {%- call nicho(p[0], p[1].length, "disco", "discos", "musicas", loop.index0, aqui) -%}
+    {%- for i in p[1] %}{{ disco(i, site, cat, loop.first and p[2] == "ouvindo agora") }}{% endfor -%}
+  {%- endcall -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if favoritos.length -%}
+  {%- call nicho(cat.secoes.favoritos, favoritos.length, "disco", "discos", "musicas", 2, "", "favoritos") -%}
+    {%- for i in favoritos %}{{ disco(i, site, cat, false) }}{% endfor -%}
+  {%- endcall -%}
+{%- endif -%}
+{%- endcall -%}
 </section>
 </div>
 <div class="player" id="player" role="region" aria-label="Player"{% if previa %} data-grava="{{ PAINEL }}"{% endif %} hidden><img alt="" id="p-capa"><div class="oque"><strong id="p-nome"></strong><span id="p-quem"></span></div>

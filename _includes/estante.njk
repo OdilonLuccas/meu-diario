@@ -1,0 +1,131 @@
+{#- As estantes (Biblioteca, Locadora, Discoteca, Fliperama e Receitas): o móvel, os nichos e os enfeites.
+    O estilo (Personalizar › cada parte) só troca as cores e texturas, em css/ambientes.css. -#}
+
+{#- O móvel inteiro -#}
+{% macro estante(cat, tipo, extra = "") -%}
+{#- data-cortar: os nomes longos viram "…" de propósito (o nome inteiro aparece ao tocar) -#}
+<div class="prateleiras" data-estilo="{{ cat.estante }}" data-tipo="{{ tipo }}"{{ extra | safe }} data-cortar>{{ caller() }}</div>
+{%- endmacro %}
+
+{#- Um nicho: a plaquinha, os itens (caller) e, no fim, o "Adicionar" (vaga) e um enfeite -#}
+{% macro nicho(titulo, n, um, varios, tipo, k, vaga = "", classe = "") -%}
+<section class="nicho{{ ' ' + classe if classe }}" style="--n:{{ n }}"><h3 class="placa">{{ titulo }} <small>{{ n }} {{ um if n == 1 else varios }}</small></h3><ul class="fileira">
+{{- caller() -}}
+{%- if vaga %}<li class="livre">{{ vaga | safe }}</li>{% endif -%}
+{{- enfeite(tipo, k) -}}
+</ul></section>
+{%- endmacro %}
+
+{#- Os enfeites de cada parte; cada nicho ganha um, na ordem -#}
+{% macro enfeite(tipo, k) -%}
+{%- set todos = {
+  livros: ["planta", "pilha", "globo", "ampulheta", "retrato"],
+  filmes: ["pipoca", "claquete", "rolo"],
+  musicas: ["som", "planta", "fone"],
+  jogos: ["controle", "arcade", "dado"],
+  receitas: ["potes", "ervas", "chaleira", "utensilios"]
+} -%}
+{%- set lista = todos[tipo] -%}
+{%- set nome = lista[k % lista.length] -%}
+<li class="enfeite e-{{ nome }}" aria-hidden="true">{{ desenho(nome) }}</li>
+{%- endmacro %}
+
+{% macro desenho(nome) -%}
+{%- if nome == "planta" -%}
+<svg viewBox="0 0 80 120" preserveAspectRatio="xMaxYMax meet" focusable="false"><path d="M40 80C33 58 18 52 8 36c16 1 30 15 32 44z" fill="#2f6b45"/><path d="M40 80c4-22 17-33 34-39-4 18-18 31-34 39z" fill="#2f6b45"/><path d="M40 82C35 56 38 30 47 11c6 21 2 47-7 71z" fill="#4c9a62"/><path d="M39 82C30 70 16 66 6 70c9 10 21 14 33 12zM41 82c8-14 22-19 33-16-8 11-20 16-33 16z" fill="#5fae72"/><path d="M47 11c-6 21-9 45-7 71" stroke="#2f6b45" stroke-width="1.5" fill="none"/><rect x="18" y="78" width="44" height="9" rx="2" fill="#d97f52"/><path d="M21 87h38l-4 33H25z" fill="#c4683f"/><path d="M45 87h14l-4 33h-9z" fill="#00000024"/></svg>
+{%- elif nome == "pilha" -%}
+<svg viewBox="0 0 100 72" preserveAspectRatio="xMaxYMax meet" focusable="false"><path d="M53 10h20v15a3 3 0 0 1-3 3H56a3 3 0 0 1-3-3z" fill="#f1ece2"/><path d="M73 13h3a5 5 0 0 1 0 10h-3" stroke="#f1ece2" stroke-width="3" fill="none"/><path d="M53 10h20v4H53z" fill="#00000017"/><path d="M58 6c0-3 3-3 3-6M66 6c0-3 3-3 3-6" stroke="#ffffff70" stroke-width="1.5" fill="none" stroke-linecap="round"/><rect x="7" y="28" width="80" height="12" rx="2" fill="#c8962e"/><rect x="7" y="32.5" width="80" height="1.4" fill="#5a3d0c55"/><rect x="11" y="40" width="74" height="14" rx="2" fill="#23395b"/><rect x="11" y="45" width="74" height="4" fill="#ffffff1c"/><rect x="4" y="54" width="86" height="18" rx="2" fill="#7c2d3b"/><rect x="4" y="58" width="86" height="1.6" fill="#e2c27a"/><rect x="4" y="66" width="86" height="1.6" fill="#e2c27a"/></svg>
+{%- elif nome == "globo" -%}
+<svg viewBox="0 0 80 110" preserveAspectRatio="xMaxYMax meet" focusable="false"><circle cx="40" cy="44" r="30" fill="#3d7ea6"/><path d="M22 30c6-6 14-4 16 2s-4 8-2 14-8 8-12 4-8-14-2-20zM46 22c8 0 16 6 18 14-6 2-10-2-14 2s-2 10-8 8-4-10 0-14-6-10 4-10zM44 58c6-2 12 2 10 8s-10 6-12 2 0-8 2-10z" fill="#8cbf73"/><path d="M20 28a26 26 0 0 1 20-11" stroke="#ffffff60" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 74a30 30 0 0 0 0-60" stroke="#0000001f" stroke-width="10" fill="none"/><path d="M13 21.5A35 35 0 0 0 40 79" stroke="#b08a4a" stroke-width="3.5" fill="none"/><rect x="38" y="78" width="4" height="18" fill="#b08a4a"/><path d="M22 110c0-9 8-14 18-14s18 5 18 14z" fill="#8a6a35"/></svg>
+{%- elif nome == "ampulheta" -%}
+<svg viewBox="0 0 60 100" preserveAspectRatio="xMaxYMax meet" focusable="false"><path d="M16 9h28c0 18-11 26-11 41s11 23 11 41H16c0-18 11-26 11-41S16 27 16 9z" fill="#e8f2f7" fill-opacity=".5" stroke="#ffffff99"/><path d="M21 28h18c-3 7-7 11-9 15-2-4-6-8-9-15z" fill="#e2b45a"/><path d="M30 50v29" stroke="#e2b45a" stroke-width="1.2"/><path d="M18 91c2-10 8-13 12-13s10 3 12 13z" fill="#e2b45a"/><rect x="5" y="2" width="50" height="7" rx="2" fill="#7a4a2a"/><rect x="5" y="91" width="50" height="9" rx="2" fill="#7a4a2a"/><rect x="8" y="9" width="3.5" height="82" fill="#8f5a35"/><rect x="48.5" y="9" width="3.5" height="82" fill="#8f5a35"/></svg>
+{%- elif nome == "retrato" -%}
+<svg viewBox="0 0 70 84" preserveAspectRatio="xMaxYMax meet" focusable="false"><rect x="4" y="2" width="62" height="82" rx="3" fill="#2f2a26"/><rect x="10" y="8" width="50" height="70" fill="#f4efe6"/><rect x="14" y="12" width="42" height="62" fill="#a9d3e8"/><circle cx="44" cy="27" r="6" fill="#ffd36e"/><path d="M14 74V56l12-14 10 12 8-8 12 14v14z" fill="#4f8a5b"/><path d="M14 74V63l10-8 15 19z" fill="#3a6e47"/></svg>
+{%- elif nome == "pipoca" -%}
+<svg viewBox="0 0 70 100" preserveAspectRatio="xMaxYMax meet" focusable="false"><g fill="#fff6dc"><circle cx="18" cy="30" r="9"/><circle cx="30" cy="21" r="10"/><circle cx="44" cy="23" r="10"/><circle cx="55" cy="32" r="8"/><circle cx="36" cy="33" r="9"/><circle cx="23" cy="36" r="7"/><circle cx="48" cy="38" r="7"/></g><g fill="#f2d38a"><circle cx="27" cy="24" r="3"/><circle cx="47" cy="27" r="3"/><circle cx="34" cy="35" r="2.5"/></g><path d="M10 38h50l-7 62H17z" fill="#fff"/><path d="M17 38h8l1 62h-6zM33 38h8l-1 62h-6zM49 38h8l-5 62h-6z" fill="#d7263d"/><path d="M8 35h54v5H8z" fill="#b81d30"/></svg>
+{%- elif nome == "claquete" -%}
+<svg viewBox="0 0 90 72" preserveAspectRatio="xMaxYMax meet" focusable="false"><rect x="4" y="27" width="82" height="45" rx="3" fill="#1d1f24"/><rect x="11" y="38" width="68" height="2" fill="#ffffff59"/><rect x="11" y="50" width="44" height="2" fill="#ffffff38"/><rect x="11" y="60" width="56" height="2" fill="#ffffff38"/><rect x="4" y="19" width="82" height="9" fill="#1d1f24"/><path d="M12 19h10l-5 9H7zM32 19h10l-5 9H27zM52 19h10l-5 9H47zM72 19h10l-5 9H67z" fill="#f4f4f4"/><g transform="rotate(-16 5 18)"><rect x="4" y="8" width="82" height="10" rx="2" fill="#1d1f24"/><path d="M12 8h10l-5 10H7zM32 8h10l-5 10H27zM52 8h10l-5 10H47zM72 8h10l-5 10H67z" fill="#f4f4f4"/></g></svg>
+{%- elif nome == "rolo" -%}
+<svg viewBox="0 0 96 80" preserveAspectRatio="xMaxYMax meet" focusable="false"><rect x="40" y="73" width="56" height="7" fill="#2a2c32"/><path d="M44 75h4M54 75h4M64 75h4M74 75h4M84 75h4" stroke="#8a8f99" stroke-width="2"/><circle cx="38" cy="40" r="36" fill="#454954"/><circle cx="38" cy="40" r="30" fill="#2a2c32"/><g fill="#15161a"><circle cx="38" cy="20" r="8"/><circle cx="55" cy="30" r="8"/><circle cx="55" cy="50" r="8"/><circle cx="38" cy="60" r="8"/><circle cx="21" cy="50" r="8"/><circle cx="21" cy="30" r="8"/></g><circle cx="38" cy="40" r="5" fill="#a3a9b3"/><path d="M16 16a32 32 0 0 1 20-10" stroke="#ffffff38" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+{%- elif nome == "som" -%}
+<svg viewBox="0 0 64 110" preserveAspectRatio="xMaxYMax meet" focusable="false"><rect x="4" y="2" width="56" height="108" rx="5" fill="#2a2420"/><rect x="5" y="3" width="54" height="106" rx="5" fill="none" stroke="#ffffff1a" stroke-width="2"/><circle cx="32" cy="28" r="10" fill="#15110f"/><circle cx="32" cy="28" r="4" fill="#5a524b"/><circle cx="32" cy="73" r="21" fill="#15110f"/><circle cx="32" cy="73" r="14" fill="#2f2924"/><circle cx="32" cy="73" r="5" fill="#5a524b"/></svg>
+{%- elif nome == "fone" -%}
+<svg viewBox="0 0 80 110" preserveAspectRatio="xMaxYMax meet" focusable="false"><path d="M26 107h28" stroke="#3a3a3a" stroke-width="6" stroke-linecap="round"/><rect x="37" y="18" width="6" height="90" fill="#3a3a3a"/><path d="M14 62V44a26 26 0 0 1 52 0v18" stroke="#1f1f22" stroke-width="6" fill="none"/><rect x="6" y="52" width="17" height="29" rx="7" fill="#d1495b"/><rect x="57" y="52" width="17" height="29" rx="7" fill="#d1495b"/><rect x="10" y="56" width="4" height="21" rx="2" fill="#ffffff40"/></svg>
+{%- elif nome == "controle" -%}
+<svg viewBox="0 0 100 60" preserveAspectRatio="xMaxYMax meet" focusable="false"><path d="M22 4h56c12 0 20 10 20 26 0 14-6 24-14 24-7 0-10-8-16-14H32c-6 6-9 14-16 14-8 0-14-10-14-24C2 14 10 4 22 4z" fill="#3b3f4a"/><path d="M22 4h56c8 0 14 4 17 11H5c3-7 9-11 17-11z" fill="#ffffff14"/><rect x="17" y="24" width="17" height="5.5" rx="1" fill="#1d2027"/><rect x="22.75" y="18.25" width="5.5" height="17" rx="1" fill="#1d2027"/><circle cx="73" cy="19" r="4" fill="#ff5c7a"/><circle cx="81" cy="27" r="4" fill="#ffd166"/><circle cx="65" cy="27" r="4" fill="#4cc9f0"/><circle cx="73" cy="35" r="4" fill="#80ed99"/><rect x="42" y="27" width="7" height="3" rx="1.5" fill="#1d2027"/><rect x="52" y="27" width="7" height="3" rx="1.5" fill="#1d2027"/><rect x="0" y="56" width="100" height="4" rx="2" fill="#00000030"/></svg>
+{%- elif nome == "arcade" -%}
+<svg viewBox="0 0 60 110" preserveAspectRatio="xMaxYMax meet" focusable="false"><path d="M8 2h44v38l-5 8v62H13V48l-5-8z" fill="#4b2a8a"/><rect x="8" y="2" width="44" height="12" fill="#ff4fa3"/><rect x="13" y="18" width="34" height="24" rx="2" fill="#0d0a1a"/><rect x="16" y="21" width="28" height="18" fill="#21d4fd" fill-opacity=".4"/><path d="M19 33h4v-4h4v4h4M33 27h4v4h4" stroke="#ffd166" stroke-width="2" fill="none"/><path d="M10 48h40v8H10z" fill="#2e1a57"/><circle cx="20" cy="52" r="2.5" fill="#ffd166"/><circle cx="34" cy="52" r="2" fill="#ff5c7a"/><circle cx="41" cy="52" r="2" fill="#80ed99"/><rect x="22" y="72" width="16" height="9" rx="1" fill="#2e1a57"/><rect x="28" y="74" width="4" height="5" fill="#ffd166"/><path d="M47 48v62h5V40z" fill="#00000030"/></svg>
+{%- elif nome == "dado" -%}
+<svg viewBox="0 0 50 50" preserveAspectRatio="xMaxYMax meet" focusable="false"><rect x="3" y="3" width="44" height="44" rx="9" fill="#f6f4ef"/><path d="M47 12v26a9 9 0 0 1-9 9H12" fill="none" stroke="#00000026" stroke-width="3"/><g fill="#d7263d"><circle cx="15" cy="15" r="4"/><circle cx="35" cy="15" r="4"/><circle cx="25" cy="25" r="4"/><circle cx="15" cy="35" r="4"/><circle cx="35" cy="35" r="4"/></g></svg>
+{%- elif nome == "potes" -%}
+<svg viewBox="0 0 92 72" preserveAspectRatio="xMaxYMax meet" focusable="false"><rect x="5" y="24" width="24" height="48" rx="4" fill="#b8432f"/><rect x="5" y="24" width="24" height="9" rx="3" fill="#ffffff52"/><rect x="4" y="16" width="26" height="9" rx="2" fill="#2d2d2d"/><rect x="8" y="44" width="18" height="14" rx="1" fill="#fbf6ea"/><rect x="11" y="49" width="12" height="1.6" fill="#b8432f"/><rect x="34" y="12" width="24" height="60" rx="4" fill="#e1a32a"/><rect x="34" y="12" width="24" height="10" rx="3" fill="#ffffff52"/><rect x="33" y="4" width="26" height="9" rx="2" fill="#a6763f"/><rect x="37" y="38" width="18" height="14" rx="1" fill="#fbf6ea"/><rect x="40" y="43" width="12" height="1.6" fill="#a6763f"/><rect x="63" y="32" width="24" height="40" rx="4" fill="#6a8d3a"/><rect x="63" y="32" width="24" height="8" rx="3" fill="#ffffff52"/><rect x="62" y="24" width="26" height="9" rx="2" fill="#2d2d2d"/><rect x="66" y="50" width="18" height="12" rx="1" fill="#fbf6ea"/><rect x="69" y="54.5" width="12" height="1.6" fill="#6a8d3a"/></svg>
+{%- elif nome == "ervas" -%}
+<svg viewBox="0 0 70 96" preserveAspectRatio="xMaxYMax meet" focusable="false"><g fill="#4f9a4a"><ellipse cx="22" cy="40" rx="9" ry="6" transform="rotate(-30 22 40)"/><ellipse cx="48" cy="38" rx="9" ry="6" transform="rotate(30 48 38)"/><ellipse cx="35" cy="22" rx="7" ry="10"/><ellipse cx="16" cy="54" rx="9" ry="6" transform="rotate(-15 16 54)"/><ellipse cx="54" cy="52" rx="9" ry="6" transform="rotate(15 54 52)"/></g><g fill="#6fbf5f"><ellipse cx="28" cy="30" rx="7" ry="5" transform="rotate(-40 28 30)"/><ellipse cx="42" cy="28" rx="7" ry="5" transform="rotate(40 42 28)"/><ellipse cx="35" cy="44" rx="8" ry="6"/><ellipse cx="25" cy="50" rx="7" ry="5"/><ellipse cx="45" cy="50" rx="7" ry="5"/></g><path d="M35 62V30M35 50l-12-8M35 48l12-9" stroke="#3b7a37" stroke-width="1.6" fill="none"/><rect x="12" y="58" width="46" height="8" rx="2" fill="#e8e2d6"/><path d="M15 66h40l-3 30H18z" fill="#f4efe6"/><path d="M40 66h15l-3 30h-12z" fill="#00000014"/></svg>
+{%- elif nome == "chaleira" -%}
+<svg viewBox="0 0 92 80" preserveAspectRatio="xMaxYMax meet" focusable="false"><path d="M70 40c9-1 13-8 18-15" stroke="#e05a47" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M21 38c-11 0-13 19 0 21" stroke="#c94a38" stroke-width="5" fill="none"/><path d="M20 32c0-8 10-14 25-14s25 6 25 14v32c0 10-8 16-25 16S20 74 20 64z" fill="#e05a47"/><path d="M28 21c4-4 30-4 34 0" stroke="#c94a38" stroke-width="3" fill="none"/><rect x="38" y="10" width="14" height="7" rx="3.5" fill="#2d2d2d"/><path d="M29 42c2-7 8-9 12-9" stroke="#ffffff70" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M45 18c13 0 25 6 25 14v32c0 10-8 16-25 16z" fill="#0000001a"/></svg>
+{%- elif nome == "utensilios" -%}
+<svg viewBox="0 0 80 96" preserveAspectRatio="xMaxYMax meet" focusable="false"><g transform="rotate(-14 34 60)"><rect x="31" y="6" width="5" height="54" rx="2" fill="#b98552"/><ellipse cx="33.5" cy="10" rx="7" ry="10" fill="#c99560"/></g><g stroke="#a3acb6" stroke-width="1.6" fill="none" transform="rotate(12 46 60)"><path d="M46 60V30"/><path d="M46 30c-8-6-8-22 0-26 8 4 8 20 0 26z"/><path d="M46 30c-4-6-4-20 0-26 4 6 4 20 0 26z"/></g><g transform="rotate(4 40 60)"><rect x="38" y="14" width="4" height="46" rx="2" fill="#2d2d2d"/><rect x="34" y="4" width="12" height="16" rx="3" fill="#3d3d3d"/></g><rect x="16" y="52" width="48" height="8" rx="2" fill="#4c82a5"/><path d="M18 60h44l-3 36H21z" fill="#3f6e8c"/><path d="M48 60h14l-3 36h-11z" fill="#0000001f"/><path d="M22 70h36" stroke="#ffffff40" stroke-width="2"/></svg>
+{%- endif -%}
+{%- endmacro %}
+
+{#- ===== Os itens de cada parte ===== -#}
+{#- Um livro de lado (lombada) ou de frente (com a capa, ou uma capa feita aqui) -#}
+{% macro livro(i, site, cat, frente) -%}
+<li>
+{%- if frente -%}
+  <button class="exposto" style="{{ i | naEstante(site, cat.estante) }}" data-cena="c{{ i.id }}" aria-label="{{ i.titulo }}">
+  {%- if i.capa -%}<img src="/capas/{{ i.capa }}" alt="" loading="lazy">
+  {%- else -%}<span class="semarte"><b>{{ i.titulo }}</b>{% if i.autor %}<small>{{ i.autor }}</small>{% endif %}</span>{%- endif -%}
+  </button>
+{%- else -%}
+  <button class="lombada" style="{{ i | naEstante(site, cat.estante) }}" data-cena="c{{ i.id }}"><span class="t">{{ i.titulo }}</span>{% if i.autor and i.titulo.length <= 26 %} <span class="a">{{ i.autor | sobrenome }}</span>{% endif %}</button>
+{%- endif -%}
+</li>
+{%- endmacro %}
+
+{#- Um filme ou série, numa caixinha de DVD -#}
+{% macro dvd(i, site, cat) -%}
+<li><button class="caixa" style="{{ i | naEstante(site, cat.estante) }}" data-cena="c{{ i.id }}" aria-label="{{ i.titulo }}{{ ', nota ' + i.nota + ' de 5' if i.nota and i.situacao == 'já vi' }}">
+{%- if i.capa -%}<img src="/capas/{{ i.capa }}" alt="" loading="lazy">
+{%- else -%}<span class="semcapa"><small>{{ i.formato or "filme" }}</small><b>{{ i.titulo }}</b></span>{%- endif -%}
+{%- if i.nota and i.situacao == "já vi" %}<span class="adesivo">★ {{ i.nota }}</span>{% endif -%}
+</button>{% if i.capa and cat.legenda %}<p class="etiqueta">{{ i.titulo }}</p>{% endif %}</li>
+{%- endmacro %}
+
+{#- Um álbum ou música: a capa de frente e o disco atrás; tocando, no aparelho -#}
+{% macro disco(i, site, cat, tocando) -%}
+{%- if tocando -%}
+<li class="toca"><button class="aparelho" style="{{ i | naEstante(site, cat.estante) }}" data-cena="c{{ i.id }}" aria-label="Tocando agora: {{ i.titulo }}"><span class="prato"><span class="vinil">{% if i.capa %}<img src="/capas/{{ i.capa }}" alt="">{% endif %}</span></span><span class="braco"></span><span class="botoes"></span></button><p class="etiqueta">{{ i.titulo }}{% if i.artista %} <small>· {{ i.artista }}</small>{% endif %}</p></li>
+{%- else -%}
+<li><button class="disco" style="{{ i | naEstante(site, cat.estante) }}" data-cena="c{{ i.id }}" aria-label="{{ i.titulo }}{{ ', de ' + i.artista if i.artista }}"><span class="vinil"></span><span class="luva" data-cortar>
+{%- if i.capa -%}<img src="/capas/{{ i.capa }}" alt="" loading="lazy">
+{%- else -%}<span class="semcapa"><b>{{ i.titulo }}</b>{% if i.artista %}<small>{{ i.artista }}</small>{% endif %}</span>{%- endif -%}
+</span></button>{% if i.capa and cat.legenda %}<p class="etiqueta">{{ i.titulo }}</p>{% endif %}</li>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Um jogo: a caixa com a faixa do aparelho; jogando, o cartucho no console -#}
+{% macro jogo(i, site, cat, jogando) -%}
+{%- if jogando -%}
+<li class="toca"><button class="console" style="{{ i | naEstante(site, cat.estante) }}" data-cena="c{{ i.id }}" aria-label="Jogando agora: {{ i.titulo }}"><span class="cartucho"><span class="rotulo">{% if i.capa %}<img src="/capas/{{ i.capa }}" alt="">{% else %}{{ i.titulo }}{% endif %}</span></span><span class="corpo"><i></i><i></i><b></b></span></button><p class="etiqueta">{{ i.titulo }}</p></li>
+{%- else -%}
+<li><button class="jogo" style="{{ i | naEstante(site, cat.estante) }}" data-cena="c{{ i.id }}" aria-label="{{ i.titulo }}{{ ', ' + i.plataforma if i.plataforma }}{{ ', nota ' + i.nota + ' de 5' if i.nota and i.situacao == 'zerei' }}"><span class="faixa">{{ i.plataforma or "Jogo" }}</span>
+{%- if i.capa -%}<img src="/capas/{{ i.capa }}" alt="" loading="lazy">
+{%- else -%}<span class="semcapa" data-cortar>{{ i.titulo }}</span>{%- endif -%}
+{%- if i.nota and i.situacao == "zerei" %}<span class="adesivo">★ {{ i.nota }}</span>{% endif -%}
+</button>{% if i.capa and cat.legenda %}<p class="etiqueta">{{ i.titulo }}</p>{% endif %}</li>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Uma receita: a ficha em pé, com a foto (ou a toalha xadrez), o nome e o tempo -#}
+{% macro receita(i, site, cat) -%}
+<li><button class="receita" style="{{ i | naEstante(site, cat.estante) }}" data-cena="c{{ i.id }}" aria-label="{{ i.titulo }}{{ ', nota ' + i.nota + ' de 5' if i.nota and i.situacao == 'já fiz' }}"><span class="foto">{% if i.capa %}<img src="/capas/{{ i.capa }}" alt="" loading="lazy">{% endif %}</span><b>{{ i.titulo }}</b>
+{%- if i.tempo or i.porcoes %}<small>{{ i.tempo }}{{ " · " if i.tempo and i.porcoes }}{{ i.porcoes }}</small>{% endif -%}
+{%- if i.nota and i.situacao == "já fiz" %}<span class="adesivo">★ {{ i.nota }}</span>{% endif -%}
+</button></li>
+{%- endmacro %}
+
+{#- O "Adicionar" de um nicho -#}
+{% macro vaga(link, onde) -%}
+<a class="vaga" href="{{ link }}"><b aria-hidden="true">+</b>Adicionar<span class="sr"> em {{ onde }}</span></a>
+{%- endmacro %}

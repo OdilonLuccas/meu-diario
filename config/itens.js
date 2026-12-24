@@ -69,6 +69,7 @@ export const ITENS = [
       ["favoritos", "Favoritos"],
       ["antes", "Ouvi antes"],
       ["playlists", "Playlists"],
+      ["estante", "Estante"],
     ],
     somar: [
       ["musicas?formato=m%C3%BAsica", "Música"],
@@ -88,6 +89,7 @@ export const ITENS = [
       ["quero", "Quero jogar"],
       ["zerados", "Zerei"],
       ["favoritos", "Favoritos"],
+      ["estante", "Estante"],
     ],
     somar: [
       ["jogos", "Adicionar jogo"],
@@ -104,6 +106,7 @@ export const ITENS = [
       ["fazer", "Quero fazer"],
       ["feitas", "Já fiz"],
       ["favoritos", "Favoritas"],
+      ["estante", "Prateleira"],
     ],
     somar: [["receitas", "Adicionar receita"]],
   },

@@ -1,5 +1,5 @@
 // Roda no navegador, dentro do painel: busca, prévia ao vivo e cuidados ao sair ou apagar.
-import { lombada } from "/painel/aparencia.js";
+import { lombada, naEstante } from "/painel/aparencia.js";
 import { diminui } from "/painel/imagem.js";
 
 for (const b of document.querySelectorAll("[data-apagar]"))
@@ -172,8 +172,20 @@ function iniciar() {
             ? el("span", "a", campo("autor").split(",")[0].trim().split(/\s+/).pop())
             : "",
         );
-        l.style.cssText = cores;
-        partes.push(el("div", "movel achada", el("ul", "fileira", el("li", "", l))));
+        l.style.cssText = naEstante(
+          {
+            id: campo("id") || "novo",
+            titulo,
+            autor: campo("autor"),
+            tom: comCapa ? f.tom?.value || f.dataset.tom : "",
+          },
+          { tema: f.dataset.tema },
+          f.dataset.estante || "madeira",
+        );
+        const estante = el("div", "prateleiras achada", el("section", "nicho", el("ul", "fileira", el("li", "", l))));
+        estante.dataset.tipo = "livros";
+        estante.dataset.estilo = f.dataset.estante || "madeira";
+        partes.push(estante);
       }
     } else {
       const formato = campo("formato"),

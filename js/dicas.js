@@ -5,7 +5,7 @@ const DICAS = [
   ["O que você apaga vai para a Lixeira e volta com um clique.", "apaguei-sem-querer"],
   ["Buscar acha qualquer coisa que você guardou.", "buscar"],
   ["A Retrospectiva junta o que aconteceu em cada mês.", "retrospectiva"],
-  ["Em Aparência você troca cores, letras e tamanho.", "aparência"],
+  ["Em Ajustes › Cores e letras você troca o tema, as cores e a letra.", "cores-e-letras"],
   ["A Sincronização deixa o diário igual em outro computador.", "sincronização-entre-computadores"],
   ["Esqueceu a senha? Um código chega no seu e-mail.", "perfis"],
   ["Na Discoteca, o som continua ao mudar de página.", "discoteca"],
@@ -121,7 +121,7 @@ if (
     '<a href=""></a><a class="dica-ajuste" href="/painel/aparencia#dicas" title="Escolher quando as dicas aparecem">Ajustar</a><button type="button" aria-label="Fechar as dicas por agora">×</button>';
   const link = caixa.querySelector("a");
   caixa.querySelector("button").addEventListener("click", () => {
-    sessionStorage.setItem(FECHADAS, "sim"); // só desta vez; para sempre é em Ajustes > Aparência
+    sessionStorage.setItem(FECHADAS, "sim"); // só desta vez; para sempre é em Ajustes > Cores e letras
     caixa.remove();
   });
   caixa.hidden = true;

@@ -14,10 +14,12 @@ import {
   marcasDe,
   padraoDoMenu,
   TAMANHOS_CAPA,
+  estilosDe,
+  DISCOS,
   TEXTOS,
   textoDosModelos,
 } from "../config/personalizar.js";
-import { erro, esc, gravarDados, lerDados } from "./comum.js";
+import { erro, esc, gravarDados, lerDados, trocaVisual } from "./comum.js";
 import { casca } from "./telas.js";
 import { TIPOS } from "./tipos.js";
 
@@ -63,6 +65,35 @@ const abas = (site, atual) =>
         `<a href="/painel/personalizar${i.tipo === "diario" ? "" : "?parte=" + i.tipo}"${i.tipo === atual ? ' aria-current="page"' : ""}>${ic(i.d)}<span>${esc(i.tipo === "diario" ? "Diário" : daCategoria(site, i.tipo).nome)}</span></a>`,
     )
     .join("")}</nav>`;
+// O estilo da estante: cada opção com um pedacinho da prateleira desenhado, na cor do estilo
+const ONDE_ESTANTE = {
+  livros: "Estante",
+  filmes: "Prateleiras",
+  musicas: "Estante",
+  jogos: "Estante",
+  receitas: "Prateleira",
+};
+const ABA_ESTANTE = {
+  livros: "estante",
+  filmes: "prateleiras",
+  musicas: "estante",
+  jogos: "estante",
+  receitas: "estante",
+};
+const estiloRadio = ([v, [nome, frase]], atual) =>
+  `<label class="estilo-estante"><input type="radio" name="estante" value="${v}"${atual === v ? " checked" : ""}><span class="mini-estante prateleiras" data-estilo="${v}" aria-hidden="true"><span><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i></span></span><span><b>${esc(nome)}</b><small>${esc(frase)}</small></span></label>`;
+// O estilo da estante: os feitos para esta parte primeiro, e a estante de verdade (com os itens da pessoa) por cima,
+// mudando na hora em que se escolhe
+const estilosDaEstante = (tipo, atual, nome) => {
+  const todos = estilosDe(tipo),
+    meus = todos.filter(([, e]) => e[2]),
+    outros = todos.filter(([, e]) => !e[2]),
+    url = ITENS.find((i) => i.tipo === tipo).url;
+  return `<fieldset class="estilos-estante" id="s-estante"><legend>Estilo da estante</legend><p class="dica">Vale para a aba ${ONDE_ESTANTE[tipo]}. Toque num estilo para ver como fica, com os seus itens.</p>
+<div class="previa-estante"><iframe src="/blog${url}?previa-estante=1&aba=${ABA_ESTANTE[tipo]}" title="Prévia da estante" loading="lazy" tabindex="-1"></iframe></div>
+<h3 class="grupo-estilos">Feitos para ${esc(nome)}</h3><div class="lista-estilos">${meus.map((e) => estiloRadio(e, atual)).join("")}</div>
+<h3 class="grupo-estilos">Outros estilos</h3><div class="lista-estilos">${outros.map((e) => estiloRadio(e, atual)).join("")}</div></fieldset>`;
+};
 const radios = (nome, legenda, opcoes, atual) =>
   `<fieldset><legend>${legenda}</legend>${Object.entries(opcoes)
     .map(
@@ -84,7 +115,7 @@ async function previa(site, tipo, d) {
   const li = (i) => {
     const sub = i.autor || i.artista || i.ano || "",
       notas = (i.nivel === "favorito" ? "♥ " : "") + (i.nota ? "★".repeat(Math.min(5, +i.nota || 0)) : "");
-    return `<li data-id="${esc(i.id)}"><span class="peca" style="${esc(lombada(i, site))}">${i.capa ? `<img src="/capas/${esc(i.capa)}" alt="">` : `<span class="semarte">${esc(i.titulo)}</span>`}</span>${notas.trim() ? `<p class="marcanivel">${esc(notas.trim())}</p>` : ""}<h3>${esc(i.titulo)}</h3><p>${esc(sub)}</p></li>`;
+    return `<li data-id="${esc(i.id)}"><span class="peca" style="${esc(lombada(i, site))}">${i.capa ? `<img src="/blog/capas/${esc(i.capa)}" alt="">` : `<span class="semarte feita" data-cortar><b>${esc(i.titulo)}</b>${sub && typeof sub === "string" ? `<small>${esc(sub)}</small>` : ""}</span>`}</span>${notas.trim() ? `<p class="marcanivel">${esc(notas.trim())}</p>` : ""}<h3>${esc(i.titulo)}</h3><p>${esc(sub)}</p></li>`;
   };
   return `<aside class="amostra-cat" aria-label="Prévia"><p class="rotulo">Prévia, com os seus itens</p><div class="acervo" data-tipo="${tipo}"><p class="amostra-secao" data-secao="${secao}">${esc(d.secoes[secao])}</p><ul class="grade">${itens.map(li).join("")}</ul></div>
 <script type="application/json" id="dados-cat">${JSON.stringify({ tipo, itens: dados, niveis }).replaceAll("<", "\\u003c")}</script></aside>`;
@@ -108,6 +139,8 @@ ${Object.entries(menu.secoes)
   .join("")}</div></fieldset>
 ${radios("ordem", "Em que ordem aparecem", c.ordens, d.ordem)}
 ${c.capas ? radios("capas", "Tamanho das capas", TAMANHOS_CAPA, d.capas) : ""}
+${c.estante ? estilosDaEstante(tipo, d.estante, d.nome) : ""}
+${tipo === "musicas" ? radios("discos", "Na estante de discos", DISCOS, d.discos) : ""}
 <fieldset><legend>O que mostrar</legend>${Object.entries(marcasDe(tipo))
     .map(
       ([k, [nome, frase]]) =>
@@ -135,6 +168,21 @@ if (caixa) {
   f.addEventListener("input", muda);
   muda();
 }
+// a prévia da estante: a própria página da parte, só com a estante, trocando o estilo na hora
+const quadro = f.querySelector(".previa-estante iframe");
+if (quadro) {
+  const aplicar = () => {
+    const doc = quadro.contentDocument;
+    if (!doc?.body) return;
+    for (const p of doc.querySelectorAll(".prateleiras")) p.dataset.estilo = f.elements.estante.value;
+    quadro.style.height = Math.min(560, (doc.querySelector(".prateleiras")?.getBoundingClientRect().height || 300) + 24) + "px";
+  };
+  quadro.addEventListener("load", () => {
+    aplicar();
+    new ResizeObserver(aplicar).observe(quadro.contentDocument.documentElement);
+  });
+  f.addEventListener("change", (e) => e.target.name === "estante" && aplicar());
+}
 </script>`;
 }
 
@@ -144,8 +192,9 @@ export async function paginaPersonalizar(q) {
     parte = Object.hasOwn(CATEGORIAS, q.get("parte") || "") ? q.get("parte") : "diario";
   const ok =
     q.get("ok") === "salvo" ? '<p class="aviso" role="status">Salvo. O diário já está com as suas escolhas.</p>' : "";
-  const topo = `<a class="voltar" href="/painel/ajustes">Voltar para os ajustes</a><h1>Personalizar</h1>${ok}
-<p>Escolhas para cada parte do diário. As cores e as letras de tudo ficam em <a href="/painel/aparencia">Aparência</a>.</p>
+  const topo = `<a class="voltar" href="/painel/ajustes">Voltar para os ajustes</a><h1>Cada parte do diário</h1>${ok}
+${trocaVisual("personalizar")}
+<p class="abertura-ajuste">Escolha a parte. Cada uma tem os próprios nomes, ordem, capas e estilo da estante.</p>
 ${abas(site, parte)}`;
   const segundoClique = `<script>
 // "Voltar ao padrão" pede um segundo clique
@@ -158,9 +207,9 @@ document.getElementById("padrao").addEventListener("click", (e) => {
 });
 </script>`;
   if (parte !== "diario")
-    return casca("Personalizar", topo + (await telaCategoria(site, parte)) + segundoClique, "ajustes");
+    return casca("Cada parte do diário", topo + (await telaCategoria(site, parte)) + segundoClique, "ajustes");
   return casca(
-    "Personalizar",
+    "Cada parte do diário",
     `${topo}
 <h2 class="sr">Diário</h2>
 <nav class="secoes" aria-label="Partes desta página"><a href="#s-folha">Folha e letra</a><a href="#s-escrever">Ao escrever</a><a href="#s-sentimentos">Sentimentos</a><a href="#s-aparece">Como aparece</a></nav>

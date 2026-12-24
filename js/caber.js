@@ -58,3 +58,34 @@ if (nav && "ResizeObserver" in window)
     if (m) document.documentElement.style.setProperty("--baixo", m.offsetHeight + "px");
     else document.documentElement.style.removeProperty("--baixo");
   }).observe(nav);
+
+// A fileira de abas de cada parte: quando não cabe, o "Organizar lista" fica só com o ícone (o nome aparece ao passar
+// o mouse), as pontas esmaecem para mostrar que há mais abas, e a roda do mouse rola a fileira para o lado.
+const sub = document.querySelector(".sub"),
+  abas = sub?.querySelector("nav");
+if (abas) {
+  const pontas = () => {
+    abas.classList.toggle("mais-esq", abas.scrollLeft > 2);
+    abas.classList.toggle("mais-dir", abas.scrollLeft + abas.clientWidth < abas.scrollWidth - 2);
+  };
+  const medir = () => {
+    sub.classList.remove("apertado");
+    if (abas.scrollWidth > abas.clientWidth + 1) sub.classList.add("apertado");
+    pontas();
+  };
+  abas.addEventListener("scroll", pontas, { passive: true });
+  abas.addEventListener(
+    "wheel",
+    (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || abas.scrollWidth <= abas.clientWidth) return;
+      abas.scrollLeft += e.deltaY;
+      e.preventDefault();
+    },
+    { passive: false },
+  );
+  if ("ResizeObserver" in window) new ResizeObserver(medir).observe(sub);
+  else addEventListener("resize", medir);
+  new MutationObserver(medir).observe(abas, { childList: true });
+  document.fonts?.ready.then(medir);
+  medir();
+}

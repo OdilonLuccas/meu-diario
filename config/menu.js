@@ -7,59 +7,196 @@ import { ITENS } from "./itens.js";
 export { ITENS };
 // Os ajustes, em grupos. Cada item: [endereço, nome, frase da página "Todos os ajustes", só do perfil principal?, só no
 // Linux? (true; "ou-android": Linux ou celular; "android": só no celular)]
+// Os ajustes, em grupos: [endereço, nome, o que faz, só no perfil principal, só no Linux/Android, palavras da busca]
 export const GRUPOS_AJUSTES = [
   [
-    "Conta e aparência",
+    "Visual do diário",
     [
-      ["perfil", "Meu perfil", "Nome, senha, e-mail de recuperação e sair sozinho."],
-      ["aparencia", "Aparência", "Cores, letras, desenho da página, topo do diário e o que aparece no menu."],
+      [
+        "aparencia",
+        "Cores e letras",
+        "O visual do diário inteiro: claro ou escuro, as cores, a letra, o topo e o menu.",
+        false,
+        false,
+        "aparência tema modo escuro claro noturno paleta cor fonte letra tamanho largura fundo animação topo foto menu dicas música datas especiais aniversário",
+      ],
       [
         "personalizar",
-        "Personalizar",
-        "O diário (papel, ideias, sentimentos) e cada parte: nomes, ordem, capas e o que mostrar.",
+        "Cada parte do diário",
+        "Biblioteca, Locadora, Discoteca e as outras: nomes, ordem, capas e o estilo da estante. E a folha do diário.",
+        false,
+        false,
+        "personalizar estante prateleira estilo capa ordem nome aba sentimentos humor ideias modelos hábitos papel folha redes sociais meta palavras",
       ],
-      ["comecar", "Primeiros passos", "As primeiras escolhas, passo a passo: nome, aparência, partes e dicas."],
+      [
+        "comecar",
+        "Primeiros passos",
+        "Refazer as primeiras escolhas, passo a passo.",
+        false,
+        false,
+        "começar início assistente",
+      ],
     ],
   ],
   [
-    "Meus dados",
+    "Lembretes e celular",
     [
-      ["semana", "Resumo da semana", "Dias escritos, como você se sentiu, estudos e o que terminou na semana."],
-      ["relatorio", "Relatório do mês", "Como foi o seu hábito no mês, comparado com o anterior."],
-      ["exportar", "Exportar para PDF", "Os textos de um período num arquivo para guardar ou imprimir."],
-      ["livro", "Livro do ano", "O ano inteiro num livrinho com capa, números, textos, fotos, livros e metas."],
-      ["pacote", "Levar o diário", "Nuvem, online ou arquivo trancado: as maneiras de ter o diário em outro lugar."],
+      [
+        "notificacoes",
+        "Lembretes, avisos e dicas",
+        "Ligue ou desligue cada lembrete, aviso e dica.",
+        false,
+        false,
+        "notificação alerta lembrar escrever aviso dica",
+      ],
+      [
+        "rotina",
+        "Minha rotina",
+        "Os dias e horários em que você estuda, usados nos lembretes e na agenda.",
+        false,
+        false,
+        "estudo horário dias semana plantão escala agenda",
+      ],
+      [
+        "celular",
+        "Celular e outros PCs",
+        "Abrir o diário de longe, pelo Tailscale.",
+        true,
+        true,
+        "telefone tailscale acesso remoto",
+      ],
+      [
+        "trava",
+        "Trancar o aplicativo",
+        "Pedir a digital ou o PIN do celular para abrir o diário.",
+        false,
+        "android",
+        "digital biometria pin bloqueio",
+      ],
     ],
   ],
   [
-    "Proteção",
+    "Segurança e cópias",
     [
-      ["copia", "Cópia de segurança", "As cópias de cada dia e o Voltar para esta."],
-      ["lixeira", "Lixeira", "O que foi apagado, para trazer de volta."],
-      ["sincronia", "Sincronização", "O diário igual em todos os computadores, pela nuvem.", true],
+      [
+        "perfil",
+        "Meu perfil e senha",
+        "Nome, senha, e-mail de recuperação e sair sozinho.",
+        false,
+        false,
+        "conta senha email sair",
+      ],
+      [
+        "copia",
+        "Cópia de segurança",
+        "As cópias de cada dia e o Voltar para esta.",
+        false,
+        false,
+        "backup restaurar voltar recuperar",
+      ],
+      ["lixeira", "Lixeira", "O que foi apagado, para trazer de volta.", false, false, "apagado excluído desfazer"],
+      [
+        "sincronia",
+        "Sincronização",
+        "O diário igual em todos os computadores, pela nuvem.",
+        true,
+        false,
+        "nuvem onedrive google drive outro computador",
+      ],
     ],
   ],
   [
-    "Avisos e acesso",
+    "Relatórios e exportar",
     [
-      ["notificacoes", "Lembretes, avisos e dicas", "Ligue ou desligue cada lembrete, aviso e dica."],
-      ["celular", "Celular e outros PCs", "Abrir o diário de longe, pelo Tailscale.", true, true],
-      ["trava", "Trancar o aplicativo", "Pedir a digital ou o PIN do celular para abrir o diário.", false, "android"],
+      [
+        "semana",
+        "Resumo da semana",
+        "Dias escritos, como você se sentiu, estudos e o que terminou.",
+        false,
+        false,
+        "semanal",
+      ],
+      [
+        "relatorio",
+        "Relatório do mês",
+        "Como foi o seu hábito no mês, comparado com o anterior.",
+        false,
+        false,
+        "mensal números",
+      ],
+      [
+        "livro",
+        "Livro do ano",
+        "O ano inteiro num livrinho com capa, textos, fotos, livros e metas.",
+        false,
+        false,
+        "retrospectiva",
+      ],
+      [
+        "exportar",
+        "Exportar para PDF",
+        "Os textos de um período num arquivo para guardar ou imprimir.",
+        false,
+        false,
+        "imprimir pdf",
+      ],
+      [
+        "pacote",
+        "Levar o diário",
+        "Nuvem, online ou arquivo trancado: o diário em outro lugar.",
+        false,
+        false,
+        "mudar computador arquivo online publicar",
+      ],
     ],
   ],
   [
-    "Sistema e ajuda",
+    "Ajuda",
     [
+      ["manual", "Manual", "Como usar cada parte do diário, com imagens.", false, false, "ajuda como usar"],
+      [
+        "novidades",
+        "Novidades",
+        "O que mudou em cada versão, com imagens e animações.",
+        false,
+        false,
+        "versão mudanças",
+      ],
       [
         "versoes",
         "Atualizações e versões",
-        "Procurar versões novas, sozinho ou quando você mandar, e qual versão usar.",
+        "Procurar versões novas e escolher qual versão usar.",
         true,
+        false,
+        "atualizar versão nova",
       ],
-      ["novidades", "Novidades", "O que mudou em cada versão, com imagens e animações."],
-      ["manual", "Manual", "Como usar cada parte do diário, com imagens."],
     ],
   ],
+];
+// Ajustes que ficam dentro de uma página: a busca dos Ajustes leva direto a eles. [nome, endereço, onde fica]
+export const ATALHOS_AJUSTES = [
+  ["Claro ou escuro", "aparencia#cores", "Cores e letras › Cores"],
+  ["Paleta de cores", "aparencia#cores", "Cores e letras › Cores"],
+  ["Datas especiais e aniversário", "aparencia#cores", "Cores e letras › Cores"],
+  ["Tipo e tamanho da letra", "aparencia#letras", "Cores e letras › Letras"],
+  ["Largura, cantos, fundo e animações", "aparencia#pagina", "Cores e letras › Página"],
+  ["Nome, frase e foto do topo", "aparencia#topo", "Cores e letras › Topo"],
+  ["Partes que aparecem no menu", "aparencia#partes", "Cores e letras › Menu e dicas"],
+  ["Dicas no canto da tela", "aparencia#partes", "Cores e letras › Menu e dicas"],
+  ["Estilo da estante da Biblioteca", "personalizar?parte=livros#s-estante", "Cada parte › Biblioteca"],
+  ["Estilo das prateleiras da Locadora", "personalizar?parte=filmes#s-estante", "Cada parte › Locadora"],
+  ["Estilo da estante de discos", "personalizar?parte=musicas#s-estante", "Cada parte › Discoteca"],
+  ["Estilo da estante do Fliperama", "personalizar?parte=jogos#s-estante", "Cada parte › Fliperama"],
+  ["Estilo da prateleira das Receitas", "personalizar?parte=receitas#s-estante", "Cada parte › Receitas"],
+  ["Nomes das partes e das abas", "personalizar?parte=livros", "Cada parte › escolha a parte"],
+  ["Ordem e tamanho das capas", "personalizar?parte=livros", "Cada parte › escolha a parte"],
+  ["Papel e letra da folha", "personalizar#s-folha", "Cada parte › Diário"],
+  ["Ideias e modelos de texto", "personalizar#s-escrever", "Cada parte › Diário"],
+  ["Lista de sentimentos", "personalizar#s-sentimentos", "Cada parte › Diário"],
+  ["Hábitos do dia", "personalizar#s-habitos", "Cada parte › Diário"],
+  ["Longe das redes sociais", "personalizar#s-redes", "Cada parte › Diário"],
+  ["Trocar a senha", "perfil", "Segurança e cópias › Meu perfil"],
+  ["Voltar uma cópia antiga", "copia", "Segurança e cópias › Cópia de segurança"],
 ];
 // Os grupos que valem para quem está usando (perfil principal ou não; Linux ou Windows), sem grupos vazios.
 export const gruposAjustes = () =>
@@ -134,5 +271,14 @@ ${
         .join("")}<a class="todos" href="${PAINEL}/ajustes">Todos os ajustes</a></div></details></div>`
     : ""
 }</div></header>
-${aqui ? `<div class="sub"><div class="largura"><nav aria-label="Dentro de ${nomeDe(aqui)}">${links(aqui).join("")}${edicao ? `<a class="organizar" href="${PAINEL}/${aqui.tipo}/lista">Organizar lista</a>` : ""}</nav>${somar}</div></div>` : ""}`;
+${
+  aqui
+    ? `<div class="sub"><div class="largura"><nav aria-label="Dentro de ${nomeDe(aqui)}">${links(aqui).join("")}</nav>${
+        // fora da fileira de abas (que rola para o lado), para nunca ficar cortado; em tela estreita, só o ícone
+        edicao
+          ? `<a class="organizar" href="${PAINEL}/${aqui.tipo}/lista" title="Organizar lista" aria-label="Organizar lista">${ic('<path d="M4 6h10M4 12h10M4 18h10M18 5v14M15.5 16.5 18 19l2.5-2.5M15.5 7.5 18 5l2.5 2.5"/>')}<span>Organizar lista</span></a>`
+          : ""
+      }${somar}</div></div>`
+    : ""
+}`;
 }

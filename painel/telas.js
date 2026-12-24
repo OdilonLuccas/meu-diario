@@ -1,6 +1,6 @@
 // As telas do painel: a moldura, os formulários de adicionar e editar e a lista de organizar.
 import { estilo, scriptDoHorario } from "../config/aparencia.js";
-import { cssDoDiario } from "../config/personalizar.js";
+import { cssDoDiario, daCategoria } from "../config/personalizar.js";
 import { ICONE } from "../config/icone.js";
 import { menu } from "../config/menu.js";
 import { agora, erro, esc, lerDados } from "./comum.js";
@@ -101,7 +101,7 @@ export async function pagina(tipo, q) {
   return casca(
     nome,
     `${voltar(t)}<h1>${nome}</h1>
-<div class="editor"><form class="ficha" id="editor" data-tipo="${tipo}" data-tema="${esc(site.tema)}" data-capa="${v.capa ? `/blog/capas/${esc(v.capa)}` : ""}" data-tom="${esc(v.tom)}" method="post" action="/painel/${tipo}"><input type="hidden" name="id" value="${esc(edita?.id)}">
+<div class="editor"><form class="ficha" id="editor" data-tipo="${tipo}" data-tema="${esc(site.tema)}" data-estante="${tipo === "livros" ? esc(daCategoria(site, "livros").estante) : ""}" data-capa="${v.capa ? `/blog/capas/${esc(v.capa)}` : ""}" data-tom="${esc(v.tom)}" method="post" action="/painel/${tipo}"><input type="hidden" name="id" value="${esc(edita?.id)}">
 ${campos}
 ${capa ? `${["novaCapa", "tom", "previa", "ref", "capaPropria", "anoDisco", "genero"].map((n) => `<input type="hidden" name="${n}">`).join("")}<fieldset><legend>Usar uma imagem minha como capa</legend><input type="file" id="arquivo" accept="image/*" aria-label="Imagem da capa">${v.capa ? '<label class="marca"><input type="checkbox" name="semCapa" value="sim">Tirar a capa atual</label>' : ""}</fieldset>` : ""}
 <div class="acoes"><button>Salvar</button><a href="${t.ver}${edita && tipo !== "diario" ? "#c" + esc(edita.id) : ""}">Cancelar</a></div></form>

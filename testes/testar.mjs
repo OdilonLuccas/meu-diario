@@ -183,6 +183,46 @@ try {
     assert.match(h, /Frase de teste/);
   });
 
+  console.log("\nEstantes");
+  await teste("estilo da estante: escolhido em Personalizar, vale em cada parte", async () => {
+    const base = { ordem: "recentes", capas: "medias", legenda: "sim", notas: "sim" };
+    assert.match(await pagina("/blog/biblioteca/"), /class="prateleiras" data-estilo="sebo" data-tipo="livros"/);
+    assert.match(await pagina("/blog/locadora/"), /class="prateleiras" data-estilo="cinema" data-tipo="filmes"/);
+    // Fliperama e Receitas também têm estante, com o próprio estilo
+    const f = await pagina("/blog/fliperama/");
+    assert.match(f, /data-estilo="gamer" data-tipo="jogos"/);
+    assert.match(f, /<section id="estante"/);
+    assert.match(await pagina("/blog/receitas/"), /data-estilo="vovo" data-tipo="receitas"/);
+    await enviar("/painel/personalizar", { parte: "livros", ...base, estante: "noite" });
+    await enviar("/painel/personalizar", { parte: "musicas", ...base, estante: "moderna", discos: "cd" });
+    await enviar("/painel/personalizar", { parte: "receitas", ...base, estante: "classica" });
+    await enviar("/painel/personalizar", { parte: "filmes", ...base, estante: "lua" }, 400);
+    // os estilos feitos para uma parte não valem nas outras
+    await enviar("/painel/personalizar", { parte: "filmes", ...base, estante: "vovo" }, 400);
+    await enviar("/painel/personalizar", { parte: "jogos", ...base, estante: "pixel" });
+    await espera(async () => assert.match(await pagina("/blog/biblioteca/"), /data-estilo="noite"/));
+    const d = await espera(async () => {
+      const h = await pagina("/blog/discoteca/");
+      assert.match(h, /data-estilo="moderna" data-tipo="musicas" data-discos="cd"/);
+      return h;
+    });
+    assert.match(d, /<section id="estante"/);
+    // com algo em "Ouvindo agora", o primeiro vai para o aparelho (toca-discos ou de CD)
+    if (/class="disco"|class="aparelho"/.test(d)) assert.match(d, /class="aparelho"[^>]*data-cena="c/);
+    assert.match(await pagina("/painel/personalizar?parte=musicas"), /name="estante" value="moderna" checked/);
+    // de volta ao padrão, para os outros testes
+    await enviar("/painel/personalizar", { parte: "livros", padrao: "sim" });
+    await enviar("/painel/personalizar", { parte: "musicas", padrao: "sim" });
+    await espera(async () => assert.match(await pagina("/blog/receitas/"), /data-estilo="classica"/));
+    await enviar("/painel/personalizar", { parte: "receitas", padrao: "sim" });
+    await espera(async () => assert.match(await pagina("/blog/fliperama/"), /data-estilo="pixel" data-tipo="jogos"/));
+    assert.match(
+      await pagina("/painel/personalizar?parte=jogos"),
+      /Feitos para[\s\S]*value="gamer"[\s\S]*Outros estilos/,
+    );
+    await enviar("/painel/personalizar", { parte: "jogos", padrao: "sim" });
+  });
+
   console.log("\nEstudos");
   await teste("anotar estudo cria as revisões", async () => {
     const m = dados("estudos").find((i) => i.formato === "matéria");

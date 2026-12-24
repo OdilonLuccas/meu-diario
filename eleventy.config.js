@@ -1,6 +1,6 @@
 import { ondeFica, soAqui } from "./config/diario.js";
 import { HtmlBasePlugin } from "@11ty/eleventy";
-import { epocaDe, estilo, lombada, scriptDoHorario } from "./config/aparencia.js";
+import { epocaDe, estilo, lombada, naEstante, scriptDoHorario } from "./config/aparencia.js";
 import { ICONE } from "./config/icone.js";
 import { CABECA_APP } from "./painel/app.js";
 import { menu } from "./config/menu.js";
@@ -207,6 +207,7 @@ export default function (cfg) {
   );
   cfg.addFilter("arquivo", (p) => p.split("/").pop());
   cfg.addFilter("lombada", lombada);
+  cfg.addFilter("naEstante", naEstante);
   cfg.addFilter("sobrenome", (a) => a.split(",")[0].trim().split(/\s+/).pop());
   cfg.addFilter("estrelas", (n) => "★".repeat(+n) + "☆".repeat(5 - n));
   cfg.addFilter("dataISO", (d) => d.toISOString().slice(0, 10));

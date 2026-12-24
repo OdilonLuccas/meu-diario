@@ -25,7 +25,17 @@ const espera = (t) => new Promise((r) => setTimeout(r, t));
 async function paginas() {
   if (pedidas.length) return pedidas;
   const vistas = new Set(),
-    fila = ["/blog/", "/painel/ajustes", "/painel/diario"];
+    // as estantes só aparecem na própria aba: entram pelo endereço com # da aba
+    fila = [
+      "/blog/",
+      "/painel/ajustes",
+      "/painel/diario",
+      "/blog/biblioteca/#estante",
+      "/blog/locadora/#prateleiras",
+      "/blog/discoteca/#estante",
+      "/blog/fliperama/#estante",
+      "/blog/receitas/#estante",
+    ];
   while (fila.length && vistas.size < 120) {
     const p = fila.shift();
     if (vistas.has(p)) continue;

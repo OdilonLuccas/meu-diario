@@ -51,3 +51,15 @@ export async function lerCorpo(req, limite = 2e6) {
   }
   return new URLSearchParams(Buffer.concat(partes).toString("utf8"));
 }
+
+// As duas páginas do visual (Cores e letras, Cada parte do diário), com a troca entre elas no topo
+export const trocaVisual = (aqui) =>
+  `<nav class="troca-visual" aria-label="Visual do diário">${[
+    ["aparencia", "Cores e letras", "O diário inteiro: tema, cores, letra, topo e menu"],
+    ["personalizar", "Cada parte do diário", "Nomes, ordem, capas e estilo da estante de cada parte"],
+  ]
+    .map(
+      ([u, n, f]) =>
+        `<a href="/painel/${u}"${u === aqui ? ' aria-current="page"' : ""}><b>${n}</b><small>${f}</small></a>`,
+    )
+    .join("")}</nav>`;

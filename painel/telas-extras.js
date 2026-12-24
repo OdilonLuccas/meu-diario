@@ -13,7 +13,7 @@ import * as github from "./github-versoes.js";
 import { htmlNovidade } from "../config/novidades.js";
 import { botoesNuvem } from "./telas-entrada.js";
 import { casca } from "./telas.js";
-import { gruposAjustes } from "../config/menu.js";
+import { ATALHOS_AJUSTES, gruposAjustes } from "../config/menu.js";
 
 const ONDE = {
   diario: "Diário",
@@ -183,43 +183,88 @@ const ICONES_AJUSTES = {
   novidades:
     "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z",
   manual: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13v2",
+  rotina: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+};
+// a cor de cada grupo (o fundo do ícone)
+const TONS_AJUSTES = ["#7c5cff", "#e8890c", "#119c6b", "#2f7de1", "#64748b"];
+const RAPIDOS = {
+  aparencia: "Tema, cores e letra do diário inteiro.",
+  personalizar: "Nomes, capas e estantes de cada parte.",
+  notificacoes: "Ligue ou desligue cada um.",
+  copia: "Guardar e voltar o diário.",
 };
 export function paginaAjustes() {
+  const grupos = gruposAjustes(),
+    icone = (u) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES_AJUSTES[u] || "M5 12h14"}"/></svg>`,
+    seta = '<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+    tons = new Map();
+  grupos.forEach(([, itens], g) => itens.forEach(([u]) => tons.set(u, TONS_AJUSTES[g % TONS_AJUSTES.length])));
+  const todos = grupos.flatMap(([, itens]) => itens),
+    rapidos = Object.keys(RAPIDOS)
+      .map((u) => todos.find((i) => i[0] === u))
+      .filter(Boolean);
   return casca(
     "Ajustes",
-    `<h1>Ajustes</h1><p class="abertura-ajuste">Tudo o que dá para mudar no diário, em grupos.</p>
-<label class="procurar-ajuste"><span class="sr">Procurar um ajuste</span><input type="search" id="procurar-ajuste" placeholder="Procurar um ajuste: cor, senha, cópia, celular…" autocomplete="off"></label>
-<p class="nada" id="sem-ajuste" hidden>Nenhum ajuste com esse nome. Tente outra palavra.</p>
-${gruposAjustes()
-  .map(
-    ([g, itens]) =>
-      `<section class="grupo-ajustes"><h2>${esc(g)}</h2><ul>${itens
-        .map(
-          ([u, n, frase]) =>
-            `<li><a href="/painel/${u}"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ICONES_AJUSTES[u] || "M5 12h14"}"/></svg></i><b>${esc(n)}</b><span>${esc(frase)}</span></a></li>`,
-        )
-        .join("")}</ul></section>`,
-  )
-  .join("")}
+    `<div class="pagina-ajustes">
+<header class="ajustes-topo"><h1>Ajustes</h1><p>Tudo o que dá para mudar no diário. Procure pelo nome ou escolha abaixo.</p>
+<label class="procurar-ajuste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="sr">Procurar um ajuste</span><input type="search" id="procurar-ajuste" placeholder="Procurar: estante, tema escuro, senha, cópia…" autocomplete="off"></label></header>
+<section class="ajustes-rapidos" aria-label="Os mais usados">${rapidos
+      .map(
+        ([u, n]) =>
+          `<a href="/painel/${u}" style="--tom:${tons.get(u)}"><i>${icone(u)}</i><b>${esc(n)}</b><small>${esc(RAPIDOS[u])}</small></a>`,
+      )
+      .join("")}</section>
+<section class="achados" id="achados" hidden aria-live="polite"><h2>Direto ao ponto</h2><ul>${ATALHOS_AJUSTES.map(
+      ([n, u, onde]) => `<li hidden><a href="/painel/${u}"><b>${esc(n)}</b><small>${esc(onde)}</small>${seta}</a></li>`,
+    ).join("")}</ul></section>
+<p class="nada" id="sem-ajuste" hidden>Nenhum ajuste com esse nome. Tente outra palavra, como “cor” ou “cópia”.</p>
+<div class="grupos-ajustes">${grupos
+      .map(
+        ([g, itens], k) =>
+          `<section class="grupo-ajustes" style="--tom:${TONS_AJUSTES[k % TONS_AJUSTES.length]}"><h2>${esc(g)}</h2><ul>${itens
+            .map(
+              ([u, n, frase, , , palavras]) =>
+                `<li data-palavras="${esc(palavras || "")}"><a href="/painel/${u}"><i>${icone(u)}</i><span><b>${esc(n)}</b><small>${esc(frase)}</small></span>${seta}</a></li>`,
+            )
+            .join("")}</ul></section>`,
+      )
+      .join("")}</div></div>
 <script>
 {
   const campo = document.getElementById("procurar-ajuste"),
     sem = document.getElementById("sem-ajuste"),
+    achados = document.getElementById("achados"),
+    rapidos = document.querySelector(".ajustes-rapidos"),
     simples = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  campo.addEventListener("input", () => {
-    const q = simples(campo.value.trim());
-    let algum = false;
+  const filtrar = () => {
+    const palavras = simples(campo.value.trim()).split(/\s+/).filter(Boolean),
+      vale = (t) => palavras.every((p) => t.includes(p));
+    let algum = false,
+      atalhos = 0;
     for (const g of document.querySelectorAll(".grupo-ajustes")) {
       let tem = false;
       for (const li of g.querySelectorAll("li")) {
-        const vale = !q || simples(li.textContent).includes(q);
-        li.hidden = !vale;
-        tem ||= vale;
+        const sim = !palavras.length || vale(simples(li.textContent + " " + li.dataset.palavras));
+        li.hidden = !sim;
+        tem ||= sim;
       }
       g.hidden = !tem;
       algum ||= tem;
     }
-    sem.hidden = algum;
+    for (const li of achados.querySelectorAll("li")) {
+      li.hidden = !palavras.length || atalhos >= 6 || !vale(simples(li.textContent));
+      if (!li.hidden) atalhos++;
+    }
+    achados.hidden = !atalhos;
+    rapidos.hidden = palavras.length > 0;
+    sem.hidden = algum || atalhos > 0;
+  };
+  campo.addEventListener("input", filtrar);
+  // Enter abre o primeiro resultado
+  campo.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const primeiro = document.querySelector(".achados li:not([hidden]) a, .grupo-ajustes li:not([hidden]) a");
+    if (primeiro && campo.value.trim()) location.href = primeiro.href;
   });
 }
 </script>`,

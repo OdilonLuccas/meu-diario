@@ -2,6 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+// a prévia da estante em Personalizar: só a estante, já na aba dela
+if (self !== top && /[?&]previa-estante=1/.test(location.search)) {
+  document.documentElement.classList.add("so-estante");
+  document.documentElement.dataset.aba = new URLSearchParams(location.search).get("aba") || "";
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if title %}{{ title }} · {% endif %}{{ site.titulo }}</title>
 <meta name="description" content="{{ description or site.descricao }}">

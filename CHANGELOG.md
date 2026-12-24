@@ -4,6 +4,35 @@ A versão principal tem o número puro (0.12); o instalador do Windows, de teste
 celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+## 0.23 (24/12/2026)
+
+- **Estantes novas, bem mais bonitas:** a Biblioteca, a Locadora e a Discoteca viraram um móvel de verdade, com um
+  nicho para cada lista, luz suave vinda de cima, tábuas com espessura e veio de madeira, plaquinhas com o nome e um
+  enfeite desenhado em cada nicho (planta, globo, pilha de livros, pipoca, claquete, caixa de som...).
+- **Estante no Fliperama e prateleira nas Receitas:** jogos em caixas com a faixa do videogame e o que está jogando com
+  o cartucho num console; receitas de pé como fichas, numa parede de azulejo com potes de tempero.
+- **Estantes exclusivas:** dois estilos feitos só para cada parte, já como padrão: Sebo de esquina e Nórdica
+  (Biblioteca), Cinema de rua e Locadora anos 90 (Locadora), Loja de discos e Sala anos 70 (Discoteca), Quarto gamer e
+  Pixel (Fliperama), Cozinha da vó e Cafeteria (Receitas). E mais **9 estilos** que servem para qualquer parte:
+  madeira clara, madeira escura, biblioteca antiga, branca e moderna, colorida, tijolo e ferro, cozinha, vitrine
+  iluminada e neon.
+- **Prévia de verdade:** ao escolher o estilo, a estante aparece com os seus itens e muda na hora.
+- **Ajustes refeitos:** os quatro mais usados em destaque, cinco grupos claros e uma busca que leva direto ao ajuste
+  (“estante”, “tema escuro”, “senha”). **Aparência** virou **Cores e letras** e **Personalizar** virou **Cada parte do
+  diário**, com uma troca entre as duas no alto.
+- **Abas que cabem:** o “Organizar lista” saiu da fileira de abas e vira um ícone quando falta espaço; a fileira esmaece
+  nas pontas quando há mais abas e rola com a roda do mouse.
+- **Corrigido:** a prévia de Personalizar não mostrava as capas.
+- **Nicho de Favoritos** em todas as estantes, com tudo de frente.
+- **Livros de verdade:** as lombadas ganharam cores de livro (vinho, azul-marinho, verde, mostarda...), letras e
+  detalhes dourados variados; livro de frente mostra o bloco das folhas.
+- **Locadora:** caixinhas de DVD com a nota num adesivo e o nome numa etiqueta presa na tábua.
+- **Discoteca:** estante de discos nova, com as capas de frente, o disco atrás (sai um pouco ao passar o mouse) e o que
+  está ouvindo girando num toca-discos. Em Personalizar dá para trocar por CDs.
+- **Capas que faltam:** nas listas, quem não tem capa ganha uma desenhada: livro com moldura fina e o autor, cartaz de
+  filme e jogo, ficha de receita com toalha xadrez.
+- O diário de exemplo ganhou álbuns, jogos e receitas.
+
 ## 0.22 (24/12/2026)
 
 - **Cabe em qualquer tela:** com letra grande no celular (até 200%), em celulares pequenos e em notebooks com escala de

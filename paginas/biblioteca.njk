@@ -6,6 +6,7 @@ description: Os livros que li, o que achei deles e os que ainda quero ler.
 larga: true
 ---
 {% from "pecas.njk" import obra, cartazes, vazio %}
+{% from "estante.njk" import estante, nicho, vaga, livro %}
 {% set cat = site | daCategoria("livros") -%}
 {% set todos = livros | ordenar("livros", site) -%}
 {% set lendo = todos | situacao("lendo") -%}
@@ -48,28 +49,20 @@ larga: true
 {%- endif %}
 {# Em "Lendo agora", os livros ficam de frente até chegar a este número; daí em diante, todos de lado. #}
 {%- set deFrente = 3 -%}
-<section id="estante" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.estante }}</h2></div><div class="movel">
-{% for p in [[cat.secoes.lendo,lendo,"lendo"],[cat.secoes.quero,quero,"quero ler"],[cat.secoes.lidos,lidos,"lido"]] -%}
-  <section><h3 class="placa">{{ p[0] }} <small>{{ p[1].length }}{{ " livro" if p[1].length == 1 else " livros" }}</small></h3><ul class="fileira">
-  {%- for i in p[1] -%}
-    <li>
-    {%- if p[2] == "lendo" and lendo.length < deFrente -%}
-      <button class="exposto" style="{{ i | lombada(site) }}" data-cena="c{{ i.id }}" aria-label="{{ i.titulo }}">
-      {%- if i.capa -%}
-        <img src="/capas/{{ i.capa }}" alt="">
-      {%- else -%}
-        <span class="semarte">{{ i.titulo }}</span>
-      {%- endif -%}
-      </button>
-    {%- else -%}
-      <button class="lombada" style="{{ i | lombada(site) }}" data-cena="c{{ i.id }}"><span class="t">{{ i.titulo }}</span>{% if i.autor and i.titulo.length <= 26 %} <span class="a">{{ i.autor | sobrenome }}</span>{% endif %}</button>
-    {%- endif -%}
-    </li>
-  {%- endfor %}
-  {% if previa and p[1].length < (2 if p[2] == "lendo" and lendo.length < deFrente else 6) -%}
-    <li><a class="vaga" href="{{ PAINEL }}/livros?situacao={{ p[2] | urlencode }}"><b aria-hidden="true">+</b>Adicionar<span class="sr"> em {{ p[0] }}</span></a></li>
-  {%- endif -%}
-  </ul></section>
+<section id="estante" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.estante }}</h2></div>
+{%- call estante(cat, "livros") -%}
+{%- for p in [[cat.secoes.lendo,lendo,"lendo"],[cat.secoes.quero,quero,"quero ler"],[cat.secoes.lidos,lidos,"lido"]] -%}
+  {%- set frente = p[2] == "lendo" and lendo.length < deFrente -%}
+  {%- set aqui = vaga(PAINEL + "/livros?situacao=" + (p[2] | urlencode), p[0]) if previa and p[1].length < (2 if frente else 6) else "" -%}
+  {%- call nicho(p[0], p[1].length, "livro", "livros", "livros", loop.index0, aqui, "de-frente" if frente else "") -%}
+    {%- for i in p[1] %}{{ livro(i, site, cat, frente) }}{% endfor -%}
+  {%- endcall -%}
 {%- endfor -%}
-</div></section>
+{%- if favoritos.length -%}
+  {%- call nicho(cat.secoes.favoritos, favoritos.length, "livro", "livros", "livros", 3, "", "favoritos de-frente") -%}
+    {%- for i in favoritos %}{{ livro(i, site, cat, true) }}{% endfor -%}
+  {%- endcall -%}
+{%- endif -%}
+{%- endcall -%}
+</section>
 </div>

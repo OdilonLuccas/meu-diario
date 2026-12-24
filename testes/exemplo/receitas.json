@@ -1,0 +1,50 @@
+[
+  {
+    "id": "exemplo-receita-1",
+    "titulo": "Bolo de cenoura com chocolate",
+    "situacao": "quero fazer",
+    "tempo": "50 min",
+    "porcoes": "10 fatias",
+    "nota": "",
+    "nivel": "",
+    "ingredientes": "",
+    "preparo": "",
+    "opiniao": ""
+  },
+  {
+    "id": "exemplo-receita-2",
+    "titulo": "Moqueca de peixe",
+    "situacao": "quero fazer",
+    "tempo": "1 h",
+    "porcoes": "4 porções",
+    "nota": "",
+    "nivel": "",
+    "ingredientes": "",
+    "preparo": "",
+    "opiniao": ""
+  },
+  {
+    "id": "exemplo-receita-3",
+    "titulo": "Pão de queijo",
+    "situacao": "já fiz",
+    "tempo": "40 min",
+    "porcoes": "30 unidades",
+    "nota": "5",
+    "nivel": "favorito",
+    "ingredientes": "",
+    "preparo": "",
+    "opiniao": ""
+  },
+  {
+    "id": "exemplo-receita-4",
+    "titulo": "Cuscuz nordestino",
+    "situacao": "já fiz",
+    "tempo": "20 min",
+    "porcoes": "2 porções",
+    "nota": "4",
+    "nivel": "",
+    "ingredientes": "",
+    "preparo": "",
+    "opiniao": ""
+  }
+]
