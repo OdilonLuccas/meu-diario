@@ -34,11 +34,14 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 - **Busca, lixeira e cópia de todo dia:** achar, restaurar e voltar o diário para como estava num dos últimos 7 dias.
 - **Perfis:** cada pessoa da casa com o próprio diário e senha, com "esqueci a senha" por e-mail e "sair sozinho".
 - **Aplicativo:** abre numa janela própria no Linux e no Windows (instalador .exe). No **Android**, um aplicativo (.apk)
-  guarda o diário no próprio celular, funciona sem internet e se atualiza pela nuvem.
+  guarda o diário no próprio celular, funciona sem internet, tem o menu embaixo e se atualiza sozinho.
 - **Sincronização (opcional):** o diário igual em vários computadores e no celular pelo OneDrive, Google Drive ou Dropbox, trancado
   com a sua senha (AES-256).
 - **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
 - **Exportar para PDF**, **atualizações** (automáticas, perguntando ou manuais) e escolha da versão no Windows.
+- **Atualizar pelo próprio aplicativo:** o celular e o Windows acham a versão nova aqui no GitHub, conferem a assinatura
+  e instalam. Depois de atualizar, a janela de **Novidades** mostra o que mudou, com imagens e animações curtas.
+- **Começo leve:** ao criar o diário, só o nome e as cores. Cada parte pergunta o que precisa na primeira visita.
 - **Celular pelo navegador (opcional):** acesso com senha, por um caminho privado do [Tailscale](https://tailscale.com).
 - **Aparência e Personalizar:** paletas (ou a sua, com 3 cores), letras, tamanhos, claro e escuro (ou pelo horário),
   foto no topo, enfeites em datas especiais, modo leitura; papel e letra dos textos, ideias para
