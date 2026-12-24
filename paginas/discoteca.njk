@@ -25,6 +25,8 @@ larga: true
   <div class="dados"><p class="linha">{{ [("Artista" if art else ("Podcast" if pod else ("Álbum" if m.formato == "CD" else "Música"))), m.ano if not pod, m.genero] | juntar }}</p>
   <h2>{{ m.titulo }}</h2>{% if m.artista and not art %}<p class="quem">{{ m.artista }}</p>{% endif %}
   {% if m.porque %}<p class="motivo solto">{{ m.porque }}</p>{% endif %}
+  {% if m.trecho %}<blockquote class="trecho solto">{{ m.trecho }}</blockquote>{% endif %}
+  {% if m.playlists %}<p class="onde-ver">{% for pl in m.playlists | virgulas %}<a href="#playlists" data-vai="playlists">🎧 {{ pl }}</a>{% endfor %}</p>{% endif %}
   {{ escolha(m, "musicas", "nivel", niveis, m.nivel, "Quanto estou gostando", previa) }}
   <div class="comandos">
   {%- if m.previa and not lista.length and not art and not pod -%}
@@ -130,6 +132,16 @@ larga: true
     </section>
   {%- endif -%}
 {% endfor %}
+{% set listas = todos | playlists -%}
+<section id="playlists" data-vista="{{ '' if listas.length else 'so' }}"{% if not listas.length %} hidden{% endif %}><div class="topico"><h2>{{ cat.secoes.playlists or "Minhas playlists" }}</h2></div>
+{%- if listas.length -%}
+  {% for pl in listas -%}
+    <h3 class="com-quem">🎧 {{ pl.nome }} <small>({{ pl.itens.length }})</small></h3>{{ grade(pl.itens, previa, site, humores, niveis, true) }}
+  {%- endfor -%}
+{%- else -%}
+  <p class="nada">Em Editar, escreva em quais playlists a música entra (por exemplo: Treino, Estudar), e as playlists aparecem aqui.</p>
+{%- endif -%}
+</section>
 </div>
 <div class="player" id="player" role="region" aria-label="Player"{% if previa %} data-grava="{{ PAINEL }}"{% endif %} hidden><img alt="" id="p-capa"><div class="oque"><strong id="p-nome"></strong><span id="p-quem"></span></div>
 <div class="controles"><button id="p-antes" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg></button><button id="p-volta15" class="salto" aria-label="Voltar 15 segundos">−15</button><button id="p-toca" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="toca" d="M8 4.5v15L20 12z"/></svg></button><button id="p-mais30" class="salto" aria-label="Avançar 30 segundos">+30</button><button id="p-depois" aria-label="Próxima"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg></button></div>

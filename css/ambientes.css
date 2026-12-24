@@ -801,3 +801,346 @@ a.ideia strong {
 a.ideia span {
   color: var(--suave);
 }
+
+/* Receitas: a foto do prato fica quadrada */
+.arte.prato {
+  max-width: 17rem;
+}
+.arte.prato .frente,
+.arte.prato .semarte {
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: grid;
+}
+.receita {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+.receita section {
+  margin: 0;
+}
+.receita h3 {
+  margin: 0 0 0.4rem;
+}
+.receita ul,
+.receita ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.receita li {
+  margin: 0.2rem 0;
+}
+@media (max-width: 44rem) {
+  .receita {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Biblioteca: a página em que parei e as frases marcadas */
+.ponto.leitura progress {
+  width: 100%;
+  max-width: 22rem;
+  height: 0.5rem;
+  accent-color: var(--destaque, currentColor);
+}
+.ponto.leitura form {
+  align-items: center;
+}
+.ponto.leitura input {
+  width: 6rem;
+  margin-left: 0.4rem;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #fff5;
+  border-radius: 8px;
+  background: #0004;
+}
+.frases blockquote {
+  margin: 0.6rem 0;
+  padding-left: 0.9rem;
+  border-left: 3px solid currentColor;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+/* Estudos */
+.painel-estudos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 3rem;
+  align-items: start;
+}
+.contagem .faltam {
+  margin: 0;
+  font:
+    700 1.1rem/1 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.contagem .faltam b {
+  font-size: 4.5rem;
+  margin-right: 0.4rem;
+}
+.contagem h2 {
+  margin: 0.4rem 0 0.2rem;
+}
+.semana-total {
+  margin-top: 1.5rem;
+}
+.semana-barras {
+  display: flex;
+  gap: 0.4rem;
+  align-items: end;
+  height: 6rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 22rem;
+}
+.semana-barras li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  text-align: center;
+}
+.semana-barras span {
+  display: block;
+  height: calc(var(--p, 0) * 0.048rem);
+  min-height: 3px;
+  border-radius: 4px 4px 0 0;
+  background: currentColor;
+  opacity: 0.75;
+}
+.semana-barras small {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+.relogio {
+  padding: 1.5rem;
+  border-radius: 14px;
+  background: #0003;
+}
+.relogio h2 {
+  margin-top: 0;
+}
+.sessao {
+  display: grid;
+  gap: 0.8rem;
+}
+.sessao label {
+  display: grid;
+  gap: 0.25rem;
+}
+.sessao select,
+.sessao input {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #fff4;
+  background: #0004;
+  color: inherit;
+}
+.bloco {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+}
+.bloco .tempo {
+  font:
+    700 3.4rem/1 Bricolage,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.botoes-bloco,
+.bloco .comandos {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.botoes-bloco button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+}
+.anotar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.anotar legend {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.anotar label {
+  width: 6.5rem;
+}
+.acervo.estudos ul.materias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.materia {
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  background: var(--papel, #fff1);
+}
+.materia h3 {
+  margin: 0 0 0.4rem;
+}
+.numeros-materia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0 0 0.5rem;
+}
+.materia progress {
+  width: 100%;
+  height: 0.45rem;
+}
+.materia .dica,
+.materia p {
+  margin: 0.25rem 0;
+}
+.assuntos {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+.revisoes,
+.provas {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+.revisoes li,
+.provas li {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--papel, #fff1);
+}
+.revisoes form {
+  margin: 0;
+}
+.provas li {
+  justify-content: start;
+}
+.provas .dias {
+  display: grid;
+  min-width: 3.5rem;
+  text-align: center;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.provas .dias small {
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+.provas .passou {
+  opacity: 0.6;
+}
+@media (max-width: 52rem) {
+  .painel-estudos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+.lista-importar {
+  columns: 2 18rem;
+  padding: 0;
+  list-style: none;
+}
+.lista-importar small {
+  opacity: 0.7;
+}
+/* Locadora: onde assistir, ver junto e episódio novo */
+.onde-ver {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+}
+.onde-ver span {
+  padding: 0.2rem 0.7rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 0.9rem;
+}
+.selo-novo {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 99px;
+  background: #e9573f;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.peca .selo-novo.canto {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  margin: 0;
+}
+.com-quem {
+  margin: 1.25rem 0 0.5rem;
+}
+.peca:has(.selo-novo) {
+  position: relative;
+}
+/* Metas: o gráfico de como andou */
+.grafico-meta {
+  margin: 0.9rem 0 0.4rem;
+  max-width: 26rem;
+}
+.grafico-meta svg {
+  display: block;
+  width: 100%;
+  height: 4.5rem;
+}
+.grafico-meta .area {
+  fill: color-mix(in srgb, currentColor 18%, transparent);
+}
+.grafico-meta .linha {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.grafico-meta .alvo {
+  stroke: currentColor;
+  stroke-dasharray: 4 4;
+  opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+}
+.grafico-meta figcaption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+/* Web: os links esquecidos há mais de um mês */
+.esquecidos {
+  padding: 1rem 1.25rem;
+  border: 1px dashed color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 14px;
+}
+.esquecidos .topico p {
+  margin: 0.25rem 0 0;
+  opacity: 0.85;
+}

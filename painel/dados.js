@@ -6,7 +6,8 @@ import path from "node:path";
 import { FORMATO, LETRAS, MODOS, TAMANHOS, TEMAS } from "../config/aparencia.js";
 import { SERVICOS } from "../config/ouvir.js";
 import { listaDeEtapas, metaDeLeitura } from "../config/metas.js";
-import { AUDIO, episodios, faixas, guardar, maisOuvidas } from "./buscar.js";
+import { doDiario } from "../config/personalizar.js";
+import { AUDIO, episodios, episodiosNovos, faixas, guardar, maisOuvidas } from "./buscar.js";
 import { agora, erro, gravar, gravarDados, guardarNaLixeira, lerDados, RAIZ } from "./comum.js";
 import { limparHumores } from "./humores.js";
 import { completarLink } from "./web.js";
@@ -18,7 +19,9 @@ const CAPAS = path.join(RAIZ, "capas"),
 
 /* ---------- ler ---------- */
 const arquivoDe = (tipo) => TIPOS[tipo].arquivo || tipo;
-export const lerItens = (tipo) => lerDados(arquivoDe(tipo)); // na ordem em que foram adicionados
+// na ordem em que foram adicionados; uma parte que ainda não tem arquivo (versão nova) está vazia
+export const lerItens = (tipo) =>
+  lerDados(arquivoDe(tipo)).catch((e) => (e.code === "ENOENT" && tipo !== "diario" ? [] : Promise.reject(e)));
 export const gravarItens = (tipo, itens) => gravarDados(arquivoDe(tipo), itens);
 
 export function lerTexto(nome, bruto) {
@@ -35,6 +38,7 @@ export function lerTexto(nome, bruto) {
     data: pega("date") || nome.slice(0, 10),
     onde: ondeFica({ onde: pega("onde"), title: titulo }, texto),
     privado: [pega("privado"), pega("rascunho")].includes("true"),
+    trancado: pega("trancado") === "true",
     texto,
   };
 }
@@ -138,6 +142,7 @@ async function salvarTexto(id, item) {
     item.humor?.length && `humor: ${JSON.stringify(item.humor)}`,
     `onde: ${item.onde}`,
     item.privado && "privado: true",
+    item.trancado && "trancado: true",
   ].filter(Boolean);
   await gravar(path.join(POSTS, nome), `---\n${topo.join("\n")}\n---\n\n${item.texto}\n`);
   return nome;
@@ -148,7 +153,21 @@ export async function salvar(tipo, form) {
   const id = form.get("id"),
     item = conferir(tipo, form);
   if (id && !(await listar(tipo)).some((i) => i.id === id)) throw erro(404, "Esse item não existe mais.");
-  if (tipo === "diario") return salvarTexto(id, item);
+  if (tipo === "diario") {
+    // trancado: o navegador já mandou o texto cifrado ({"v":1,"sal","iv","dados"}); aqui só confere o formato
+    if (form.get("trancado") === "sim") {
+      let c;
+      try {
+        c = JSON.parse(item.texto);
+      } catch {}
+      const b64 = (x) => typeof x === "string" && /^[A-Za-z0-9+/]+=*$/.test(x);
+      if (!c || c.v !== 1 || !b64(c.sal) || !b64(c.iv) || !b64(c.dados))
+        throw erro(400, "Não consegui trancar o texto. Tente salvar de novo.");
+      item.texto = JSON.stringify({ v: 1, sal: c.sal, iv: c.iv, dados: c.dados });
+      item.trancado = true;
+    }
+    return salvarTexto(id, item);
+  }
   if (tipo === "metas") conferirMeta(item);
 
   const itens = await lerItens(tipo),
@@ -156,8 +175,18 @@ export async function salvar(tipo, form) {
   Object.assign(item, await escolherCapa(tipo, form, antigo));
   if (tipo === "web") await completarLink(item, antigo, CAPAS);
   if (tipo === "musicas") await completarMusica(item, form, antigo);
-  else for (const k of ["sentimentos", "nivel", "feitas", "concluida"]) if (antigo?.[k]) item[k] = antigo[k]; // o que é marcado na própria página
+  else
+    for (const k of ["sentimentos", "nivel", "feitas", "feitasEm", "historico", "concluida", "sessoes", "revisoes"])
+      if (antigo?.[k]) item[k] = antigo[k]; // o que é marcado na própria página
   if (tipo === "metas") marcarConclusao(item);
+  item.guardado = antigo?.guardado || agora().slice(0, 10); // quando entrou (Web: "esquecidos há mais de um mês")
+  if (tipo === "filmes") {
+    // o número da série no TVmaze (vem da busca) serve para avisar de episódio novo
+    const ref = form.get("ref") || "";
+    if (item.formato === "série" && /^\d{1,9}$/.test(ref)) item.tvmaze = ref;
+    else if (item.formato === "série" && antigo?.tvmaze && antigo.titulo === item.titulo) item.tvmaze = antigo.tvmaze;
+    if (antigo?.novos && item.formato === "série") item.novos = antigo.novos;
+  }
   if (antigo?.capa && antigo.capa !== item.capa)
     await fs.rm(path.join(CAPAS, path.basename(antigo.capa)), { force: true });
 
@@ -196,6 +225,40 @@ export async function salvarRedes(form) {
   await gravarDados("redes", { ...redes, dias });
 }
 
+// Séries que estou assistindo: confere se saiu episódio novo (a cada 6 horas, com internet). true se mudou algo.
+export async function conferirSeries() {
+  const itens = await lerItens("filmes"),
+    hoje = agora().slice(0, 10);
+  let mudou = false;
+  for (const s of itens.filter((i) => i.formato === "série" && i.situacao === "assistindo")) {
+    const r = await episodiosNovos(s, hoje).catch(() => undefined);
+    if (r === undefined) continue; // sem internet ou o TVmaze não respondeu: fica como estava
+    const antes = JSON.stringify([s.tvmaze, s.novos]);
+    if (r?.tvmaze) s.tvmaze = r.tvmaze;
+    if (r?.novos) s.novos = r.novos;
+    else delete s.novos;
+    if (JSON.stringify([s.tvmaze, s.novos]) !== antes) mudou = true;
+  }
+  if (mudou) await gravarItens("filmes", itens);
+  return mudou;
+}
+
+// Hábitos do dia: marca ou desmarca um hábito hoje (só os da lista em Personalizar).
+export async function marcarHabito(form) {
+  const nome = form.get("habito") || "",
+    lista = doDiario(await lerDados("site").catch(() => ({}))).habitos;
+  if (!lista.includes(nome)) throw erro(400, "Esse hábito não está na sua lista.");
+  const h = await lerDados("habitos").catch(() => ({})),
+    dias = typeof h.dias === "object" && h.dias ? h.dias : {},
+    hoje = agora().slice(0, 10),
+    feitos = new Set(Array.isArray(dias[hoje]) ? dias[hoje] : []);
+  if (feitos.has(nome)) feitos.delete(nome);
+  else feitos.add(nome);
+  if (feitos.size) dias[hoje] = [...feitos];
+  else delete dias[hoje];
+  await gravarDados("habitos", { ...h, dias });
+}
+
 // Soma o tempo ouvido no mês, para a Retrospectiva.
 export async function somarOuvido(form) {
   const item = (await lerItens("musicas")).find((i) => i.id === form.get("id")),
@@ -222,6 +285,25 @@ function conferirMeta(m) {
   if (m.desde && m.prazo && m.desde > m.prazo) throw erro(400, "O começo precisa vir antes do prazo.");
 }
 
+// Partes que chegaram numa versão nova (Fliperama, Receitas, Estudos) e anotações novas: o arquivo nasce vazio.
+export async function completarDados() {
+  const faltam = [
+    ...Object.entries(TIPOS)
+      .filter(([t]) => t !== "diario")
+      .map(([t, d]) => [d.arquivo || t, []]),
+    ["redes", { dias: {} }],
+    ["habitos", { dias: {} }],
+  ];
+  for (const [nome, vazio] of faltam)
+    if (!(await fs.stat(path.join(RAIZ, "_data", `${nome}.json`)).catch(() => null))) await gravarDados(nome, vazio);
+  // os links guardados antes da 0.19 não têm data: contam a partir de hoje
+  const web = await lerItens("web");
+  if (web.some((i) => !i.guardado)) {
+    for (const i of web) i.guardado ||= agora().slice(0, 10);
+    await gravarItens("web", web);
+  }
+}
+
 // Até a 0.17 a meta de leitura ficava à parte (metas.json) e não dava para apagar.
 // Ela vira uma meta comum, uma vez só (a marca "migrado" viaja pela sincronia para os outros aparelhos).
 export async function migrarMetas() {
@@ -238,6 +320,15 @@ export async function migrarMetas() {
   return true;
 }
 
+// A foto do topo (Aparência > Topo > Uma foto minha): a nova entra, a antiga vai embora.
+async function trocarFotoDoTopo(site, form) {
+  const nova = form.get("fotoTopoNova") || "";
+  if (!nova) return;
+  const nome = await salvarFoto(new URLSearchParams({ foto: nova }));
+  if (site.fotoTopo) await fs.rm(path.join(FOTOS, path.basename(site.fotoTopo)), { force: true });
+  site.fotoTopo = nome;
+}
+
 export async function salvarAparencia(form) {
   const site = await lerDados("site");
   for (const [k, o] of Object.entries({ tema: TEMAS, letra: LETRAS, tamanho: TAMANHOS, modo: MODOS })) {
@@ -245,12 +336,25 @@ export async function salvarAparencia(form) {
     site[k] = form.get(k);
   }
   if (Object.hasOwn(SERVICOS, form.get("ouvirEm") || "")) site.ouvirEm = form.get("ouvirEm");
-  if (!/^#[0-9a-f]{6}$/i.test(form.get("cor") || "")) throw erro(400, "Cor inválida.");
-  site.cor = form.get("cor");
+  for (const k of ["cor", "cor2", "cor3"]) {
+    if (!form.has(k) && k !== "cor") continue;
+    if (!/^#[0-9a-f]{6}$/i.test(form.get(k) || "")) throw erro(400, "Cor inválida.");
+    site[k] = form.get(k);
+  }
+  for (const k of ["diaComeca", "noiteComeca"])
+    if (/^\d{1,2}$/.test(form.get(k) || "") && +form.get(k) <= 23) site[k] = +form.get(k);
+  const niver = (form.get("aniversario") || "").trim().match(/^(\d{1,2})\/(\d{1,2})$/);
+  if (
+    (form.get("aniversario") || "").trim() &&
+    (!niver || +niver[1] < 1 || +niver[1] > 31 || +niver[2] < 1 || +niver[2] > 12)
+  )
+    throw erro(400, "Escreva o aniversário como dia/mês, por exemplo 10/11.");
+  site.aniversario = niver ? `${niver[2].padStart(2, "0")}-${niver[1].padStart(2, "0")}` : "";
+  await trocarFotoDoTopo(site, form);
   site.titulo = (form.get("titulo") || "").trim();
   if (!site.titulo) throw erro(400, "O blog precisa de um nome.");
   site.descricao = (form.get("descricao") || "").trim();
-  for (const k of ["usarCor", ...Object.keys(MOSTRAR), ...Object.keys(PARTES)]) site[k] = form.has(k);
+  for (const k of ["usarCor", "epocas", ...Object.keys(MOSTRAR), ...Object.keys(PARTES)]) site[k] = form.has(k);
   for (const [k, [, , , cartao]] of Object.entries(PARTES)) if (!site[k] && cartao) site[cartao] = false; // parte desligada: o cartão dela some
   if (["sempre", "abrir", "nunca"].includes(form.get("dicas"))) site.dicas = form.get("dicas");
   for (const [k, f] of Object.entries(FORMATO)) if (Object.hasOwn(f.opcoes, form.get(k) || "")) site[k] = form.get(k);

@@ -9,9 +9,11 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { agora, erro, gravar, RAIZ } from "./comum.js";
 import { listar } from "./dados.js";
+import { progresso } from "../config/metas.js";
 
 const ESTADO = path.join(RAIZ, ".estado"),
   ESCOLHA = path.join(ESTADO, "lembrete.json"),
+  METAS = path.join(ESTADO, "lembrar-metas.json"),
   UNIDADES = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "systemd/user"),
   TIMER = "meudiario-lembrete.timer";
 const roda = promisify(execFile);
@@ -57,6 +59,33 @@ export const desligarLembrete = async () =>
     ? gravar(ESCOLHA, JSON.stringify({ ...(await escolha()), ligado: false }))
     : systemctl("disable", "--now", TIMER);
 
+// As metas com "Me lembrar": [{ titulo, quando: "dia" | "segunda", texto }]. Gravado a cada montagem, para o
+// aplicativo do celular (Lembrete.java) ler na hora do aviso.
+export async function lembretesDeMetas() {
+  const [metas, livros, filmes, textos] = await Promise.all(["metas", "livros", "filmes", "diario"].map(listar));
+  return metas
+    .filter(
+      (m) => ["todo dia", "toda segunda-feira"].includes(m.lembrar) && !["concluída", "pausada"].includes(m.situacao),
+    )
+    .map((m) => {
+      const p = progresso(m, { livros, filmes, textos });
+      const falta = p && !p.pronto ? `faltam ${p.alvo - p.feito}${p.unidade ? " " + p.unidade : ""}` : "";
+      return {
+        titulo: `${m.icone ? m.icone + " " : ""}${m.titulo}`.slice(0, 80),
+        quando: m.lembrar === "todo dia" ? "dia" : "segunda",
+        texto:
+          [p ? `${p.feito} de ${p.alvo}` : "", falta, p?.ritmo && !p.ritmo.emDia ? "para ficar em dia" : ""]
+            .filter(Boolean)
+            .join(", ")
+            .replace(", para", " para") || "Lembrete da sua meta.",
+      };
+    });
+}
+export async function gravarLembretesDeMetas() {
+  await fs.mkdir(ESTADO, { recursive: true, mode: 0o700 }); // num diário novo a pasta ainda não existe
+  await gravar(METAS, JSON.stringify(await lembretesDeMetas().catch(() => [])));
+}
+
 // Mostra o aviso e espera o clique, por até 3 horas.
 export async function avisar() {
   if (ANDROID) return; // o teste no celular é o aplicativo que mostra (a página chama MeuDiarioApp.lembrete)
@@ -84,6 +113,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     [hoje, relogio] = agora().split(" ");
   // Se o computador ligou só no dia seguinte, o aviso de ontem não interessa mais.
   if (relogio.slice(0, 5) < hora) console.log("Ainda não é hora.");
-  else if ((await listar("diario")).some((t) => t.data === hoje)) console.log("Hoje já tem algo escrito.");
-  else await avisar();
+  else {
+    // as metas com "Me lembrar" (todo dia, ou só às segundas)
+    const segunda = new Date().getDay() === 1;
+    for (const m of await lembretesDeMetas().catch(() => []))
+      if (m.quando === "dia" || segunda)
+        roda("notify-send", ["--app-name=Meu Diário", "--icon=emblem-default", `Meta: ${m.titulo}`, m.texto]).catch(
+          () => {},
+        );
+    if ((await listar("diario")).some((t) => t.data === hoje)) console.log("Hoje já tem algo escrito.");
+    else await avisar();
+  }
 }

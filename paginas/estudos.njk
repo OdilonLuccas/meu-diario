@@ -1,0 +1,86 @@
+---
+layout: base.njk
+title: Estudos
+description: Matérias, horas de estudo, questões, revisões e a contagem até a prova.
+larga: true
+---
+{% set r = (estudos or []) | resumoDosEstudos -%}
+{% set materias = r.materias -%}
+<h1 class="sr">Estudos</h1>
+<section class="destaque estudos-hoje" id="destaque" tabindex="-1" aria-label="Hoje">
+<div class="fundo" aria-hidden="true"></div>
+<div class="largura palco inteiro"><div class="painel-estudos">
+  <div class="contagem">
+  {%- if r.proxima -%}
+    <p class="linha">Próxima prova</p><p class="faltam"><b>{{ r.proxima.faltam }}</b>{{ " dia" if r.proxima.faltam == 1 else " dias" }}</p>
+    <h2>{{ r.proxima.titulo }}</h2><p>{{ [r.proxima.banca, r.proxima.data | textoData] | juntar }}{% if r.proxima.link %} · <a href="{{ r.proxima.link }}" target="_blank" rel="noopener">Edital</a>{% endif %}</p>
+  {%- else -%}
+    <p class="linha">Estudos</p><h2>Nenhuma prova marcada</h2><p>{% if previa %}<a href="{{ PAINEL }}/estudos?formato=prova">Marcar uma prova</a> para ver a contagem.{% else %}A contagem aparece quando houver uma prova marcada.{% endif %}</p>
+  {%- endif -%}
+  <p class="semana-total">Nesta semana: <b>{{ r.semana }}</b> de estudo</p>
+  <ol class="semana-barras" aria-label="Minutos de estudo nos últimos 7 dias">{% for d in r.dias %}<li><span style="--p:{{ d.pct }}" title="{{ d.texto or '0 min' }}"></span><small>{{ d.sem }}</small></li>{% endfor %}</ol>
+  </div>
+  {% if previa -%}
+  <div class="relogio" id="relogio" data-blocos="{{ BLOCOS | join(',') }}">
+    {%- if materias.length -%}
+    <h2>Estudar agora</h2>
+    <form method="post" action="{{ PAINEL }}/estudos/estudar" id="sessao" class="sessao">
+      <label>Matéria<select name="id" required>{% for m in materias %}<option value="{{ m.id }}">{{ m.titulo }}</option>{% endfor %}</select></label>
+      <label>Assunto (opcional)<input name="assunto" maxlength="80" list="assuntos" placeholder="Ex.: crase, redes, licitações"></label>
+      <datalist id="assuntos">{% for m in materias %}{% for a in m.lista %}<option value="{{ a }}">{% endfor %}{% endfor %}</datalist>
+      <div class="bloco"><span class="tempo" id="tempo" aria-live="polite">25:00</span>
+        <div class="botoes-bloco">{% for b in BLOCOS %}<button type="button" class="leve" data-bloco="{{ b }}" aria-pressed="{{ 'true' if b == 25 else 'false' }}">{{ b }} min</button>{% endfor %}</div>
+        <div class="comandos"><button type="button" id="comecar">Começar</button><button type="button" class="leve" id="parar" hidden>Pausar</button><button type="button" class="leve" id="terminei" hidden>Terminei</button></div></div>
+      <fieldset class="anotar" id="anotar"><legend>Anotar o que fiz</legend>
+        <label>Minutos<input type="number" name="minutos" min="0" max="720" value="0" inputmode="numeric"></label>
+        <label>Questões<input type="number" name="questoes" min="0" max="5000" value="0" inputmode="numeric"></label>
+        <label>Acertos<input type="number" name="acertos" min="0" max="5000" value="0" inputmode="numeric"></label>
+        <button>Guardar</button></fieldset>
+      <p class="dica">Com um assunto, as revisões dele entram sozinhas: amanhã, daqui a 7 e a 30 dias.</p>
+    </form>
+    {%- else -%}
+    <h2>Comece pelas matérias</h2><p>Adicione as matérias que vai estudar (e os assuntos de cada uma). Depois, é só escolher e começar um bloco de estudo.</p><p><a class="botao" href="{{ PAINEL }}/estudos?formato=mat%C3%A9ria">Adicionar matéria</a></p>
+    {%- endif -%}
+  </div>
+  {%- endif %}
+</div></div>
+</section>
+<div class="largura acervo estudos">
+<section id="hoje-revisar" data-vista><div class="topico"><h2>Revisar hoje</h2></div>
+{%- if r.hoje.length -%}
+  <ul class="revisoes">{% for v in r.hoje %}<li><span><b>{{ v.assunto }}</b> · {{ v.materia }}{% if v.atrasada %} <small>(atrasada, era {{ v.data | textoData }})</small>{% endif %}</span>
+  {%- if previa %}<form method="post" action="{{ PAINEL }}/estudos/revisar"><input type="hidden" name="id" value="{{ v.id }}"><input type="hidden" name="assunto" value="{{ v.assunto }}"><input type="hidden" name="data" value="{{ v.data }}"><button class="leve">Revisei</button></form>{% endif %}</li>{% endfor %}</ul>
+{%- else -%}
+  <p class="nada">Nenhuma revisão para hoje.</p>
+{%- endif -%}
+</section>
+<section id="materias" data-vista><div class="topico"><h2>Matérias</h2>{% if previa %}<p><a href="{{ PAINEL }}/estudos?formato=mat%C3%A9ria">Adicionar matéria</a></p>{% endif %}</div>
+{%- if materias.length -%}
+  <ul class="materias">{% for m in materias %}<li class="materia">
+    <h3>{{ m.titulo }}</h3>
+    <p class="numeros-materia"><span><b>{{ m.semana }}</b> nesta semana</span><span><b>{{ m.total }}</b> no total</span>{% if m.questoes %}<span><b>{{ m.pctAcertos }}%</b> de acertos ({{ m.acertos }} de {{ m.questoes }})</span>{% endif %}</p>
+    {%- if m.meta %}<progress max="100" value="{{ m.pctMeta }}" aria-label="Meta da semana"></progress><p class="dica">{{ m.pctMeta }}% da meta de {{ m.metaHoras }} h por semana</p>{% endif %}
+    {%- if m.lista.length %}<details><summary>{{ m.lista.length }} {{ "assunto" if m.lista.length == 1 else "assuntos" }}</summary><ul class="assuntos">{% for a in m.lista %}<li>{{ a }}</li>{% endfor %}</ul></details>{% endif %}
+    {%- if m.ultima %}<p class="dica">Último estudo: {{ m.ultima | textoData }}</p>{% endif %}
+    {%- if previa %}<p><a href="{{ PAINEL }}/estudos?editar={{ m.id }}">Editar</a></p>{% endif %}
+  </li>{% endfor %}</ul>
+{%- else -%}
+  <p class="nada">Nenhuma matéria ainda.</p>
+{%- endif -%}
+</section>
+<section id="provas" data-vista><div class="topico"><h2>Provas</h2>{% if previa %}<p><a href="{{ PAINEL }}/estudos?formato=prova">Adicionar prova</a></p>{% endif %}</div>
+{%- if r.provas.length -%}
+  <ul class="provas">{% for p in r.provas %}<li class="{{ 'passou' if p.faltam < 0 }}"><b class="dias">{% if p.faltam > 0 %}{{ p.faltam }}<small>{{ "dia" if p.faltam == 1 else "dias" }}</small>{% elif p.faltam == 0 %}Hoje{% else %}✓{% endif %}</b><span><strong>{{ p.titulo }}</strong><br>{{ [p.banca, p.data | textoData] | juntar }}{% if p.link %} · <a href="{{ p.link }}" target="_blank" rel="noopener">Edital</a>{% endif %}{% if previa %} · <a href="{{ PAINEL }}/estudos?editar={{ p.id }}">Editar</a>{% endif %}</span></li>{% endfor %}</ul>
+{%- else -%}
+  <p class="nada">Nenhuma prova marcada.</p>
+{%- endif -%}
+</section>
+<section id="revisoes" data-vista="so" hidden><div class="topico"><h2>Próximas revisões</h2></div>
+{%- if r.depois.length -%}
+  <ul class="revisoes">{% for v in r.depois %}<li><span><b>{{ v.assunto }}</b> · {{ v.materia }}</span><small>{{ v.data | textoData }}</small></li>{% endfor %}</ul>
+{%- else -%}
+  <p class="nada">As revisões aparecem aqui depois que você estudar um assunto.</p>
+{%- endif -%}
+</section>
+</div>
+{% if previa %}<script type="module" src="/js/estudos.js"></script>{% endif %}

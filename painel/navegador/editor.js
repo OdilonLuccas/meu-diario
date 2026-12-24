@@ -91,10 +91,10 @@ function iniciar() {
     );
     const partes = [];
     if (tipo !== "musicas") {
-      const filme = tipo === "filmes",
-        meta = ["metas", "web"].includes(tipo),
+      const filme = ["filmes", "jogos"].includes(tipo),
+        meta = ["metas", "web", "estudos"].includes(tipo),
         nota = +campo("nota"),
-        feito = ["lido", "já vi"].includes(campo("situacao"));
+        feito = ["lido", "já vi", "zerei", "já fiz"].includes(campo("situacao"));
       const frente = comCapa ? imagem() : el("span", "semarte", titulo);
       frente.classList.add("frente");
       const arte = meta ? "" : el("div", "arte " + (filme ? "cartaz" : "livro"), frente),
@@ -119,13 +119,21 @@ function iniciar() {
                 [
                   tipo === "web"
                     ? "Link"
-                    : meta
-                      ? "Meta"
-                      : campo("formato") === "série"
-                        ? "Série"
-                        : filme
-                          ? "Filme"
-                          : "Livro",
+                    : tipo === "jogos"
+                      ? ["Jogo", campo("plataforma")].filter(Boolean).join(", ")
+                      : tipo === "receitas"
+                        ? ["Receita", campo("tempo")].filter(Boolean).join(", ")
+                        : tipo === "estudos"
+                          ? campo("formato") === "prova"
+                            ? "Prova"
+                            : "Matéria"
+                          : meta
+                            ? "Meta"
+                            : campo("formato") === "série"
+                              ? "Série"
+                              : filme
+                                ? "Filme"
+                                : "Livro",
                   campo("ano"),
                   campo("prazo") && "até " + dataBR(campo("prazo")),
                   campo("formato") === "série" &&
@@ -138,15 +146,17 @@ function iniciar() {
               ),
               el("h2", "", (tipo === "metas" && campo("icone") ? campo("icone") + " " : "") + titulo),
               campo("autor") ? el("p", "quem", campo("autor")) : "",
-              el(
-                "p",
-                "niveis",
-                el(
-                  "span",
-                  "",
-                  campo("situacao") === "lido" ? "Já li" : campo("situacao").replace(/^./, (c) => c.toUpperCase()),
-                ),
-              ),
+              campo("situacao")
+                ? el(
+                    "p",
+                    "niveis",
+                    el(
+                      "span",
+                      "",
+                      campo("situacao") === "lido" ? "Já li" : campo("situacao").replace(/^./, (c) => c.toUpperCase()),
+                    ),
+                  )
+                : "",
               feito && nota ? el("p", "estrelas", "★".repeat(nota) + "☆".repeat(5 - nota)) : "",
               el("p", "motivo solto", campo("opiniao") || campo("detalhes")),
             ),
@@ -243,7 +253,11 @@ function iniciar() {
           new URLSearchParams({
             tipo,
             formato: campo("formato"),
-            q: (t + " " + (tipo === "filmes" || campo("formato") === "Artista" ? "" : extra.value)).trim(),
+            q: (
+              t +
+              " " +
+              (tipo === "filmes" || tipo === "jogos" || campo("formato") === "Artista" ? "" : extra.value)
+            ).trim(),
           }),
       );
       if (r.status === 429) {

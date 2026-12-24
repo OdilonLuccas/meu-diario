@@ -1,14 +1,17 @@
 import { ondeFica, soAqui } from "./config/diario.js";
 import { HtmlBasePlugin } from "@11ty/eleventy";
-import { estilo, lombada } from "./config/aparencia.js";
+import { epocaDe, estilo, lombada, scriptDoHorario } from "./config/aparencia.js";
 import { ICONE } from "./config/icone.js";
 import { CABECA_APP } from "./painel/app.js";
 import { menu } from "./config/menu.js";
 import { ENDERECO } from "./config/endereco.js";
 import { fontes, rede } from "./config/redes.js";
 import { retrospectiva } from "./config/retrospectiva.js";
-import { progresso, sugestoes } from "./config/metas.js";
+import { linhaDoTempo, progresso, sugestoes } from "./config/metas.js";
 import { horas } from "./config/tempo-redes.js";
+import { BLOCOS, resumoDosEstudos } from "./config/estudos.js";
+import { mapaDoAno } from "./config/ano.js";
+import { habitosDoDia } from "./config/habitos.js";
 import { cssDasCategorias, cssDoDiario, daCategoria, doDiario, ideiaDoDia, ordenar } from "./config/personalizar.js";
 import { ondeOuvir } from "./config/ouvir.js";
 
@@ -40,6 +43,13 @@ export default function (cfg) {
     if (soAqui(data) && process.env.BLOG_PREVIA !== "1") return false;
   });
 
+  // Textos trancados: no lugar do texto, só a caixa cifrada (js/trancado.js abre com a senha extra)
+  cfg.addPreprocessor("trancados", "md", (data, conteudo) => {
+    if (data.trancado !== true) return;
+    const cifra = conteudo.trim().replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    return `<div class="trancado" data-cifra="${cifra}"><p>🔒 Texto trancado.</p></div>\n`;
+  });
+
   cfg.addCollection("posts", (c) => c.getFilteredByGlob("posts/*.md").sort((a, b) => ordem(b).localeCompare(ordem(a))));
   cfg.addFilter("dataBR", (d) => new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(d));
   cfg.addFilter("parte", (d, p) =>
@@ -69,6 +79,30 @@ export default function (cfg) {
       ganho = antes ? dias.reduce((s, [, m]) => s + Math.max(0, antes - m), 0) : 0;
     return { hoje: redes?.dias?.[hoje] ?? "", ganho: ganho ? horas(ganho) : "", dias: dias.length };
   });
+  cfg.addFilter("scriptDoHorario", scriptDoHorario);
+  cfg.addFilter("epoca", (site) => epocaDe(site, new Date().toLocaleString("sv-SE").slice(0, 10)));
+  cfg.addFilter("habitosHoje", (habitos, site) =>
+    habitosDoDia(doDiario(site).habitos, habitos, new Date().toLocaleString("sv-SE").slice(0, 10)),
+  );
+  // Meu ano: os dias escritos (sem rascunhos), por quanto escrevi e por como me senti
+  cfg.addFilter("mapaDoAno", (posts) =>
+    mapaDoAno(
+      posts
+        .filter((p) => onde(p) !== "rascunho")
+        .map((p) => ({
+          data: p.date.toISOString().slice(0, 10),
+          palavras: p.data.trancado === true ? 0 : (String(p.rawInput || "").match(/[\p{L}\p{N}]+/gu) || []).length,
+          humor: Array.isArray(p.data.humor) ? p.data.humor : [],
+          url: p.url,
+        })),
+      new Date().toLocaleString("sv-SE").slice(0, 10),
+    ),
+  );
+  // Estudos: provas, matérias, revisões e a semana (config/estudos.js)
+  cfg.addGlobalData("BLOCOS", BLOCOS);
+  cfg.addFilter("resumoDosEstudos", (itens) =>
+    resumoDosEstudos(itens, new Date().toLocaleString("sv-SE").slice(0, 10)),
+  );
   // de 15/12 a 31/01, o diário lembra que a retrospectiva do ano está pronta
   cfg.addFilter("anoDaRetrospectiva", () => {
     const d = new Date();
@@ -103,6 +137,44 @@ export default function (cfg) {
   );
   cfg.addFilter("favoritos", (l) => l.filter((m) => m.nivel === "favorito"));
   cfg.addFilter("juntar", (l) => l.filter(Boolean).join(", "));
+  cfg.addFilter("virgulas", (t) =>
+    [
+      ...new Set(
+        String(t || "")
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean),
+      ),
+    ].slice(0, 12),
+  );
+  // Web: os links "ver depois" guardados há mais de 30 dias
+  cfg.addFilter("esquecidos", (itens) => {
+    const limite = new Date(Date.now() - 30 * 864e5).toLocaleString("sv-SE").slice(0, 10);
+    return itens.filter((i) => i.guardado && i.guardado <= limite).sort((a, b) => a.guardado.localeCompare(b.guardado));
+  });
+  // Discoteca (playlists) e Web (etiquetas): os grupos que eu escrevi em cada item, com os itens de cada um
+  const grupos = (campo) => (itens) => {
+    const m = new Map();
+    for (const i of itens)
+      for (const nome of String(i[campo] || "")
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean)) {
+        const k = nome.toLowerCase();
+        if (!m.has(k)) m.set(k, { nome, itens: [] });
+        if (!m.get(k).itens.includes(i)) m.get(k).itens.push(i);
+      }
+    return [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  };
+  cfg.addFilter("playlists", grupos("playlists"));
+  cfg.addFilter("paraVerJunto", (itens) => grupos("com")(itens.filter((i) => i.situacao !== "já vi")));
+  cfg.addFilter("porEtiqueta", grupos("etiquetas"));
+  cfg.addFilter("linhas", (t) =>
+    String(t || "")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean),
+  );
   cfg.addFilter("arquivo", (p) => p.split("/").pop());
   cfg.addFilter("lombada", lombada);
   cfg.addFilter("sobrenome", (a) => a.split(",")[0].trim().split(/\s+/).pop());
@@ -120,7 +192,7 @@ export default function (cfg) {
     return [...g];
   });
   // Páginas do diário (config/diario.js diz o que entra)
-  const corpo = (p) => p.rawInput || "";
+  const corpo = (p) => (p.data.trancado === true ? "🔒 Texto trancado." : p.rawInput || "");
   const onde = (p) => ondeFica(p.data, corpo(p));
   cfg.addFilter("onde", onde);
   cfg.addFilter("foraRascunhos", (l) => l.filter((p) => onde(p) !== "rascunho"));
@@ -168,6 +240,25 @@ export default function (cfg) {
       textos: (posts || []).map((p) => ({ data: p.date.toISOString().slice(0, 10), onde: p.data.onde })),
     });
   cfg.addFilter("progressoMeta", progressoDe);
+  // o gráfico de cada meta: os pontos viram um desenho (SVG) com a linha do que já andou
+  cfg.addFilter("graficoMeta", (m, livros, filmes, posts) => {
+    const l = linhaDoTempo(m, {
+      livros,
+      filmes,
+      textos: (posts || []).map((p) => ({ data: p.date.toISOString().slice(0, 10), onde: p.data.onde })),
+    });
+    if (!l) return "";
+    const L = 300,
+      A = 80,
+      n = l.pontos.length - 1,
+      xy = l.pontos.map((p, i) => [(i / n) * L, A - (p.feito / l.alvo) * (A - 4) - 2]);
+    const linha = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    const nome = (d) =>
+      l.porMes
+        ? new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" }).format(new Date(d)).replace(".", "")
+        : d.slice(8, 10) + "/" + d.slice(5, 7);
+    return `<figure class="grafico-meta"><svg viewBox="0 0 ${L} ${A}" preserveAspectRatio="none" role="img" aria-label="Como a meta andou: de ${l.pontos[0].feito} para ${l.pontos[n].feito} de ${l.alvo}"><line x1="0" x2="${L}" y1="2" y2="2" class="alvo"/><polygon points="0,${A} ${linha} ${L},${A}" class="area"/><polyline points="${linha}" class="linha"/></svg><figcaption><span>${nome(l.pontos[0].data)}</span><span>Como andou</span><span>${nome(l.pontos[n].data)}</span></figcaption></figure>`;
+  });
   // Personalizar > cada parte: nomes, ordem e o que mostrar (config/personalizar.js)
   cfg.addFilter("daCategoria", (site, tipo) => daCategoria(site, tipo));
   // Discoteca: ordenar(..., niveis). Metas: ordenar(..., livros, filmes, posts), para saber o quanto andou.

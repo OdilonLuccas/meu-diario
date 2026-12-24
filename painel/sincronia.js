@@ -268,7 +268,7 @@ function partir(nome, j) {
     return { ...resto, ...Object.fromEntries(Object.entries(tempo).map(([k, v]) => [`tempo/${k}`, v])) };
   }
   // um pedaço por dia: dois aparelhos anotando dias diferentes não se atropelam
-  if (nome === "redes.json" && j && typeof j.dias === "object") {
+  if (["redes.json", "habitos.json"].includes(nome) && j && typeof j.dias === "object") {
     const { dias, ...resto } = j;
     return { ...resto, ...Object.fromEntries(Object.entries(dias).map(([k, v]) => [`dias/${k}`, v])) };
   }

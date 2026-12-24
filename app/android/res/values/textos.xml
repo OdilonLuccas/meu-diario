@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atalho_escrever">Escrever</string>
+    <string name="atalho_escrever_longo">Escrever no diário</string>
+    <string name="atalho_estudar">Estudar</string>
+    <string name="widget_nome">Como foi hoje?</string>
+</resources>

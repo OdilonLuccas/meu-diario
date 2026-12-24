@@ -44,7 +44,7 @@ export function retrospectiva(posts, { livros, filmes, musicas, objetivos, ouvid
     data: p.date.toISOString().slice(0, 10),
     titulo: p.data.title,
     humor: Array.isArray(p.data.humor) ? p.data.humor : [],
-    palavras: (String(p.rawInput || "").match(/[\p{L}\p{N}]+/gu) || []).length,
+    palavras: p.data.trancado === true ? 0 : (String(p.rawInput || "").match(/[\p{L}\p{N}]+/gu) || []).length,
   }));
   const tudo = { textos, livros, filmes, ouvidas, itens: [...livros, ...filmes, ...musicas, ...objetivos] };
   const datas = [

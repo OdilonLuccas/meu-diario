@@ -50,6 +50,9 @@ import java.util.regex.Pattern;
 public class Principal extends Activity {
     private static final String ENDERECO = "http://127.0.0.1:" + Servico.PORTA;
     private static final int ESCOLHER_ARQUIVO = 1;
+    private static final int DITAR = 2;
+    /** A página pedida por um atalho, pelo widget ou pelo lembrete ("/painel/diario"), aberta quando o diário estiver pronto. */
+    private String pedida;
     private static final int FUNDO = Color.rgb(0xf4, 0xef, 0xe4);
 
     private final Handler mao = new Handler(Looper.getMainLooper());
@@ -65,6 +68,7 @@ public class Principal extends Activity {
     protected void onCreate(Bundle salvo) {
         super.onCreate(salvo);
         Lembrete.agendar(this); // se o lembrete estiver ligado, o próximo aviso fica agendado
+        pedida = caminhoPedido(getIntent());
         raiz = new FrameLayout(this);
         raiz.setBackgroundColor(FUNDO);
         if (Build.VERSION.SDK_INT >= 30) {
@@ -148,8 +152,28 @@ public class Principal extends Activity {
         espera.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
         String agora = web.getUrl();
-        if (agora == null || !agora.startsWith(ENDERECO)) web.loadUrl(ENDERECO + "/blog/");
+        if (pedida != null) {
+            web.loadUrl(ENDERECO + pedida);
+            pedida = null;
+        } else if (agora == null || !agora.startsWith(ENDERECO)) web.loadUrl(ENDERECO + "/blog/");
         else web.reload();
+    }
+
+    /** meudiario://abrir/painel/diario → "/painel/diario" (só caminhos do próprio diário). */
+    private static String caminhoPedido(Intent i) {
+        Uri u = i == null ? null : i.getData();
+        if (u == null || !"meudiario".equals(u.getScheme()) || !"abrir".equals(u.getHost())) return null;
+        String p = u.getPath();
+        return p != null && p.matches("/(painel|blog)(/[a-z0-9/-]*)?") ? p : null;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String p = caminhoPedido(i);
+        if (p == null) return;
+        if (web != null && web.getVisibility() == View.VISIBLE) web.loadUrl(ENDERECO + p);
+        else pedida = p;
     }
 
     private void voltarParaEspera() {
@@ -294,6 +318,14 @@ public class Principal extends Activity {
 
     @Override
     protected void onActivityResult(int pedido, int codigo, Intent dados) {
+        if (pedido == DITAR) {
+            ArrayList<String> r = codigo == RESULT_OK && dados != null
+                    ? dados.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS) : null;
+            String falado = r == null || r.isEmpty() ? "" : r.get(0);
+            if (web != null)
+                web.evaluateJavascript("window.aoDitar && aoDitar(" + org.json.JSONObject.quote(falado) + ")", null);
+            return;
+        }
         if (pedido != ESCOLHER_ARQUIVO || escolha == null) {
             super.onActivityResult(pedido, codigo, dados);
             return;
@@ -367,6 +399,24 @@ public class Principal extends Activity {
                     startActivity(i);
                 } catch (ActivityNotFoundException e) {
                     Toast.makeText(Principal.this, "Não consegui abrir o instalador.", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        /** O botão Falar, ao escrever: o reconhecimento de voz do Android devolve o texto para a folha. */
+        @JavascriptInterface
+        public void ditar() {
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                            android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Pode falar");
+            runOnUiThread(() -> {
+                try {
+                    startActivityForResult(i, DITAR);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(Principal.this, "Este celular não tem reconhecimento de voz.", Toast.LENGTH_LONG).show();
+                    if (web != null) web.evaluateJavascript("window.aoDitar && aoDitar('')", null);
                 }
             });
         }

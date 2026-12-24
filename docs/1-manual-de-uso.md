@@ -51,7 +51,8 @@ Clique em **Escrever no diário**. O texto já aparece na folha como vai ficar.
 | Pontinhos e números | Lista comum e lista numerada                             |
 | Aspas               | Citação. Para sair dela, aperte `Enter` numa linha vazia |
 | Setas               | Desfazer e refazer                                       |
-| **Foto**            | Coloca uma imagem onde está o cursor                     |
+| Microfone           | **Falar em vez de digitar** (veja abaixo)                |
+| Foto                | Coloca uma imagem onde está o cursor                     |
 
 - **Fotos:** também dá para arrastar ou colar a imagem na folha. Ela é diminuída, e a localização gravada pelo celular é
   retirada.
@@ -63,7 +64,28 @@ Clique em **Escrever no diário**. O texto já aparece na folha como vai ficar.
 - **Se fechar sem salvar:** o blog guarda o que você escreve a cada poucos segundos. Ao voltar, o texto está lá, e você
   continua ou descarta.
 
+- **Começar com um modelo:** ao lado da folha, escolha um modelo ("3 coisas boas", "Resumo da semana", "Plantão de
+  hoje", "Como estou") e o começo do texto aparece na folha. Os modelos mudam em **Personalizar** › **Ao escrever**.
+- **Falar em vez de digitar:** clique no microfone e fale. No celular, abre a janela de voz do Android; no computador,
+  funciona no Chrome e no Edge (o Firefox não tem). O que você falar entra onde está o cursor.
+- **Trancar com senha extra:** marque **Só abre com uma senha extra** e escreva a senha duas vezes. O texto é cifrado
+  antes de sair da tela e só abre com essa senha, até no seu diário. **Ela não fica guardada em lugar nenhum: se
+  esquecer, o texto não abre mais.** O título, a data e os sentimentos continuam à vista, e dá para mudá-los sem abrir o
+  texto. Para destrancar, abra com a senha, desmarque e salve.
+
 Para mudar um texto, clique em **Editar** embaixo dele.
+
+## Hábitos do dia
+
+Em **Personalizar** › **Hábitos do dia**, escreva seus hábitos, um por linha (por exemplo: "Beber 2 litros de água",
+"Estudar 1 bloco"). Eles viram caixinhas no início do diário. Marque quando fizer: aparecem os **dias seguidos** e a
+semana em tracinhos.
+
+## Meu ano
+
+Em **Diário** › **Meu ano**: um quadradinho por dia do ano. Em **Quanto escrevi**, quanto mais forte a cor, mais
+palavras naquele dia. Em **Como me senti**, verde é dia bom, amarelo é no meio e vermelho é dia difícil, pelos
+sentimentos marcados. Toque num dia colorido para abrir o texto.
 
 ## Ler o diário
 
@@ -142,6 +164,44 @@ Nas séries que está assistindo, use **Próximo episódio** e **Próxima tempor
 Guarda músicas, álbuns, artistas e podcasts. A setinha ao lado do botão de ouvir mostra os outros serviços. O preferido é
 escolhido em **Aparência**.
 
+### Fliperama
+
+Os jogos que você quer jogar, está jogando e já zerou, com capa, nota e comentários. **Adicionar** › **Trazer do
+computador** procura os jogos na pasta **Jogos** (uma pasta por videogame, como `SNES` ou `PS2`) e nas listas do
+RetroArch, e busca as capas na Wikipédia. Você escolhe quais trazer.
+
+### Receitas
+
+Foto, tempo de preparo, quanto rende, ingredientes (um por linha) e modo de preparo (um passo por linha). Quando fizer,
+mude para **Já fiz**, dê a nota e conte como ficou.
+
+### Mais em cada parte
+
+- **Biblioteca:** **Página em que parei** (com a barra de quanto falta; na última página, o livro vai para "Já li") e
+  **Frases que marquei**. **Adicionar** › **Trazer do Goodreads ou planilha** traz uma lista inteira de livros. No
+  Goodreads: _My Books_ › _Import and export_ › _Export Library_. O Skoob não deixa baixar a lista; se você tiver os
+  livros numa planilha, salve como CSV com a coluna **Título** (e, se quiser, **Autor**, **Status**, **Nota**).
+- **Locadora:** **Onde assistir** (e o botão que procura no JustWatch), **Quero ver com**: a seção **Ver junto** junta
+  o que você quer ver com cada pessoa. Nas séries que você está assistindo, aparece **Saiu episódio novo** quando sai
+  um episódio depois do que você parou (o diário confere a cada 6 horas).
+- **Discoteca:** **um trecho da letra** que marcou e **playlists** (escreva os nomes separados por vírgula; a seção
+  **Playlists** junta tudo).
+- **Web:** **etiquetas** (separadas por vírgula, com a seção **Etiquetas**) e o aviso dos links **esquecidos há mais de
+  um mês** em "Ver depois".
+
+## Estudos
+
+Para concurso e faculdade. Adicione as **matérias** (com os assuntos, um por linha, e uma meta de horas por semana, se
+quiser) e as **provas** (com a data).
+
+- **Estudar agora:** escolha a matéria e o assunto, escolha um bloco de **15, 25 ou 45 minutos** e clique em
+  **Começar**. Blocos curtos ajudam a manter o foco. No fim, toca um aviso e os minutos já vão para **Anotar o que
+  fiz**: ponha as questões e os acertos e clique em **Guardar**. Pode também só anotar, sem o relógio.
+- **Revisões:** ao estudar um assunto, as revisões dele entram sozinhas para **amanhã, daqui a 7 e a 30 dias**. As do
+  dia aparecem em **Revisar hoje**; clique em **Revisei** ao fazer.
+- **Contagem até a prova:** a próxima prova aparece em destaque, com os dias que faltam, e também no topo do diário.
+- Cada matéria mostra as horas da semana e do total, a porcentagem de acertos e a meta da semana.
+
 ## Ouvir podcasts
 
 Abra o podcast na Discoteca e clique em um episódio. A barra do tocador aparece embaixo.
@@ -173,6 +233,10 @@ Com **Começo** e **Prazo**, a meta mostra o ritmo: se está em dia ou quanto fa
 todas as etapas), ela vai sozinha para **Concluídas**. Marque **Mostrar no topo do diário** para ela aparecer no alto da
 página inicial (até duas). Se não tiver ideia por onde começar, a página Metas tem **Ideias de metas prontas**: um
 clique abre o formulário já preenchido, e dá para mudar tudo antes de salvar.
+
+Cada meta com números mostra um **gráfico** de como andou, mês a mês (ou semana a semana, nas curtas). Em **Me lembrar
+desta meta**, escolha **todo dia** ou **toda segunda-feira**: o aviso chega no horário do **Lembrete** (Ajustes ›
+Lembrete, que precisa estar ligado), no computador e no celular, com quanto falta.
 
 A antiga meta de leitura virou uma meta comum: dá para mudar, pausar ou apagar como qualquer outra.
 
@@ -208,18 +272,24 @@ Em **Ajustes > Aparência** ficam as cores, as letras e o desenho do diário, se
 **prévia** que muda na hora, e embaixo, sempre à vista, a barra com **Salvar** e **Desfazer** (ela avisa quando há
 mudanças ainda não salvas).
 
-- **Cores:** claro ou escuro e 31 paletas em três grupos. As **claras** ligam o modo claro, as **profundas** (Noite,
-  Aurora, Musgo, Neon e Carvão) ligam o escuro, e as **vivas** servem para os dois. Em **Usar uma cor minha** dá para
-  escolher a sua própria cor.
+- **Cores:** claro, escuro, igual ao computador ou **claro de dia, escuro à noite** (com as horas que você escolher), e
+  31 paletas em três grupos. As **claras** ligam o modo claro, as **profundas** (Noite, Aurora, Musgo, Neon e Carvão)
+  ligam o escuro, e as **vivas** servem para os dois. Em **Montar a minha paleta**, escolha três cores: a principal, a
+  segunda (o degradê do topo) e a dos botões. Em **Datas especiais**, o topo ganha um enfeite no Natal, no ano novo, no
+  carnaval, na Páscoa, no São João e no seu aniversário.
 - **Letras:** sete estilos de letra, cada um mostrado com a própria letra, o tamanho e o espaço entre as linhas.
 - **Página:** largura, cantos arredondados ou retos, fundo (liso, pontinhos, linhas de caderno ou quadriculado) e menos
   animações.
-- **Topo:** o nome do diário e a frase de abertura, o fundo do topo (degradê, uma cor só ou listras), o que aparece nele
+- **Topo:** o nome do diário e a frase de abertura, o fundo do topo (degradê, uma cor só, listras ou **uma foto sua**,
+  que fica um pouco escurecida para o nome continuar legível), o que aparece nele
   (livro, série, músicas e metas) e o modelo dos cartões: **Cartões iguais** (todos do mesmo tamanho, com os nomes
   alinhados) ou **Capas soltas** (cada capa no seu formato, como um mural).
 - **Partes e dicas:** as partes do diário que você usa, quando aparecem as dicas e onde ouvir música.
 
-Desligar Biblioteca, Locadora, Discoteca, Metas ou Web tira a parte do menu (e o cartão dela do topo). Nada do que foi
+**Modo leitura:** ao abrir um texto, o botão **Modo leitura** deixa só o texto na tela, com letra maior e fundo de
+papel. O diário lembra a escolha neste aparelho.
+
+Desligar Biblioteca, Locadora, Discoteca, Fliperama, Receitas, Estudos, Metas ou Web tira a parte do menu (e o cartão dela do topo). Nada do que foi
 guardado nela é apagado: ligue de novo e tudo volta.
 
 ## Personalizar o diário
@@ -422,12 +492,17 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 - **Baixar:** o arquivo exportado vai para a pasta **Downloads**.
 - **PDF:** **Salvar em PDF** abre a impressão do Android; escolha **Salvar como PDF**.
 - **Links de fora** (livros, filmes, a página da nuvem) abrem no navegador do celular.
+- **Widget "Como foi hoje?":** segure um espaço vazio da tela inicial, toque em **Widgets**, procure **Meu Diário** e
+  arraste o widget para a tela. Um toque nele abre a folha de escrever.
+- **Atalhos:** segure o ícone do Meu Diário para ver **Escrever** e **Estudar**. Dá para arrastar um atalho para a tela
+  inicial.
+- **Falar:** o microfone na folha de escrever usa o reconhecimento de voz do Android.
 
 **Atualizar:** com a sincronização ligada, a versão nova chega sozinha pela nuvem (o computador principal publica,
 trancada com a sua senha, e o celular confere que é do seu diário). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.18A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.19A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o

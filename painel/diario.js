@@ -14,7 +14,16 @@ import * as sincronia from "./sincronia.js";
 import { agora, ANDROID, CODIGO, doAparelho, DONO, erro, esc, LINUX, lerCorpo, RAIZ } from "./comum.js";
 import { copiar } from "./copia.js";
 import { copiaDoDia, restaurarCopia } from "./copia-local.js";
-import { apagar, salvar, salvarAparencia, salvarFoto, salvarRapido, salvarRedes, somarOuvido } from "./dados.js";
+import {
+  apagar,
+  salvar,
+  salvarAparencia,
+  salvarFoto,
+  salvarRapido,
+  salvarRedes,
+  somarOuvido,
+  marcarHabito,
+} from "./dados.js";
 import { restaurar } from "./lixeira.js";
 import { avisar, desligarLembrete, ligarLembrete } from "./lembrete.js";
 import { montar, naFila, PREVIA } from "./montar.js";
@@ -41,6 +50,8 @@ import {
   paginaProcurar,
   paginaSincronia,
 } from "./telas-extras.js";
+import { importarJogos, paginaImportarJogos } from "./importar-jogos.js";
+import { importarLivros, paginaImportarLivros } from "./importar-livros.js";
 import { NA_PAGINA, TEM_CAPA, TIPOS } from "./tipos.js";
 
 // Arquivos que as telas do painel pedem ao navegador.
@@ -127,6 +138,12 @@ const copiaLocal = () =>
     .catch((e) => console.error("Cópia do dia:", e.message))
     .finally(() => setTimeout(copiaLocal, 6 * 3600_000).unref());
 primeira.then(() => setTimeout(copiaLocal, 20_000).unref());
+// episódio novo das séries que estou assistindo: um minuto depois de ligar e a cada 6 horas
+const series = () =>
+  naFila(async () => (await conferirSeries()) && (await montar()))
+    .catch((e) => console.error("Séries:", e.message))
+    .finally(() => setTimeout(series, 6 * 3600_000).unref());
+primeira.then(() => setTimeout(series, 60_000).unref());
 let desatualizada = false; // há tempo ouvido que a Retrospectiva ainda não mostra
 
 // Os avisos que aparecem no canto do diário (js/dicas.js): só o que precisa da atenção da pessoa.
@@ -197,6 +214,32 @@ async function outrosPedidos(caminho, req) {
         await montar();
       });
       return "/painel/copia?ok=restaurada";
+    }
+    case "/painel/livros/importar": {
+      const f = await lerCorpo(req, 20e6);
+      let n = 0;
+      await naFila(async () => {
+        n = await importarLivros(f);
+        await montar();
+      });
+      return `/blog/biblioteca/?ok=salvo&trouxe=${n}`;
+    }
+    case "/painel/jogos/importar": {
+      const f = await form();
+      let n = 0;
+      await naFila(async () => {
+        n = await importarJogos(f);
+        await montar();
+      });
+      return `/blog/fliperama/?ok=salvo&trouxe=${n}`;
+    }
+    case "/painel/habitos": {
+      const f = await form();
+      await naFila(async () => {
+        await marcarHabito(f);
+        await montar();
+      });
+      return "/blog/?ok=salvo#habitos";
     }
     case "/painel/redes": {
       const f = await form();
@@ -484,6 +527,8 @@ const responde = async (req, res) => {
         return res
           .writeHead(200, { "Content-Type": MIME[".js"], "Cache-Control": "no-store" })
           .end(await fs.readFile(path.join(RAIZ, SCRIPTS[tipo])));
+      if (tipo === "jogos" && acao === "importar") return html(200, await paginaImportarJogos());
+      if (tipo === "livros" && acao === "importar") return html(200, await paginaImportarLivros());
       if (Object.hasOwn(TIPOS, tipo) && acao === "lista") return html(200, await paginaLista(tipo, url.searchParams));
       if (!Object.hasOwn(TIPOS, tipo) || acao) throw erro(404, "Página não encontrada.");
       return html(200, await (tipo === "diario" ? paginaEscrever(url.searchParams) : pagina(tipo, url.searchParams)));

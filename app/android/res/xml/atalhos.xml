@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Os atalhos ao segurar o ícone do Meu Diário -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="escrever" android:enabled="true" android:icon="@mipmap/icone"
+        android:shortcutShortLabel="@string/atalho_escrever" android:shortcutLongLabel="@string/atalho_escrever_longo">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.meudiario.android"
+            android:targetClass="app.meudiario.android.Principal" android:data="meudiario://abrir/painel/diario" />
+    </shortcut>
+    <shortcut android:shortcutId="estudar" android:enabled="true" android:icon="@mipmap/icone"
+        android:shortcutShortLabel="@string/atalho_estudar">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.meudiario.android"
+            android:targetClass="app.meudiario.android.Principal" android:data="meudiario://abrir/blog/estudos/" />
+    </shortcut>
+</shortcuts>

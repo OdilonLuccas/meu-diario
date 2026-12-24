@@ -16,6 +16,12 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- instalar a versão nova que chegou pela nuvem (o Android sempre pede a confirmação da pessoa) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- o botão Falar usa o reconhecimento de voz do próprio Android -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognizerIntent" />
+        </intent>
+    </queries>
 
     <application
         android:label="Meu Diário"
@@ -37,7 +43,16 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/atalhos" />
         </activity>
+
+        <!-- o widget "Como foi hoje?" da tela inicial -->
+        <receiver android:name=".Widget" android:exported="false" android:label="@string/widget_nome">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget" />
+        </receiver>
 
         <service
             android:name=".Servico"

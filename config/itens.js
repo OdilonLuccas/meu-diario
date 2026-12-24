@@ -10,6 +10,7 @@ export const ITENS = [
       ["", "Dia a dia"],
       ["/caderno/", "Páginas do diário"],
       ["arquivo", "Todos por mês"],
+      ["/ano/", "Meu ano"],
       ["rascunhos", "Rascunhos", true],
       ["/retrospectiva/", "Retrospectiva", true], // começa com barra: é uma página, não uma seção
     ],
@@ -28,7 +29,10 @@ export const ITENS = [
       ["favoritos", "Favoritos"],
       ["estante", "Estante"],
     ],
-    somar: [["livros", "Adicionar livro"]],
+    somar: [
+      ["livros", "Adicionar livro"],
+      ["livros/importar", "Trazer do Goodreads ou planilha"],
+    ],
   },
   {
     url: "/locadora/",
@@ -43,6 +47,7 @@ export const ITENS = [
       ["filmes", "Filmes"],
       ["series", "Séries"],
       ["favoritos", "Favoritos"],
+      ["junto", "Ver junto"],
       ["prateleiras", "Prateleiras"],
     ],
     somar: [
@@ -62,12 +67,59 @@ export const ITENS = [
       ["podcasts", "Podcasts"],
       ["favoritos", "Favoritos"],
       ["antes", "Ouvi antes"],
+      ["playlists", "Playlists"],
     ],
     somar: [
       ["musicas?formato=m%C3%BAsica", "Música"],
       ["musicas?formato=CD", "Álbum"],
       ["musicas?formato=Artista", "Artista"],
       ["musicas?formato=Podcast", "Podcast"],
+    ],
+  },
+  {
+    url: "/fliperama/",
+    nome: "Fliperama",
+    tipo: "jogos",
+    d: "M6 11h4M8 9v4M15 12h.01M18 10h.01M7 6h10a5 5 0 0 1 5 5v2a5 5 0 0 1-9 3h-2a5 5 0 0 1-9-3v-2a5 5 0 0 1 5-5z",
+    subs: [
+      ["", "Tudo"],
+      ["jogando", "Jogando"],
+      ["quero", "Quero jogar"],
+      ["zerados", "Zerei"],
+      ["favoritos", "Favoritos"],
+    ],
+    somar: [
+      ["jogos", "Adicionar jogo"],
+      ["jogos/importar", "Trazer do computador"],
+    ],
+  },
+  {
+    url: "/receitas/",
+    nome: "Receitas",
+    tipo: "receitas",
+    d: "M4 11h16a8 8 0 0 1-8 8a8 8 0 0 1-8-8zM9 7c0-1 1-1.5 1-3M14 7c0-1 1-1.5 1-3M2 11h20",
+    subs: [
+      ["", "Tudo"],
+      ["fazer", "Quero fazer"],
+      ["feitas", "Já fiz"],
+      ["favoritos", "Favoritas"],
+    ],
+    somar: [["receitas", "Adicionar receita"]],
+  },
+  {
+    url: "/estudos/",
+    nome: "Estudos",
+    tipo: "estudos",
+    d: "M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6",
+    subs: [
+      ["", "Hoje"],
+      ["materias", "Matérias"],
+      ["provas", "Provas"],
+      ["revisoes", "Revisões"],
+    ],
+    somar: [
+      ["estudos?formato=mat%C3%A9ria", "Matéria"],
+      ["estudos?formato=prova", "Prova"],
     ],
   },
   {
@@ -92,6 +144,7 @@ export const ITENS = [
       ["", "Tudo"],
       ["depois", "Ver depois"],
       ["videos", "Vídeos"],
+      ["etiquetas", "Etiquetas"],
       ["favoritos", "Favoritos"],
       ["vistos", "Já vi"],
     ],

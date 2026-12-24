@@ -1,0 +1,45 @@
+---
+layout: base.njk
+title: Receitas
+description: As receitas que quero fazer e as que já fiz.
+larga: true
+---
+{% from "pecas.njk" import obra, cartazes, vazio %}
+{% set cat = site | daCategoria("receitas") -%}
+{% set todos = (receitas or []) | ordenar("receitas", site) -%}
+{% set fazer = todos | situacao("quero fazer") -%}
+{% set feitas = todos | situacao("já fiz") -%}
+{% set favoritos = todos | favoritos -%}
+{% set m = fazer[0] or feitas[0] %}
+<h1 class="sr">{{ cat.nome }}</h1>
+<section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
+{%- if m -%}
+  {{ obra(m, "receitas", previa, site, humores) }}
+{%- else -%}
+  {{ vazio("Nenhuma receita ainda", "As receitas que eu quero fazer e as que já fiz aparecem aqui, com foto, ingredientes e o modo de preparo.") }}
+{%- endif -%}
+</section>
+<div class="largura acervo" data-tipo="receitas">
+{% for p in [["fazer",cat.secoes.fazer,fazer,"quero fazer","Nenhuma receita na fila."],["feitas",cat.secoes.feitas,feitas,"já fiz","Nenhuma receita feita ainda."]] -%}
+  {% if p[2].length or previa -%}
+    <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2>
+    {%- if previa %}<p><a href="{{ PAINEL }}/receitas?situacao={{ p[3] | urlencode }}">Adicionar aqui</a></p>{% endif -%}
+    </div>
+    {% if p[2].length -%}
+      {{ cartazes(p[2], "receitas", previa, site, humores) }}
+    {%- else -%}
+      <p class="nada">{{ p[4] }}</p>
+    {%- endif -%}
+    </section>
+  {%- endif -%}
+{% endfor %}
+{% if favoritos.length or previa -%}
+  <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.favoritos }}</h2></div>
+  {%- if favoritos.length -%}
+    {{ cartazes(favoritos, "receitas", previa, site, humores, true) }}
+  {%- else -%}
+    <p class="nada">Abra uma receita e marque Favorita para ela aparecer aqui.</p>
+  {%- endif -%}
+  </section>
+{%- endif %}
+</div>

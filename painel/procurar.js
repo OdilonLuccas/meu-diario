@@ -38,7 +38,7 @@ export async function procurar(q) {
       const partes = [
         i.autor || i.artista,
         i.ano,
-        i.texto,
+        i.trancado ? "" : i.texto,
         i.opiniao,
         i.link,
         i.porque,
@@ -49,7 +49,7 @@ export async function procurar(q) {
         Array.isArray(i.humor) && i.humor.join(", "),
         ...(i.faixas || []).map((f) => f.nome),
       ].filter(Boolean);
-      const titulo = i.titulo || i.texto?.slice(0, 60) || "",
+      const titulo = i.titulo || (i.trancado ? "🔒 Texto trancado" : i.texto?.slice(0, 60)) || "",
         tudo = simples([titulo, ...partes].join("\n"));
       if (!palavras.every((p) => tudo.includes(p))) continue;
       const noTitulo = palavras.every((p) => simples(titulo).includes(p));

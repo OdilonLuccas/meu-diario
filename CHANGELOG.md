@@ -4,6 +4,39 @@ A versão principal tem o número puro (0.12); o instalador do Windows, de teste
 celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+## 0.19 (23/12/2026)
+
+- **Estudos** (parte nova): matérias com assuntos, relógio de **blocos curtos** (15, 25 ou 45 min), horas na semana
+  com gráfico, **questões e acertos**, meta de horas por semana, **revisões** marcadas sozinhas (1, 7 e 30 dias depois)
+  e a **contagem até a prova**, também no topo do diário.
+- **Fliperama** (parte nova): jogos que quero jogar, estou jogando e já zerei, com capa, nota, comentários e o botão
+  **Trazer do computador**, que acha os jogos da pasta Jogos e das listas do RetroArch e procura as capas.
+- **Receitas** (parte nova): foto, tempo, porções, ingredientes, modo de preparo, "já fiz", nota e comentários.
+- Biblioteca: **página em que parei**, com barra de progresso (na última página, o livro vai para "Já li"), e
+  **frases que marquei**.
+- **Meu ano** (Diário > Meu ano): um quadradinho por dia do ano, colorido por quanto escrevi ou por como me senti;
+  cada dia abre o texto.
+- **Hábitos do dia**: caixinhas no início do diário (a lista fica em Personalizar), com os dias seguidos e a semana.
+- **Modelos de texto** ao escrever ("3 coisas boas", "Resumo da semana", "Plantão de hoje", "Como estou"), que dá para
+  mudar em Personalizar.
+- **Falar em vez de digitar**: botão de microfone na folha (no celular, usa o reconhecimento de voz do Android).
+- Android: **widget "Como foi hoje?"** para a tela inicial, **atalhos** ao segurar o ícone (Escrever, Estudar) e o
+  toque no lembrete já abre a folha de escrever.
+- Aparência: **claro de dia, escuro à noite** (com as horas que você escolher), **paleta própria** com três cores
+  (topo, degradê e botões), **foto própria no topo**, **enfeites nas datas especiais** (Natal, ano novo, carnaval,
+  Páscoa, São João e o seu aniversário) e **modo leitura** nos textos (só o texto, letra maior, fundo de papel).
+- Locadora: **onde assistir** (com o botão que procura no JustWatch), **ver junto** (a lista do que você quer ver com
+  cada pessoa) e **aviso de episódio novo** das séries que você está assistindo (confere a cada 6 horas no TVmaze).
+- Discoteca: **trecho da letra** que marcou e **playlists** próprias.
+- Metas: **gráfico** de como cada meta andou e **"Me lembrar desta meta"** (todo dia ou às segundas, no horário do
+  Lembrete, no computador e no celular).
+- Web: **etiquetas** e o aviso dos links **esquecidos há mais de um mês**.
+- Com muitas partes ligadas, o menu de cima mostra o nome embaixo do ícone, para caber tudo.
+- Biblioteca: **trazer livros do Goodreads ou de uma planilha** (CSV, com vírgula ou ponto e vírgula), com capas.
+- **Textos trancados com senha extra**: o texto é cifrado no próprio navegador antes de ser salvo e só abre com a
+  senha (que não fica guardada em lugar nenhum). Título, data e sentimentos continuam à vista e podem ser mudados sem
+  abrir.
+
 ## 0.18 (23/12/2026)
 
 - **Metas do seu jeito:** a meta de leitura deixou de ser obrigatória e virou uma meta comum, que dá para mudar ou

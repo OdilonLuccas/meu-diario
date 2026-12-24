@@ -15,10 +15,18 @@ const PADRAO = {
   ...Object.fromEntries(Object.entries(FORMATO).map(([k, f]) => [k, Object.keys(f.opcoes)[0]])),
   ouvirEm: "apple",
   mostrarFilmes: true,
+  mostrarJogos: true,
+  mostrarProva: true,
   dicas: "sempre",
   ...Object.fromEntries(Object.keys(PARTES).map((k) => [k, true])),
 };
 export const comPadrao = (site) => ({ ...PADRAO, ...site });
+
+const horas = (s, k, padrao) =>
+  Array.from({ length: 24 }, (_, h) => {
+    const atual = s[k] === undefined || s[k] === "" ? padrao : +s[k];
+    return `<option value="${h}"${atual === h ? " selected" : ""}>${h}h</option>`;
+  }).join("");
 
 export function campos(s) {
   // botões de escolher um (pílulas), interruptores e cartões com explicação
@@ -70,8 +78,15 @@ export function campos(s) {
             .join("")}</div></fieldset>`,
       )
       .join("\n"),
-    cor: `<details class="mais"${s.usarCor ? " open" : ""}><summary>Usar uma cor minha</summary><label class="marca"><input type="color" name="cor" value="${esc(s.cor)}">Escolher a cor</label>${chave("usarCor", "Usar a minha cor no lugar da cor da paleta")}</details>`,
-    modo: pilulas("modo", "Claro ou escuro", MODOS),
+    cor: `<details class="mais"${s.usarCor ? " open" : ""}><summary>Montar a minha paleta</summary>
+<div class="minhas-cores"><label class="marca"><input type="color" name="cor" value="${esc(s.cor)}">Cor principal (topo e capas)</label>
+<label class="marca"><input type="color" name="cor2" value="${esc(s.cor2 || "#8a6fd1")}">Segunda cor (o degradê do topo)</label>
+<label class="marca"><input type="color" name="cor3" value="${esc(s.cor3 || "#2f6fb3")}">Cor dos botões e links</label></div>
+<p class="dica">Se a cor dos botões ficar difícil de ler, eu ajusto o tom sozinho.</p>
+${chave("usarCor", "Usar a minha paleta no lugar da paleta pronta")}</details>`,
+    modo: `${pilulas("modo", "Claro ou escuro", MODOS)}<div class="horas-modo" data-so-modo="horario"><label>Fica claro a partir das<select name="diaComeca">${horas(s, "diaComeca", 6)}</select></label><label>e escuro a partir das<select name="noiteComeca">${horas(s, "noiteComeca", 18)}</select></label></div>`,
+    epocas: `<fieldset><legend>Datas especiais</legend>${chave("epocas", "Enfeitar o topo nas datas especiais", "Natal, ano novo, carnaval, Páscoa, São João e o seu aniversário.")}<label>Meu aniversário (dia e mês, opcional)<input type="text" name="aniversario" inputmode="numeric" maxlength="5" placeholder="10/11" pattern="\\d{1,2}/\\d{1,2}" value="${esc(s.aniversario ? s.aniversario.split("-").reverse().join("/") : "")}"></label></fieldset>`,
+    fotoTopo: `<fieldset id="foto-topo" data-so-topo="foto"><legend>Foto do topo</legend>${s.fotoTopo ? `<img class="previa-topo" src="/blog/fotos/${esc(s.fotoTopo)}" alt="A foto atual do topo">` : ""}<input type="file" id="arquivo-topo" accept="image/*" aria-label="Escolher a foto do topo"><input type="hidden" name="fotoTopoNova"><p class="dica">Uma foto deitada fica melhor. Eu escureço um pouco para o nome continuar legível.</p></fieldset>`,
     letra: `<fieldset class="letras"><legend>Letra</legend><div class="escolhas">${Object.entries(LETRAS)
       .map(
         ([v, x]) =>
@@ -114,7 +129,7 @@ const abas = (c) => [
       "M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10zM7.5 12h.01M10 7.5h.01M15 7.5h.01",
     ),
     "Primeiro, claro ou escuro. Depois, uma paleta: ela pinta o topo, os botões e as capas sem foto.",
-    `${c.modo}${c.paletas}${c.cor}`,
+    `${c.modo}${c.paletas}${c.cor}${c.epocas}`,
   ],
   [
     "letras",
@@ -135,7 +150,7 @@ const abas = (c) => [
     "Topo",
     ic("M3 5h18v6H3zM6 15h3v4H6zM11 15h3v4h-3zM16 15h3v4h-3z"),
     "O começo da página do diário: o nome, a frase, o fundo e o que você está fazendo no momento.",
-    `<div class="campos">${c.nome}</div>${c.f.topo}${c.topo}`,
+    `<div class="campos">${c.nome}</div>${c.f.topo}${c.fotoTopo}${c.topo}`,
   ],
   [
     "partes",

@@ -2,6 +2,7 @@
 import { diminui } from "/painel/imagem.js";
 import "/blog/js/humores.js";
 import Turndown from "/painel/turndown.js";
+import { destrancar, limpo, trancar } from "/blog/js/cofre.js";
 
 const f = document.getElementById("escrever"),
   folha = document.getElementById("folha"),
@@ -54,6 +55,79 @@ focar(f.hasAttribute("data-foco"));
 addEventListener("keydown", (e) => e.key === "Escape" && document.body.classList.contains("foco") && focar(false));
 // Ideia para escrever: "Outra ideia" passa para a próxima da lista
 const caixaIdeia = document.querySelector(".ideia-escrever");
+// Modelos de texto: só entram com a folha vazia (ou trocando um modelo que ainda não foi mexido)
+const modelo = document.getElementById("modelo");
+let doModelo = "";
+modelo?.addEventListener("change", () => {
+  const m = JSON.parse(modelo.dataset.modelos)[modelo.value];
+  if (folha.innerText.trim() && folha.innerHTML !== doModelo) {
+    if (!confirmaTroca()) return void (modelo.value = "");
+  }
+  folha.innerHTML = m
+    ? m.texto
+        .split(/\n/)
+        .map((l) => `<p>${l.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`) || "<br>"}</p>`)
+        .join("")
+    : "";
+  doModelo = folha.innerHTML;
+  folha.dispatchEvent(new Event("input", { bubbles: true }));
+  folha.focus();
+});
+// sem caixas do navegador: um aviso na própria página, e o segundo pedido troca
+let pediuTroca = 0;
+function confirmaTroca() {
+  if (Date.now() - pediuTroca < 8000) return true;
+  pediuTroca = Date.now();
+  document.getElementById("diz").textContent = "A folha já tem texto. Escolha o modelo de novo para trocar.";
+  return false;
+}
+
+// Falar em vez de digitar: o reconhecimento de voz do navegador ou, no celular, o do Android
+const falar = document.getElementById("falar"),
+  Reconhece = window.SpeechRecognition || window.webkitSpeechRecognition;
+function escreveFalado(t) {
+  if (!t) return;
+  folha.focus();
+  const antes = folha.innerText.trim() ? " " : "";
+  manda("insertText", antes + t.trim());
+}
+window.aoDitar = (t) => {
+  falar.setAttribute("aria-pressed", "false");
+  escreveFalado(t);
+};
+if (falar && window.MeuDiarioApp?.ditar) {
+  falar.hidden = false;
+  falar.addEventListener("click", () => {
+    falar.setAttribute("aria-pressed", "true");
+    window.MeuDiarioApp.ditar();
+  });
+} else if (falar && Reconhece) {
+  const r = new Reconhece();
+  r.lang = "pt-BR";
+  r.continuous = true;
+  r.interimResults = false;
+  let ouvindo = false;
+  r.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length; i++)
+      if (e.results[i].isFinal) escreveFalado(e.results[i][0].transcript);
+  };
+  r.onend = () => {
+    ouvindo = false;
+    falar.setAttribute("aria-pressed", "false");
+  };
+  r.onerror = (e) => {
+    document.getElementById("diz").textContent =
+      e.error === "not-allowed" ? "Permita o microfone para falar." : "Não consegui ouvir. Tente de novo.";
+  };
+  falar.hidden = false;
+  falar.addEventListener("click", () => {
+    if (ouvindo) return r.stop();
+    ouvindo = true;
+    falar.setAttribute("aria-pressed", "true");
+    r.start();
+  });
+}
+
 caixaIdeia?.querySelector("#outra-ideia").addEventListener("click", () => {
   const lista = JSON.parse(caixaIdeia.dataset.ideias),
     agora = document.getElementById("ideia"),
@@ -272,6 +346,7 @@ let espera,
 async function reserva(saindo) {
   clearTimeout(espera);
   if (!mudou || enviando) return;
+  if (document.getElementById("trancar")?.checked || !aberto) return; // trancado: nada guardado às claras
   guarda();
   mudou = false;
   ultima = Date.now();
@@ -296,7 +371,76 @@ async function reserva(saindo) {
   }
 }
 document.addEventListener("visibilitychange", () => document.hidden && reserva(true));
+/* ---------- textos trancados com senha extra ---------- */
+const marcaTrancar = document.getElementById("trancar"),
+  senhas = document.getElementById("senhas");
+let aberto = !folha.dataset.cifra, // um texto trancado só vira folha depois de aberto com a senha
+  cifrado = false;
+marcaTrancar?.addEventListener("change", () => (senhas.hidden = !marcaTrancar.checked));
+document.getElementById("abrir-texto")?.addEventListener("click", async () => {
+  const senha = document.getElementById("senha-abrir").value,
+    aviso = document.getElementById("diz-abrir");
+  aviso.textContent = "Abrindo…";
+  const r = await destrancar(folha.dataset.cifra, senha);
+  if (!r) return void (aviso.textContent = "Senha errada.");
+  folha.innerHTML = limpo(r.html);
+  f.elements.texto.value = r.md;
+  for (const id of ["senha-extra", "senha-extra2"]) document.getElementById(id).value = senha;
+  folha.hidden = false;
+  folha.contentEditable = "true";
+  document.getElementById("abrir-edicao").remove();
+  aberto = true;
+  folha.focus();
+});
+function quer(trancado) {
+  let h = f.elements.trancado;
+  if (!h) {
+    h = Object.assign(document.createElement("input"), { type: "hidden", name: "trancado", value: "sim" });
+    f.append(h);
+  }
+  h.disabled = !trancado;
+}
+async function cifraESalva() {
+  guarda();
+  const senha = document.getElementById("senha-extra").value;
+  f.elements.texto.value = await trancar({ md: f.elements.texto.value, html: limpo(folha.innerHTML) }, senha);
+  quer(true);
+  cifrado = true;
+  HTMLFormElement.prototype.submit.call(f); // sem passar de novo pelo "submit" daqui
+}
+
 f.addEventListener("submit", (e) => {
+  if (marcaTrancar && !cifrado) {
+    const trancando = marcaTrancar.checked;
+    if (!aberto) {
+      // trancado e fechado: o texto continua como está (cifrado); só muda título, data, sentimentos...
+      if (!trancando) {
+        e.preventDefault();
+        diz.textContent = "Para destrancar, abra o texto com a senha primeiro.";
+        return;
+      }
+      quer(true);
+    } else if (trancando) {
+      e.preventDefault();
+      if (enviando) return;
+      const s1 = document.getElementById("senha-extra").value,
+        s2 = document.getElementById("senha-extra2").value;
+      if (s1.length < 4) return void (diz.textContent = "A senha extra precisa de pelo menos 4 letras ou números.");
+      if (s1 !== s2) return void (diz.textContent = "As duas senhas não são iguais.");
+      guarda();
+      if (!f.elements.texto.value.trim()) return void (diz.textContent = "Escreva algo antes de salvar.");
+      enviando = true;
+      clearTimeout(espera);
+      pedido?.abort();
+      f.querySelector(".salvar").textContent = "Trancando…";
+      cifraESalva().catch(() => {
+        enviando = false;
+        f.querySelector(".salvar").textContent = "Salvar";
+        diz.textContent = "Não consegui trancar. Tente de novo.";
+      });
+      return;
+    } else quer(false);
+  }
   guarda();
   if (enviando || !f.elements.texto.value.trim()) {
     e.preventDefault();

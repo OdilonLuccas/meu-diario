@@ -61,16 +61,29 @@ ${
 <form class="escrever" id="escrever" method="post" action="/painel/diario"${d.foco ? " data-foco" : ""}>
 <input type="hidden" name="id" value="${esc(edita?.id)}"><textarea name="texto" hidden>\n${esc(v.texto)}</textarea>
 <div class="papel">
-<div class="formatar"><div class="grupos" role="toolbar" aria-label="Formatar o texto">${BARRA.map((g) => `<div>${g.map(botao).join("")}</div>`).join("")}<div><button type="button" data-acao="foto" class="comnome">${ic('<path d="M4 5h16v14H4zM4 16l4.5-4.5 4 4 3-3L20 17"/><circle cx="15.5" cy="9" r="1.3"/>')}Foto</button></div></div><button class="salvar">Salvar</button></div>
+<div class="formatar"><div class="grupos" role="toolbar" aria-label="Formatar o texto">${BARRA.map((g) => `<div>${g.map(botao).join("")}</div>`).join("")}<div><button type="button" id="falar" hidden aria-pressed="false" aria-label="Falar em vez de digitar" title="Falar em vez de digitar">${ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}</button><button type="button" data-acao="foto" aria-label="Colocar uma foto" title="Colocar uma foto">${ic('<path d="M4 5h16v14H4zM4 16l4.5-4.5 4 4 3-3L20 17"/><circle cx="15.5" cy="9" r="1.3"/>')}</button></div></div><button class="salvar">Salvar</button></div>
 <div class="pagina"><p class="dia${d.data === "simples" ? " simples" : ""}" id="dia"></p>
 <textarea name="titulo" rows="1" maxlength="200" placeholder="Título" aria-label="Título (opcional)">\n${esc(v.titulo)}</textarea>
-<div class="texto" id="folha" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto" data-vazio="${esc(ideia || "Comece a escrever…")}">${paraFolha(v.texto)}</div></div>
+${
+  v.trancado
+    ? `<div class="abrir-edicao" id="abrir-edicao"><p>🔒 Este texto está trancado.</p><label>Senha extra<input type="password" id="senha-abrir" autocomplete="off"></label><button type="button" id="abrir-texto">Abrir para editar</button><span role="status" id="diz-abrir"></span><p class="dica">Para mudar só o título, os sentimentos ou a data, não precisa abrir.</p></div>`
+    : ""
+}<div class="texto" id="folha" contenteditable="${v.trancado ? "false" : "true"}" role="textbox" aria-multiline="true" aria-label="Texto" data-vazio="${esc(ideia || "Comece a escrever…")}"${v.trancado ? ` data-cifra="${esc(v.texto)}" hidden` : ""}>${v.trancado ? "" : paraFolha(v.texto)}</div></div>
 <p class="rodinha"><span id="conta"${d.metaPalavras ? ` data-meta="${d.metaPalavras}"` : ""}></span><span id="guardado"></span><span id="diz" role="status"></span></p></div>
 <aside class="detalhes" aria-label="Detalhes do texto">${
       ideia
         ? `<div class="ideia-escrever" data-ideias="${esc(JSON.stringify(d.ideiasEmUso))}"><p><small>Ideia para escrever</small><span id="ideia">${esc(ideia)}</span></p><button type="button" class="leve" id="outra-ideia">Outra ideia</button></div>`
         : ""
     }
+${
+  !edita && d.modelosEmUso.length
+    ? `<label class="modelo-escrever">Começar com um modelo<select id="modelo" data-modelos="${esc(JSON.stringify(d.modelosEmUso))}"><option value="">Nenhum (folha em branco)</option>${d.modelosEmUso.map((m, i) => `<option value="${i}">${esc(m.nome)}</option>`).join("")}</select></label>`
+    : ""
+}
+<fieldset class="trancar" id="caixa-trancar"><legend>Trancar com senha extra</legend>
+<label class="marca"><input type="checkbox" name="trancar" value="sim" id="trancar"${v.trancado ? " checked" : ""}>Só abre com uma senha extra</label>
+<div class="senhas" id="senhas"${v.trancado ? "" : " hidden"}><label>Senha extra<input type="password" id="senha-extra" autocomplete="new-password" minlength="4"></label><label>Repita a senha<input type="password" id="senha-extra2" autocomplete="new-password"></label>
+<p class="dica">Sem essa senha, ninguém abre o texto, nem você: ela não fica guardada em lugar nenhum. O título e os sentimentos continuam à vista.</p></div></fieldset>
 <fieldset class="onde"><legend>Guardar como</legend><div>${ONDE.filter(([o]) => o !== "dia" || v.onde === "dia")
       .map(
         ([o, nome, diz]) =>

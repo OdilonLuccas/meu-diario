@@ -22,6 +22,7 @@ export async function guardarPendente(f) {
   const id = f.get("id"),
     pega = (k) => (f.get(k) || "").replace(/\r\n/g, "\n");
   if (!pega("texto").trim() && !pega("titulo").trim()) return tirarPendente(id);
+  if (f.get("trancar") === "sim") return; // texto que vai ser trancado: nada guardado às claras
   await fs.mkdir(PASTA, { recursive: true, mode: 0o700 });
   const p = { quando: agora().slice(0, 16), humor: f.getAll("humor") };
   for (const k of ["titulo", "texto", "data", "onde", "privado"]) p[k] = pega(k);

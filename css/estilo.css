@@ -3102,3 +3102,382 @@ body.achando .fontes {
   flex-basis: 100%;
   color: var(--suave);
 }
+
+/* Meu ano: um quadradinho por dia */
+.ver-ano {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.5rem;
+}
+.ver-ano label {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  cursor: pointer;
+}
+.ver-ano label:has(:checked) {
+  background: var(--acao);
+  border-color: transparent;
+  color: #101115;
+}
+.ver-ano input {
+  position: absolute;
+  opacity: 0;
+}
+.ano-mapa {
+  margin-bottom: 2rem;
+}
+.ano-mapa .topico p {
+  margin: 0;
+  opacity: 0.85;
+}
+.mapa {
+  display: grid;
+  gap: 4px;
+  overflow-x: auto;
+}
+.mes {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  align-items: center;
+}
+.nome-mes {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.mes ol {
+  display: grid;
+  grid-template-columns: repeat(31, minmax(10px, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.q {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.legenda-ano .q {
+  display: inline-block;
+  width: 0.9rem;
+  vertical-align: middle;
+  margin: 0 2px;
+}
+.q.futuro {
+  opacity: 0.35;
+}
+.q.n1 {
+  background: color-mix(in srgb, var(--acao) 35%, transparent);
+}
+.q.n2 {
+  background: color-mix(in srgb, var(--acao) 60%, transparent);
+}
+.q.n3 {
+  background: color-mix(in srgb, var(--acao) 80%, transparent);
+}
+.q.n4 {
+  background: var(--acao);
+}
+a.q:hover,
+a.q:focus-visible {
+  outline: 2px solid currentColor;
+}
+body:has(.ver-ano [value="humor"]:checked) .q.n1,
+body:has(.ver-ano [value="humor"]:checked) .q.n2,
+body:has(.ver-ano [value="humor"]:checked) .q.n3,
+body:has(.ver-ano [value="humor"]:checked) .q.n4 {
+  background: color-mix(in srgb, currentColor 45%, transparent);
+}
+body:has(.ver-ano [value="humor"]:checked) .q.bom {
+  background: #4caf7a;
+}
+body:has(.ver-ano [value="humor"]:checked) .q.meio {
+  background: #e0b54a;
+}
+body:has(.ver-ano [value="humor"]:checked) .q.dificil {
+  background: #d9645a;
+}
+.legenda-ano .so-humor,
+body:has(.ver-ano [value="humor"]:checked) .legenda-ano .so-escrita {
+  display: none;
+}
+body:has(.ver-ano [value="humor"]:checked) .legenda-ano .so-humor {
+  display: block;
+}
+.legenda-ano .so-humor .q.bom {
+  background: #4caf7a;
+}
+.legenda-ano .so-humor .q.meio {
+  background: #e0b54a;
+}
+.legenda-ano .so-humor .q.dificil {
+  background: #d9645a;
+}
+
+/* Hábitos de hoje, no início do diário */
+.habitos-hoje {
+  margin: 1.5rem 0;
+}
+.habitos-hoje h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.6rem;
+}
+.habitos-hoje ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.habitos-hoje li {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel);
+}
+.habitos-hoje form {
+  margin: 0;
+}
+.habitos-hoje button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.habitos-hoje .caixa {
+  line-height: 1;
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--acao);
+  border-radius: 7px;
+  font-weight: 700;
+}
+.habitos-hoje [aria-pressed="true"] .caixa {
+  background: var(--acao);
+  color: var(--fundo);
+}
+.habitos-hoje [aria-pressed="true"] .nome {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+.habitos-hoje small {
+  color: var(--suave);
+}
+.habitos-hoje .semana {
+  display: flex;
+  gap: 3px;
+  margin: 0.45rem 0 0 2.2rem;
+}
+.habitos-hoje .semana i {
+  width: 0.8rem;
+  height: 0.35rem;
+  border-radius: 2px;
+  background: var(--linha);
+}
+.habitos-hoje .semana i.sim {
+  background: var(--acao);
+}
+.modelo-escrever {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 1rem;
+}
+.grupos #falar[aria-pressed="true"] {
+  background: #d9645a;
+  color: #fff;
+}
+
+/* Topo com foto própria */
+.capa.com-foto {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background: #111;
+}
+.capa .foto-topo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55);
+}
+.capa.com-foto h1,
+.capa.com-foto .abertura p {
+  text-shadow: 0 2px 12px #0008;
+}
+/* Datas especiais: o enfeite em cima do nome */
+.capa .enfeite {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.25rem 0.8rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--sobre-capa) 16%, transparent);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.capa .enfeite span {
+  letter-spacing: 0.15em;
+}
+.epoca-natal .capa {
+  background-image: radial-gradient(#fff6 1.5px, transparent 2px), linear-gradient(100deg, var(--capa), var(--capa2));
+  background-size:
+    26px 26px,
+    auto;
+}
+.epoca-saojoao .capa {
+  background-image:
+    repeating-linear-gradient(90deg, #e94f37 0 18px, #f6c445 18px 36px, #3a86c8 36px 54px, #4caf7a 54px 72px),
+    linear-gradient(100deg, var(--capa), var(--capa2));
+  background-size:
+    100% 8px,
+    auto;
+  background-repeat: no-repeat;
+}
+/* Modo leitura nos textos */
+.botao-leitura {
+  float: right;
+  margin: 0 0 0.5rem 1rem;
+}
+html.leitura .menu,
+html.leitura .sub,
+html.leitura main > p:has(> a[href$="/"]),
+html.leitura header,
+html.leitura nav,
+html.leitura .rodape,
+html.leitura .detalhes,
+html.leitura body > p,
+html.leitura .dicas-canto {
+  display: none !important;
+}
+html.leitura body {
+  background: #f6efe2;
+  background-image: none !important;
+  color: #2b2520;
+}
+html.leitura main {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+html.leitura .folha,
+html.leitura .caderno {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  color: inherit;
+  font-size: 1.15em;
+  line-height: 1.85;
+}
+html.leitura .botao-leitura {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 5;
+}
+@media (prefers-color-scheme: dark) {
+  html.leitura body {
+    background: #1b1814;
+    color: #e9e1d3;
+  }
+}
+/* Aparência: a paleta própria e as horas do modo automático */
+.minhas-cores {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.horas-modo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: -0.5rem 0 1rem;
+}
+.previa-topo {
+  display: block;
+  max-width: 22rem;
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 0.6rem;
+}
+
+/* Menu com muitas partes ligadas */
+.barra.muitos .item > a {
+  padding: 0 0.6rem;
+}
+@media (max-width: 90rem) and (min-width: 62.01rem) {
+  /* o nome embaixo do ícone, em letra menor: cabem todas as partes */
+  .barra.muitos .item > a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0 0.5rem;
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 62rem) {
+  .barra.muitos nav {
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  .barra.muitos .item {
+    flex: none;
+  }
+}
+@media (max-width: 36rem) {
+  .barra.muitos .item {
+    min-width: 4.4rem;
+  }
+}
+
+/* Textos trancados com senha extra */
+.trancado:not(.aberto),
+.abrir-edicao {
+  padding: 1.25rem;
+  border: 1px dashed var(--linha);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--papel) 70%, transparent);
+}
+.abrir-trancado,
+.abrir-edicao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: end;
+}
+.abrir-trancado p,
+.abrir-edicao > p:first-child {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+.abrir-trancado label,
+.abrir-edicao label {
+  display: grid;
+  gap: 0.25rem;
+}
+.abrir-edicao .dica {
+  flex-basis: 100%;
+  margin: 0;
+}
+.trancar .senhas {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

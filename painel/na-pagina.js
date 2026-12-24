@@ -1,6 +1,7 @@
 // O que se muda direto na página: comentários, nota, situação, favorito, episódio, contador e etapas das metas.
 import { randomUUID } from "node:crypto";
 import { listaDeEtapas } from "../config/metas.js";
+import { lerSessao } from "../config/estudos.js";
 import { episodios } from "./buscar.js";
 import { agora, erro, guardarNaLixeira } from "./comum.js";
 import { gravarItens, lerItens, marcarConclusao } from "./dados.js";
@@ -35,6 +36,35 @@ const ACOES = {
     item.situacao = opcaoValida(tipo, "situacao", form.get("situacao"));
     if (item.situacao === "lido" && antes === "lendo") item.terminado ||= hoje();
     if (item.situacao === "já vi" && antes !== "já vi") item.visto ||= hoje();
+    if (item.situacao === "zerei" && antes !== "zerei") item.zerado ||= hoje();
+    if (item.situacao === "já fiz" && antes !== "já fiz") item.feita ||= hoje();
+  },
+
+  // estudos: guarda uma sessão (minutos, questões, acertos, assunto) e agenda as revisões do assunto
+  estudar(item, form) {
+    if (item.formato === "prova") throw erro(400, "Escolha uma matéria.");
+    const r = lerSessao(form, item, hoje());
+    if (r.erro) throw erro(400, r.erro);
+    item.sessoes = [...(item.sessoes || []), r.sessao].slice(-2000);
+    item.revisoes = r.revisoes.slice(-300);
+  },
+  // estudos: marca uma revisão como feita
+  revisar(item, form) {
+    const r = (item.revisoes || []).find((x) => x.assunto === form.get("assunto") && x.data === form.get("data"));
+    if (!r) throw erro(404, "Essa revisão não existe mais.");
+    r.feita = hoje();
+  },
+
+  // livros: a página em que parei (e, na última, o livro vai para "Já li")
+  pagina(item, form) {
+    const total = parseInt(item.paginas, 10) || 0,
+      p = (form.get("pagina") || "").trim();
+    if (!/^\d{1,5}$/.test(p) || (total && +p > total)) throw erro(400, `Escreva uma página de 0 a ${total || 99999}.`);
+    item.pagina = p;
+    if (total && +p === total && item.situacao === "lendo") {
+      item.situacao = "lido";
+      item.terminado ||= hoje();
+    }
   },
 
   // séries: avança o episódio ou a temporada
@@ -50,6 +80,15 @@ const ACOES = {
         temporada: String(temporada),
         episodio: String(Math.max(1, episodio + (v === "voltar" ? -1 : 1))),
       });
+    // o aviso de episódio novo é conferido de novo na próxima vez (a cada 6 horas)
+    if (item.novos && v !== "voltar") {
+      const [, t, e] = item.novos.primeiro.match(/T(\d+) E(\d+)/) || [];
+      if (+item.temporada > +t || (+item.temporada === +t && +item.episodio >= +e)) {
+        item.novos.quantos--;
+        if (item.novos.quantos <= 0) delete item.novos;
+        else item.novos.primeiro = `T${item.temporada} E${+item.episodio + 1}`;
+      }
+    }
   },
 
   // metas com contador: soma (ou tira) e, ao chegar no alvo, marca como concluída
@@ -61,6 +100,9 @@ const ACOES = {
       agora = Math.min(9_999_999, Math.max(0, antes + n)),
       alvo = parseInt(item.alvo, 10) || 0;
     item.feito = String(agora);
+    // o histórico (um ponto por dia) desenha o gráfico da meta
+    const h = (item.historico || []).filter((x) => x.data !== hoje());
+    item.historico = [...h, { data: hoje(), feito: agora }].slice(-400);
     if (alvo && agora >= alvo && antes < alvo) item.situacao = "concluída";
     else if (alvo && agora < alvo && item.situacao === "concluída") item.situacao = "em andamento";
     else if (agora > 0 && item.situacao === "ainda não comecei") item.situacao = "em andamento";
@@ -74,6 +116,9 @@ const ACOES = {
     const feitas = (item.feitas || []).filter((x) => etapas.includes(x) && x !== e);
     if (form.get("valor") === "sim") feitas.push(e);
     item.feitas = feitas;
+    item.feitasEm = Object.fromEntries(
+      feitas.map((x) => [x, item.feitasEm?.[x] || hoje()]), // quando cada etapa foi feita (gráfico)
+    );
     if (feitas.length === etapas.length) item.situacao = "concluída";
     else if (item.situacao === "concluída") item.situacao = "em andamento";
     else if (feitas.length && item.situacao === "ainda não comecei") item.situacao = "em andamento";

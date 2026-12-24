@@ -1,5 +1,5 @@
 // As telas do painel: a moldura, os formulários de adicionar e editar e a lista de organizar.
-import { estilo } from "../config/aparencia.js";
+import { estilo, scriptDoHorario } from "../config/aparencia.js";
 import { cssDoDiario } from "../config/personalizar.js";
 import { ICONE } from "../config/icone.js";
 import { menu } from "../config/menu.js";
@@ -30,7 +30,7 @@ function campo(c, v) {
 export const casca = async (titulo, corpo, atual) => {
   const site = await lerDados("site").catch(() => ({ titulo: "Blog" }));
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(titulo)} · Edição</title><link rel="icon" href="${ICONE}"><style id="cores">${estilo(site)}</style><style id="estilo-diario">${cssDoDiario(site)}</style><link rel="stylesheet" href="/blog/css/estilo.css"><link rel="stylesheet" href="/blog/css/ambientes.css"><link rel="stylesheet" href="/blog/css/musica.css"></head><body class="painel">
+<title>${esc(titulo)} · Edição</title><link rel="icon" href="${ICONE}">${scriptDoHorario(site)}<style id="cores">${estilo(site)}</style><style id="estilo-diario">${cssDoDiario(site)}</style><link rel="stylesheet" href="/blog/css/estilo.css"><link rel="stylesheet" href="/blog/css/ambientes.css"><link rel="stylesheet" href="/blog/css/musica.css"></head><body class="painel">
 ${menu(site, atual, true, "/blog")}<main class="largura">${corpo}</main><script src="/blog/js/dicas.js" defer data-so-avisos></script></body></html>`;
 };
 const botaoApagar = (tipo, id) =>
@@ -81,11 +81,13 @@ export async function pagina(tipo, q) {
     filmes: "a Wikipédia e o TVmaze",
     livros: "a Apple e a Open Library",
     musicas: "a Apple ou o Deezer",
+    jogos: "a Wikipédia",
   }[tipo];
-  const busca = capa
-    ? `<div><button type="button" id="procurar">${tipo === "musicas" ? "Procurar na internet" : "Procurar capa e informações"}</button>
-<p class="dica" id="dizcapa" role="status">Escreva o nome e procure. A busca envia só o nome e ${tipo === "filmes" ? "mais nada" : tipo === "livros" ? "o autor" : "o artista"} para ${fonte}.</p><div class="achadas" id="achadas"></div></div>`
-    : "";
+  const busca =
+    capa && fonte
+      ? `<div><button type="button" id="procurar">${tipo === "musicas" ? "Procurar na internet" : "Procurar capa e informações"}</button>
+<p class="dica" id="dizcapa" role="status">Escreva o nome e procure. A busca envia só o nome e ${["filmes", "jogos"].includes(tipo) ? "mais nada" : tipo === "livros" ? "o autor" : "o artista"} para ${fonte}.</p><div class="achadas" id="achadas"></div></div>`
+      : "";
   const serie = tipo === "filmes" && v.formato === "série",
     nome = (edita ? t.muda : t.novo).replace("filme", serie ? "série" : "filme");
   const campos = t.campos

@@ -21,6 +21,39 @@ for (const r of f.tema)
 const mostra = () => {
   const d = Object.fromEntries(new FormData(f));
   alvo.textContent = estilo(d);
+  // "Claro de dia, escuro à noite": a prévia segue a hora de agora
+  const h = new Date().getHours(),
+    dia = +d.diaComeca,
+    noite = +d.noiteComeca;
+  document.documentElement.classList.toggle(
+    "noite",
+    d.modo === "horario" && (dia < noite ? h < dia || h >= noite : h < dia && h >= noite),
+  );
+  for (const e of f.querySelectorAll("[data-so-modo]")) e.hidden = d.modo !== e.dataset.soModo;
+  for (const e of f.querySelectorAll("[data-so-topo]")) e.hidden = d.topo !== e.dataset.soTopo;
 };
+for (const k of ["cor2", "cor3"]) f[k].addEventListener("input", () => (f.usarCor.checked = true));
+// a foto do topo: diminuída aqui mesmo (até 1600 px), antes de ir para o diário
+f.querySelector("#arquivo-topo")?.addEventListener("change", async (e) => {
+  const arq = e.target.files[0];
+  if (!arq) return;
+  const img = await createImageBitmap(arq).catch(() => null);
+  if (!img) return;
+  const escala = Math.min(1, 1600 / Math.max(img.width, img.height)),
+    c = document.createElement("canvas");
+  c.width = Math.round(img.width * escala);
+  c.height = Math.round(img.height * escala);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  f.fotoTopoNova.value = c.toDataURL("image/jpeg", 0.82);
+  let p = f.querySelector(".previa-topo");
+  if (!p) {
+    p = document.createElement("img");
+    p.className = "previa-topo";
+    p.alt = "A nova foto do topo";
+    e.target.before(p);
+  }
+  p.src = f.fotoTopoNova.value;
+  f.dispatchEvent(new Event("input"));
+});
 f.addEventListener("input", mostra);
 mostra();

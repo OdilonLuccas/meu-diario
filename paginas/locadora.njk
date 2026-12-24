@@ -53,6 +53,16 @@ larga: true
     </section>
   {%- endif -%}
 {% endfor %}
+{% set junto = todos | paraVerJunto -%}
+<section id="junto" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.junto or "Ver junto" }}</h2></div>
+{%- if junto.length -%}
+  {% for g in junto -%}
+    <h3 class="com-quem">Com {{ g.nome }}</h3>{{ cartazes(g.itens, "filmes", previa, site, humores, true) }}
+  {%- endfor -%}
+{%- else -%}
+  <p class="nada">Em Editar, escreva com quem quer ver um filme ou série ("Quero ver com"), e ele aparece aqui.</p>
+{%- endif -%}
+</section>
 {% if favoritos.length or previa -%}
   <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.favoritos }}</h2></div>
   {%- if favoritos.length -%}

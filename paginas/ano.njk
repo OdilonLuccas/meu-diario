@@ -1,0 +1,34 @@
+---
+layout: base.njk
+title: Meu ano
+description: Um quadradinho por dia, colorido por quanto escrevi ou por como me senti.
+---
+{% set anos = collections.posts | mapaDoAno -%}
+<h1>Meu ano</h1>
+<form class="ver-ano" aria-label="Colorir por">
+  <label><input type="radio" name="cor" value="escrita" checked>Quanto escrevi</label>
+  <label><input type="radio" name="cor" value="humor">Como me senti</label>
+</form>
+{% for a in anos -%}
+  <section class="ano-mapa" id="ano-{{ a.ano }}">
+    <div class="topico"><h2>{{ a.ano }}</h2><p>{{ a.escritos }} {{ "dia escrito" if a.escritos == 1 else "dias escritos" }}{% if a.maior > 1 %} · maior sequência: {{ a.maior }} dias{% endif %}{% if a.palavras %} · {{ a.palavras.toLocaleString("pt-BR") }} palavras{% endif %}</p></div>
+    <div class="mapa" role="list">
+    {%- for m in a.meses -%}
+      <div class="mes" role="listitem"><span class="nome-mes" title="{{ m.nome }}: {{ m.escritos }} dias">{{ m.nome | truncate(3, true, "") }}</span><ol aria-label="{{ m.nome }} de {{ a.ano }}">
+      {%- for d in m.dias -%}
+        {%- if d.n -%}
+          <li><a href="{{ d.url }}" class="q n{{ d.nivel }} {{ d.tom }}" title="{{ d.data | textoData }}: {{ d.palavras }} palavras{% if d.humor.length %}, {{ d.humor | juntar }}{% endif %}"><span class="sr">{{ d.dia }} de {{ m.nome }}</span></a></li>
+        {%- else -%}
+          <li><span class="q{{ ' futuro' if d.futuro }}"></span></li>
+        {%- endif -%}
+      {%- endfor -%}
+      </ol></div>
+    {%- endfor -%}
+    </div>
+  </section>
+{%- endfor %}
+<div class="legenda-ano">
+  <p class="so-escrita">Menos <span class="q"></span><span class="q n1"></span><span class="q n2"></span><span class="q n3"></span><span class="q n4"></span> mais palavras</p>
+  <p class="so-humor"><span class="q n2 bom"></span> dia bom <span class="q n2 meio"></span> no meio <span class="q n2 dificil"></span> dia difícil <span class="q n2"></span> sem sentimento marcado</p>
+</div>
+<p class="dica">Toque num dia colorido para abrir o que escrevi.</p>

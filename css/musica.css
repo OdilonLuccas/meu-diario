@@ -913,3 +913,11 @@ body.comjanela > main > .player:not([hidden]) {
 .grade .marcanivel + h3 {
   margin-top: 0.1rem;
 }
+/* Discoteca: o trecho da letra */
+blockquote.trecho {
+  margin: 1rem 0 0;
+  padding-left: 1rem;
+  border-left: 3px solid currentColor;
+  font-style: italic;
+  opacity: 0.92;
+}

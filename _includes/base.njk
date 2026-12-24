@@ -7,15 +7,16 @@
 <meta name="description" content="{{ description or site.descricao }}">
 <link rel="icon" href="{{ ICONE | safe }}">
 {% if previa %}{{ CABECA_APP | safe }}{% endif %}
-<style>{{ site | estilo | safe }}</style>
+{{ site | scriptDoHorario | safe }}<style>{{ site | estilo | safe }}</style>
 <link rel="stylesheet" href="/css/estilo.css">
 <link rel="stylesheet" href="/css/ambientes.css">
 <link rel="stylesheet" href="/css/musica.css">
 </head>
-<body>
+{% set ep = site | epoca -%}
+<body{% if ep %} class="epoca epoca-{{ ep.id }}"{% endif %}>
 {{ site | menu(page.url, previa) | safe }}
 {% if page.url == "/" -%}
-  <div class="capa"><div class="largura"><div class="abertura"><h1>{{ site.titulo }}</h1>{% if site.descricao %}<p>{{ site.descricao }}</p>{% endif %}</div>
+  <div class="capa{{ ' com-foto' if site.topo == 'foto' and site.fotoTopo }}">{% if site.topo == "foto" and site.fotoTopo %}<img class="foto-topo" src="/fotos/{{ site.fotoTopo }}" alt="">{% endif %}<div class="largura"><div class="abertura">{% if ep %}<p class="enfeite"><span aria-hidden="true">{{ ep.enfeite }}</span> {{ ep.frase }}</p>{% endif %}<h1>{{ site.titulo }}</h1>{% if site.descricao %}<p>{{ site.descricao }}</p>{% endif %}</div>
   {% if site.mostrarLivros or site.mostrarFilmes != false or site.mostrarMusicas or site.mostrarMeta -%}
     <ul class="momento" aria-label="Meu momento">
     {% if site.mostrarLivros -%}
@@ -31,6 +32,19 @@
           <li><a href="/locadora/#c{{ m.id }}"><span class="quadro alto">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% else %}<span class="semarte capinha" style="{{ m | lombada(site) }}" aria-hidden="true">{{ m.titulo }}</span>{% endif %}</span><small>Assistindo{% if m.episodio %}, T{{ m.temporada or 1 }} E{{ m.episodio }}{% endif %}</small><strong>{{ m.titulo }}</strong></a></li>
         {%- endif -%}
       {% endfor -%}
+    {% endif %}
+    {% if site.mostrarJogos != false and site.usarJogos != false -%}
+      {% for m in (jogos or []) | situacao("jogando") | reverse -%}
+        {% if loop.first -%}
+          <li><a href="/fliperama/#c{{ m.id }}"><span class="quadro alto">{% if m.capa %}<img src="/capas/{{ m.capa }}" alt="">{% else %}<span class="semarte capinha" style="{{ m | lombada(site) }}" aria-hidden="true">{{ m.titulo }}</span>{% endif %}</span><small>Jogando</small><strong>{{ m.titulo }}</strong></a></li>
+        {%- endif -%}
+      {% endfor -%}
+    {% endif %}
+    {% if site.mostrarProva != false and site.usarEstudos != false -%}
+      {% set px = ((estudos or []) | resumoDosEstudos).proxima -%}
+      {% if px -%}
+        <li><a href="/estudos/"><span class="quadro conta"><b>{{ px.faltam }}</b>{{ "dia" if px.faltam == 1 else "dias" }}</span><small>Até a prova</small><strong>{{ px.titulo }}</strong></a></li>
+      {%- endif %}
     {% endif %}
     {% if site.mostrarMusicas -%}
       {% for m in musicas | situacao("ouvindo agora") | reverse -%}
@@ -63,6 +77,8 @@
 {{ content | safe }}</main>
 <script type="module" src="/js/vistas.js"></script>
 <script type="module" src="/js/achar.js"></script>
+<script type="module" src="/js/trancado.js"></script>
+{% if page.url and "/posts/" in page.url %}<script type="module" src="/js/leitura.js"></script>{% endif %}
 {% if previa %}<script src="/js/dicas.js" defer data-dicas="{{ site.dicas or 'sempre' }}"></script>{% endif %}
 </body>
 </html>

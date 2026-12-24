@@ -93,6 +93,29 @@ export const IDEIAS = [
   "Um conselho que eu daria para mim mesmo.",
 ];
 
+// Modelos de texto: "# Nome" e, nas linhas de baixo, o começo do texto
+export const MODELOS = [
+  { nome: "3 coisas boas", texto: "Três coisas boas de hoje:\n1. \n2. \n3. " },
+  {
+    nome: "Resumo da semana",
+    texto: "O que marcou a semana:\n\nO que deu certo:\n\nO que quero mudar na próxima:\n",
+  },
+  { nome: "Plantão de hoje", texto: "Como foi o plantão:\n\nO que resolvi:\n\nComo estou saindo (cansaço, ânimo):\n" },
+  { nome: "Como estou", texto: "Agora eu estou me sentindo:\n\nPor causa de:\n\nO que me ajudaria:\n" },
+];
+const modelosDoTexto = (t) =>
+  String(t || "")
+    .replace(/\r/g, "")
+    .split(/^# */m)
+    .map((b) => b.split("\n"))
+    .map(([nome, ...resto]) => ({
+      nome: [...nome.trim()].slice(0, 40).join(""),
+      texto: resto.join("\n").trim().slice(0, 2000),
+    }))
+    .filter((m) => m.nome && m.texto)
+    .slice(0, 20);
+export const textoDosModelos = (lista) => lista.map((m) => `# ${m.nome}\n${m.texto}`).join("\n\n");
+
 export const PADRAO = {
   ...Object.fromEntries(Object.entries(ESCOLHAS).map(([k, e]) => [k, Object.keys(e.opcoes)[0]])),
   ...Object.fromEntries(Object.entries(MARCAS).map(([k, m]) => [k, m[2]])),
@@ -101,6 +124,8 @@ export const PADRAO = {
   redesAntes: 0,
   listaIdeias: [], // vazia: usa IDEIAS
   sentimentos: [], // vazia: usa a lista de config/humores.js
+  modelos: null, // vazio: usa MODELOS
+  habitos: [], // vazia: sem hábitos no início do diário
 };
 
 const linhas = (texto, max, tam) =>
@@ -125,6 +150,10 @@ export function doDiario(site) {
   for (const k of ["listaIdeias", "sentimentos"])
     d[k] = Array.isArray(d[k]) ? d[k].filter((x) => typeof x === "string") : [];
   d.ideiasEmUso = d.listaIdeias.length ? d.listaIdeias : IDEIAS;
+  d.habitos = Array.isArray(d.habitos) ? d.habitos.filter((x) => typeof x === "string").slice(0, 12) : [];
+  d.modelosEmUso = Array.isArray(d.modelos)
+    ? d.modelos.filter((m) => m && typeof m.nome === "string" && typeof m.texto === "string")
+    : MODELOS;
   return d;
 }
 
@@ -146,6 +175,9 @@ export function lerFormulario(form) {
   const ideias = linhas(form.get("listaIdeias"), 200, 200);
   d.listaIdeias = ideias.join("\n") === IDEIAS.join("\n") ? [] : ideias; // igual à lista pronta: segue a do programa
   d.sentimentos = linhas(form.get("sentimentos"), 80, 24);
+  d.habitos = linhas(form.get("habitos"), 12, 40);
+  const modelos = modelosDoTexto(form.get("modelos"));
+  d.modelos = textoDosModelos(modelos) === textoDosModelos(MODELOS) ? null : modelos; // igual ao pronto: segue o do programa
   return { diario: d };
 }
 
@@ -217,8 +249,14 @@ export const CATEGORIAS = {
     marcas: {
       ritmo: ["Mostrar o ritmo", "“Em dia” ou “faltam tantos para ficar em dia”, nas metas com começo e prazo."],
       ideias: ["Mostrar as ideias de metas prontas", "As sugestões no fim da página Metas."],
+      grafico: ["Mostrar o gráfico", "Uma linha com o quanto cada meta andou, mês a mês (ou semana a semana)."],
     },
   },
+  jogos: {
+    ordens: { ...ORDENS, ano: "Pelo ano de lançamento", nota: "Pela minha nota", data: "Pela data em que zerei" },
+    capas: true,
+  },
+  receitas: { ordens: { ...ORDENS, nota: "Pela minha nota", data: "Pela data em que fiz" }, capas: true },
   web: {
     ordens: ORDENS,
     capas: true,
@@ -297,7 +335,7 @@ export function ordenar(lista, tipo, site, extra = {}) {
     titulo: porTexto((i) => i.titulo),
     autor: porTexto((i) => i.autor || i.artista),
     nota: porMaior((i) => (i.nota ? +i.nota : null)),
-    data: porTexto((i) => i.terminado || i.visto), // AAAA-MM-DD: invertido abaixo
+    data: porTexto((i) => i.terminado || i.visto || i.zerado || i.feita), // AAAA-MM-DD: invertido abaixo
     ano: porMaior((i) => (/^\d{4}/.test(i.ano || "") ? +i.ano.slice(0, 4) : null)),
     gosto: porMaior((i) => {
       const n = (extra.niveis || []).indexOf(i.nivel);
@@ -310,8 +348,10 @@ export function ordenar(lista, tipo, site, extra = {}) {
   if (ordem === "data")
     return l.sort(
       (a, b) =>
-        !(a.terminado || a.visto) - !(b.terminado || b.visto) ||
-        String(b.terminado || b.visto || "").localeCompare(String(a.terminado || a.visto || "")),
+        !(a.terminado || a.visto || a.zerado || a.feita) - !(b.terminado || b.visto || b.zerado || b.feita) ||
+        String(b.terminado || b.visto || b.zerado || b.feita || "").localeCompare(
+          String(a.terminado || a.visto || a.zerado || a.feita || ""),
+        ),
     );
   return ordens[ordem] ? l.sort(ordens[ordem]) : l;
 }

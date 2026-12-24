@@ -26,8 +26,12 @@ export const comeco = (nome) => ({
   musicas: [],
   objetivos: [],
   web: [],
+  jogos: [],
+  receitas: [],
+  estudos: [],
   ouvidas: { tempo: {} },
   redes: { dias: {} },
+  habitos: { dias: {} },
   metas: { migrado: true }, // as metas ficam em objetivos; quem começa escolhe as suas
   site: {
     titulo: `Diário de ${nome}`,

@@ -74,6 +74,9 @@ const DESLIGA = {
   musicas: "usarMusicas",
   metas: "usarMetas",
   web: "usarWeb",
+  jogos: "usarJogos",
+  receitas: "usarReceitas",
+  estudos: "usarEstudos",
 };
 const ligada = (site, i) => !DESLIGA[i.tipo] || site[DESLIGA[i.tipo]] !== false;
 
@@ -99,11 +102,13 @@ export function menu(site, atual, edicao, base = "") {
       : aqui.somar.length === 1
         ? `<a class="botao" href="${PAINEL}/${aqui.somar[0][0]}">${aqui.somar[0][1]}</a>`
         : `<details class="somar"><summary class="botao">Adicionar</summary><div class="caixinha">${aqui.somar.map(([u, n]) => `<a href="${PAINEL}/${u}">${n}</a>`).join("")}</div></details>`;
-  return `<header class="barra"><div class="largura"><a class="nomeblog" href="${base}/">${esc(site.titulo)}</a>
-<nav aria-label="Principal">${ITENS.filter((i) => ligada(site, i) || i === aqui)
+  const visiveis = ITENS.filter((i) => ligada(site, i) || i === aqui);
+  // com muitas partes ligadas, o menu fica só com os ícones nas telas médias (o nome aparece ao parar o mouse)
+  return `<header class="barra${visiveis.length > 6 ? " muitos" : ""}"><div class="largura"><a class="nomeblog" href="${base}/">${esc(site.titulo)}</a>
+<nav aria-label="Principal">${visiveis
     .map(
       (i) =>
-        `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""}>${ic(`<path d="${i.d}"/>`)}<span>${nomeDe(i)}</span></a><div class="caixinha">${links(i).join("")}</div></div>`,
+        `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""} title="${nomeDe(i)}">${ic(`<path d="${i.d}"/>`)}<span>${nomeDe(i)}</span></a><div class="caixinha">${links(i).join("")}</div></div>`,
     )
     .join("")}</nav>
 ${

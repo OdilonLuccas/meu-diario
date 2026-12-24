@@ -73,7 +73,7 @@ const openLibrary = async (q) =>
       autor: d.author_name?.[0],
       img: `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`,
     }));
-async function wikipedia(q, lingua, palavra) {
+async function wikipedia(q, lingua, palavra, filtro = /film|movie|anima|document|telev|série/i) {
   const d = await json(`https://${lingua}.wikipedia.org/w/api.php`, {
     action: "query",
     format: "json",
@@ -90,9 +90,9 @@ async function wikipedia(q, lingua, palavra) {
   });
   return Object.values(d.query?.pages || {})
     .sort((a, b) => a.index - b.index)
-    .filter((p) => p.thumbnail && /film|movie|anima|document|telev|série/i.test(`${p.title} ${p.description || ""}`))
+    .filter((p) => p.thumbnail && filtro.test(`${p.title} ${p.description || ""}`))
     .map((p) => ({
-      titulo: p.title.replace(/ \((filme|film)[^)]*\)/, ""),
+      titulo: p.title.replace(/ \((filme|film|video game|jogo eletrônico|jogo)[^)]*\)/, ""),
       ano: `${p.title} ${p.description || ""}`.match(/\b(19|20)\d\d\b/)?.[0],
       resumo: p.extract ? curto(p.extract.trim()) + " (Fonte: Wikipédia)" : "",
       img: p.thumbnail.source,
@@ -105,6 +105,7 @@ const tvmaze = async (q) =>
     .filter((s) => s.image)
     .map((s) => ({
       titulo: s.name,
+      ref: String(s.id),
       ano: s.premiered?.slice(0, 4),
       resumo: s.summary ? curto(limpa(s.summary)) + " (Em inglês. Fonte: TVmaze)" : "",
       img: s.image.medium.replace("medium_portrait", "original_untouched"),
@@ -159,10 +160,31 @@ const deezer = async (q) =>
     .filter((a) => a.picture_xl && !a.picture_xl.includes("/artist//"))
     .map((a) => ({ titulo: a.name, ref: a.id, img: a.picture_xl.replace("1000x1000", "800x800") }));
 
+// Séries "assistindo": há episódio novo depois do que eu parei? (TVmaze; envia só o nome ou o número da série)
+export async function episodiosNovos(serie, hoje) {
+  const id = /^\d{1,9}$/.test(serie.tvmaze || "")
+    ? serie.tvmaze
+    : String((await json("https://api.tvmaze.com/singlesearch/shows", { q: serie.titulo })).id || "");
+  if (!id) return null;
+  const eps = await json(`https://api.tvmaze.com/shows/${id}/episodes`, {});
+  const t = +serie.temporada || 1,
+    e = +serie.episodio || 0;
+  const novos = eps.filter(
+    (x) => x.airdate && x.airdate <= hoje && x.number && (x.season > t || (x.season === t && x.number > e)),
+  );
+  return {
+    tvmaze: id,
+    novos: novos.length
+      ? { quantos: novos.length, primeiro: `T${novos[0].season} E${novos[0].number}`, data: novos.at(-1).airdate }
+      : null,
+  };
+}
+
 export async function buscar(tipo, q, formato) {
   const fontes = {
     livros: () => [apple(q, "ebook"), ate(openLibrary(q), 3500)],
     filmes: () => (formato === "série" ? [series(q)] : [wikipedia(q, "pt", "filme"), wikipedia(q, "en", "film")]),
+    jogos: () => [wikipedia(q, "en", "video game", /game|jogo/i), wikipedia(q, "pt", "jogo eletrônico", /jogo|game/i)],
     musicas: () => [
       formato === "Artista"
         ? deezer(q)
@@ -172,8 +194,9 @@ export async function buscar(tipo, q, formato) {
             ? apple(q, "music", "album")
             : apple(q, "music", "song"),
     ],
-  }[tipo]();
-  const r = await Promise.allSettled(fontes);
+  }[tipo];
+  if (!fontes) throw new Error("Busca inválida");
+  const r = await Promise.allSettled(fontes());
   if (r.every((x) => x.status === "rejected")) throw r[0].reason;
   const vistos = new Set();
   return r

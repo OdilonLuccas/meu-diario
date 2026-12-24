@@ -18,6 +18,7 @@ larga: true
   </div>
   <div class="dados"><p class="linha">{{ [r.nome, m.autor] | juntar }}</p><h2>{{ m.titulo }}</h2>
   {{ escolha(m, "web", "situacao", ["ver depois", "visto"], m.situacao, "Em que lista fica", previa) }}
+  {% if m.etiquetas %}<p class="onde-ver">{% for e in m.etiquetas | virgulas %}<a href="#etiquetas" data-vai="etiquetas">🏷️ {{ e }}</a>{% endfor %}</p>{% endif %}
   {% if m.opiniao %}<p class="motivo solto">{{ m.opiniao }}</p>{% endif %}
   <div class="comandos"><a href="{{ m.link }}" target="_blank" rel="noopener noreferrer">Abrir no site</a>{{ escolha(m, "web", "nivel", ["favorito"], m.nivel, "Favorito", previa) }}{% if previa %}<a href="{{ PAINEL }}/web?editar={{ m.id }}">Editar</a>{% endif %}</div>
   {% if m.resumo %}<details class="resumo"><summary>Do que se trata</summary><p class="solto">{{ m.resumo }}</p></details>{% endif %}
@@ -55,11 +56,23 @@ larga: true
 </section>
 <div class="largura acervo" data-tipo="web">
 <p class="nada semfonte">Nada dessa fonte nesta lista.</p>
+{% set esquecidos = depois | esquecidos -%}
+{% if esquecidos.length -%}
+  <section id="esquecidos" class="esquecidos" data-vista><div class="topico"><h2>Esquecidos há mais de um mês</h2><p>{{ esquecidos.length }} {{ "link guardado" if esquecidos.length == 1 else "links guardados" }} para ver depois e ainda não vistos. Que tal ver um hoje, ou passar para "Já vi"?</p></div>{{ lista(esquecidos.slice(0, 6), previa, true) }}</section>
+{%- endif %}
 {% for p in [["depois", cat.secoes.depois, depois, "Nada na fila."], ["vistos", cat.secoes.vistos, vistos, "Nada visto ainda."]] -%}
   {% if p[2].length or previa -%}
     <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2></div>{% if p[2].length %}{{ lista(p[2], previa) }}{% else %}<p class="nada">{{ p[3] }}</p>{% endif %}</section>
   {%- endif %}
 {% endfor -%}
+{% set etiquetas = todos | porEtiqueta -%}
+<section id="etiquetas" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.etiquetas or "Etiquetas" }}</h2></div>
+{%- if etiquetas.length -%}
+  {% for e in etiquetas %}<h3 class="com-quem">🏷️ {{ e.nome }} <small>({{ e.itens.length }})</small></h3>{{ lista(e.itens, previa, true) }}{% endfor %}
+{%- else -%}
+  <p class="nada">Em Editar, dê etiquetas aos links (por exemplo: trabalho, receitas), e eles aparecem aqui separados.</p>
+{%- endif -%}
+</section>
 <section id="videos" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.videos }}</h2></div>{% if videos.length %}{{ lista(videos, previa, true) }}{% else %}<p class="nada">Nenhum vídeo guardado.</p>{% endif %}</section>
 <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.favoritos }}</h2></div>{% if favoritos.length %}{{ lista(favoritos, previa, true) }}{% else %}<p class="nada">Marque algo como favorito e ele aparece aqui.</p>{% endif %}</section>
 </div>

@@ -9,13 +9,20 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 
 - **Diário:** uma frase rápida por dia com o humor, ou textos com fotos numa folha que já mostra como vai ficar.
 - **Páginas do diário:** os textos maiores, um por vez, como num caderno. O que não está pronto fica em Rascunhos.
+- **Modelos, voz e textos trancados:** comece com um modelo pronto, fale em vez de digitar e tranque um texto com uma
+  senha extra (cifrado no navegador).
+- **Hábitos do dia e Meu ano:** caixinhas de hábitos com dias seguidos e um quadradinho por dia do ano, pela escrita ou
+  pelo sentimento.
 - **Salvamento automático:** se o navegador fechar sem salvar, o texto volta quando você abrir de novo.
 - **Lembrete (Linux e Android):** um aviso por dia, só se você ainda não escreveu nada.
 - **Neste dia:** o que você escreveu há um mês, há 6 meses ou em outros anos.
 - **Retrospectiva:** o resumo de cada mês e de cada ano, com os destaques: dias escritos, maior sequência, palavras,
   metas cumpridas e preferidos.
-- **Biblioteca:** o que quero ler, estou lendo e já li, com notas e uma estante com as lombadas.
-- **Locadora:** filmes e séries, com temporada e episódio.
+- **Biblioteca:** o que quero ler, estou lendo e já li, com notas, página em que parou, frases marcadas e uma estante
+  com as lombadas. Traz a lista do Goodreads ou de uma planilha.
+- **Locadora:** filmes e séries, com temporada e episódio, onde assistir, com quem ver e aviso de episódio novo.
+- **Estudos:** matérias e provas, blocos de 15, 25 ou 45 minutos, revisões em 1, 7 e 30 dias e contagem até a prova.
+- **Fliperama e Receitas:** jogos (traz da pasta de jogos e do RetroArch) e receitas com ingredientes e preparo.
 - **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir. Nos podcasts, episódios
   completos, velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes.
 - **Web:** links para ver depois. YouTube, Instagram, Reddit, TikTok, X, Vimeo e Spotify abrem ali mesmo. Dá para filtrar
@@ -33,7 +40,8 @@ metas. Sem conta, sem anúncio e sem mensalidade.
 - **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
 - **Exportar para PDF**, **atualizações** (automáticas, perguntando ou manuais) e escolha da versão no Windows.
 - **Celular pelo navegador (opcional):** acesso com senha, por um caminho privado do [Tailscale](https://tailscale.com).
-- **Aparência e Personalizar:** paletas, letras, tamanhos, claro e escuro; papel e letra dos textos, ideias para
+- **Aparência e Personalizar:** paletas (ou a sua, com 3 cores), letras, tamanhos, claro e escuro (ou pelo horário),
+  foto no topo, enfeites em datas especiais, modo leitura; papel e letra dos textos, ideias para
   escrever, sentimentos próprios, modo foco; e, em cada parte, nomes, ordem, tamanho das capas e busca.
 
 | Estante                      | Um livro                    | Aparência                        |
@@ -81,8 +89,8 @@ pela nuvem**. Para criar o .apk você mesmo, no Linux: `./app/android/montar-apk
 
 ## Versões
 
-A versão principal tem o número puro (0.18); o instalador do Windows leva um W (0.18W) e o aplicativo do celular um A
-(0.18A). O que mudou em cada uma está no
+A versão principal tem o número puro (0.19); o instalador do Windows leva um W (0.19W) e o aplicativo do celular um A
+(0.19A). O que mudou em cada uma está no
 [Histórico de versões](CHANGELOG.md).
 
 ## Privacidade

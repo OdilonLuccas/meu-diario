@@ -15,6 +15,7 @@ import {
   padraoDoMenu,
   TAMANHOS_CAPA,
   TEXTOS,
+  textoDosModelos,
 } from "../config/personalizar.js";
 import { erro, esc, gravarDados, lerDados } from "./comum.js";
 import { casca } from "./telas.js";
@@ -41,7 +42,15 @@ const texto = (d, k) => {
   return `<label>${nome}<input type="text" name="${k}" maxlength="${max}" value="${esc(d[k])}" placeholder="${esc(padrao)}"></label>`;
 };
 
-const USAR = { livros: "usarLivros", filmes: "usarFilmes", musicas: "usarMusicas", metas: "usarMetas", web: "usarWeb" };
+const USAR = {
+  livros: "usarLivros",
+  filmes: "usarFilmes",
+  musicas: "usarMusicas",
+  metas: "usarMetas",
+  web: "usarWeb",
+  jogos: "usarJogos",
+  receitas: "usarReceitas",
+};
 const ic = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 // As abas: o diário e as partes ligadas em Aparência
@@ -167,6 +176,9 @@ ${opcoes(d, "guardarComo")}${marca(d, "soParaMim")}${marca(d, "foco")}
 <fieldset><legend>Ideias para escrever</legend>${marca(d, "ideias")}
 <label>Minhas ideias (uma por linha)<textarea name="listaIdeias" rows="8">\n${esc(d.ideiasEmUso.join("\n"))}</textarea></label>
 <p class="dica">Mude, tire ou acrescente. Para voltar às ideias prontas, apague tudo e salve.</p></fieldset>
+<fieldset id="s-modelos"><legend>Modelos de texto</legend>
+<label>Meus modelos (cada um começa com # e o nome; embaixo, o começo do texto)<textarea name="modelos" rows="12">\n${esc(textoDosModelos(d.modelosEmUso))}</textarea></label>
+<p class="dica">Aparecem em “Começar com um modelo”, ao escrever. Vazio, não mostra nenhum.</p></fieldset>
 <h2 id="s-sentimentos">Sentimentos</h2>
 <p class="dica">Os botões de “Como foi o dia” e dos comentários. Valem para o diário inteiro.</p>
 <label>Minha lista de sentimentos (um por linha; pode começar com um emoji, como “😌 Calma”)<textarea name="sentimentos" rows="8" placeholder="${esc(HUMORES.slice(0, 8).join("\n"))}">\n${esc(d.sentimentos.join("\n"))}</textarea></label>
@@ -174,6 +186,9 @@ ${opcoes(d, "guardarComo")}${marca(d, "soParaMim")}${marca(d, "foco")}
 ${opcoes(d, "ordemSentimentos")}${marca(d, "sentimentosNoRapido")}
 <h2 id="s-aparece">Como o diário aparece</h2>
 ${opcoes(d, "textos")}${opcoes(d, "ordem")}${opcoes(d, "data")}${marca(d, "nesteDia")}
+<fieldset id="s-habitos"><legend>Hábitos do dia</legend>
+<label>Meus hábitos (um por linha, até 12; ex.: “Beber 2 litros de água”, “Estudar 1 bloco”)<textarea name="habitos" rows="6">\n${esc(d.habitos.join("\n"))}</textarea></label>
+<p class="dica">Viram caixinhas no início do diário, para marcar a cada dia, com a sequência de dias seguidos. Vazio, não aparece.</p></fieldset>
 <fieldset id="s-redes"><legend>Longe das redes sociais</legend>${marca(d, "redes")}
 <label>Antes, quanto tempo eu passava por dia nas redes (minutos)<input type="number" name="redesAntes" min="0" max="1440" step="1" value="${esc(d.redesAntes)}"></label>
 <p class="dica">Um chute serve (o celular mostra em “Bem-estar digital”). É com ele que o Relatório calcula o tempo que você ganhou.</p></fieldset>

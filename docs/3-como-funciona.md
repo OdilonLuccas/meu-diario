@@ -31,7 +31,8 @@ lixeira/          o que foi apagado (só neste computador)
 app/              o aplicativo: ícones, ficha de instalação, aviso de "sem ligação" e o instalador do Linux
 app/windows/      o instalador do Windows: instalador.nsi; montar-pacote.sh cria dist/MeuDiario-Instalador.exe
 app/android/      o aplicativo do celular: janela (Principal.java), serviço que liga o diário (Servico.java),
-                  lembrete diário (Lembrete.java) e entrega da versão nova ao instalador (Arquivos.java);
+                  lembrete diário e das metas (Lembrete.java), entrega da versão nova ao instalador (Arquivos.java)
+                  e o widget "Como foi hoje?" (Widget.java); res/xml/atalhos.xml são os atalhos do ícone;
                   montar-apk.sh cria dist/MeuDiario-<versão>A.apk e dist/MeuDiario-Android.json
 
 config/
@@ -43,7 +44,10 @@ config/
   retrospectiva.js junta o que aconteceu em cada mês e ano
   personalizar.js escolhas do diário e de cada parte (nomes, ordem, capas) e o estilo delas
   tempo-redes.js  tempo nas redes sociais: tempo ganho e o que daria para fazer com ele
-  metas.js        jeitos de acompanhar uma meta, progresso, ritmo e ideias prontas
+  metas.js        jeitos de acompanhar uma meta, progresso, ritmo, gráfico (linhaDoTempo) e ideias prontas
+  estudos.js      Estudos: horas, questões, revisões (1, 7 e 30 dias) e a contagem até a prova
+  ano.js          Meu ano: um quadradinho por dia, por palavras e por sentimento
+  habitos.js      Hábitos do dia: feito hoje, dias seguidos e a semana
   diario.js       separa páginas, rascunhos e frases do dia
   redes.js        sites que abrem dentro do blog, na página Web
   ouvir.js        Apple Music, Spotify e YouTube Music
@@ -65,6 +69,9 @@ js/
   vistas.js       abas, troca do destaque e salvar sem recarregar
   dicas.js        as dicas discretas no canto, que levam ao manual
   achar.js        o campo Procurar dentro de cada parte (Biblioteca, Locadora, Discoteca, Metas e Web)
+  estudos.js      o relógio de blocos de estudo (continua se a página recarregar)
+  leitura.js      o botão Modo leitura nos textos
+  cofre.js        cifra e decifra os textos trancados no navegador (PBKDF2 + AES-GCM); trancado.js os abre
   humores.js      "Mais opções" nos sentimentos
   tocador.js      o som e a barra de baixo, que continuam ao mudar de página
   web.js          abre o vídeo ou post depois do clique
@@ -86,6 +93,8 @@ painel/
   tela-aparencia.js
   tela-personalizar.js Personalizar: o diário e cada parte (as opções e o estilo estão em config/personalizar.js)
   web.js          título e imagem de um link
+  importar-jogos.js  Fliperama: acha os jogos da pasta Jogos e das listas do RetroArch
+  importar-livros.js Biblioteca: lê o CSV do Goodreads ou de uma planilha
   pendente.js     guarda o texto que ainda não foi salvo
   lembrete.js     o aviso diário para escrever
   tela-manual.js  mostra a pasta docs dentro do blog
@@ -125,13 +134,21 @@ botão de voltar acompanham. Sem nada tocando, as páginas abrem do jeito comum.
 Cada item tem um `id` único, que não deve mudar. Os campos seguem `painel/tipos.js`. Alguns são
 preenchidos sozinhos:
 
-| Campo                     | O que é                                                                 |
-| ------------------------- | ----------------------------------------------------------------------- |
-| `capa`, `tom`             | arquivo em `capas` e a cor tirada dela                                  |
-| `nivel`                   | favorito ou nível de gosto                                              |
-| `sentimentos`             | os comentários, com data e humor                                        |
-| `ouvidos`                 | nomes dos episódios já ouvidos                                          |
-| `ref`, `faixas`, `previa` | número na Apple ou no Deezer, músicas ou episódios, e trecho para tocar |
+| Campo                     | O que é                                                                  |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `capa`, `tom`             | arquivo em `capas` e a cor tirada dela                                   |
+| `nivel`                   | favorito ou nível de gosto                                               |
+| `sentimentos`             | os comentários, com data e humor                                         |
+| `ouvidos`                 | nomes dos episódios já ouvidos                                           |
+| `ref`, `faixas`, `previa` | número na Apple ou no Deezer, músicas ou episódios, e trecho para tocar  |
+| `guardado`                | quando o item entrou (Web: o aviso dos esquecidos)                       |
+| `tvmaze`, `novos`         | séries: número no TVmaze e o episódio novo que saiu                      |
+| `historico`, `feitasEm`   | metas: o contador e as etapas com data, para o gráfico                   |
+| `sessoes`, `revisoes`     | Estudos: cada estudo (minutos, questões, acertos, assunto) e as revisões |
+
+Os hábitos ficam em `_data/habitos.json` (`dias`: os hábitos feitos em cada dia), como o tempo nas redes em
+`_data/redes.json`; a sincronização junta os dois dia a dia. Um texto trancado tem `trancado: true` no topo e, no
+lugar do texto, `{"v":1,"sal","iv","dados"}`: o conteúdo cifrado com a senha extra, que só o navegador conhece.
 
 Os textos do diário se chamam `AAAA-MM-DD-HHMMSS-titulo.md`. A hora define a ordem no mesmo dia. O nome é
 também o endereço do texto, por isso não muda quando o título muda.
@@ -183,7 +200,9 @@ também o endereço do texto, por isso não muda quando o título muda.
 ## Internet
 
 A cópia de segurança envia as anotações para o GitHub. Fora isso, o blog só consulta a internet ao clicar em
-procurar ou atualizar, ao baixar uma capa, ao guardar ou abrir um link da Web e ao tocar uma música ou podcast. A busca envia só o nome (e o autor ou artista). As fontes são Apple, Open Library,
+procurar ou atualizar, ao baixar uma capa, ao guardar ou abrir um link da Web e ao tocar uma música ou podcast. As
+séries que você está assistindo são conferidas no TVmaze a cada 6 horas (só o número ou o nome da série), para o aviso de
+episódio novo. A busca envia só o nome (e o autor ou artista). As fontes são Apple, Open Library,
 Deezer, Wikipédia e TVmaze. As capas pertencem aos seus donos: pense nisso antes de publicar o blog.
 
 ## O aplicativo do celular (Android)

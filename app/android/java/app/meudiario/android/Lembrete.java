@@ -30,7 +30,10 @@ public class Lembrete extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent i) {
-        if (ACAO.equals(i.getAction()) && naoEscreveuHoje(c)) avisar(c);
+        if (ACAO.equals(i.getAction())) {
+            if (naoEscreveuHoje(c)) avisar(c);
+            avisarMetas(c);
+        }
         agendar(c);
     }
 
@@ -77,12 +80,42 @@ public class Lembrete extends BroadcastReceiver {
         return true;
     }
 
+    /** As metas com "Me lembrar" (diario/.estado/lembrar-metas.json, gravado pelo diário): todo dia ou às segundas. */
+    private static void avisarMetas(Context c) {
+        try {
+            File f = new File(c.getFilesDir(), "diario/.estado/lembrar-metas.json");
+            org.json.JSONArray lista = new org.json.JSONArray(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            boolean segunda = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.MONDAY;
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            nm.createNotificationChannel(
+                    new NotificationChannel("metas", "Lembretes das metas", NotificationManager.IMPORTANCE_DEFAULT));
+            PendingIntent abrir = PendingIntent.getActivity(c, 3,
+                    new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("meudiario://abrir/blog/metas/"), c, Principal.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_IMMUTABLE);
+            for (int k = 0; k < lista.length() && k < 10; k++) {
+                JSONObject m = lista.getJSONObject(k);
+                if (!"dia".equals(m.optString("quando")) && !segunda) continue;
+                nm.notify(10 + k, new Notification.Builder(c, "metas")
+                        .setSmallIcon(R.drawable.aviso)
+                        .setContentTitle("Meta: " + m.optString("titulo"))
+                        .setContentText(m.optString("texto"))
+                        .setContentIntent(abrir)
+                        .setAutoCancel(true)
+                        .build());
+            }
+        } catch (Exception e) {
+            // sem metas para lembrar
+        }
+    }
+
     static void avisar(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         nm.createNotificationChannel(
                 new NotificationChannel("lembrete", "Lembrete para escrever", NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent abrir = PendingIntent.getActivity(c, 1,
-                new Intent(c, Principal.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("meudiario://abrir/painel/diario"), c, Principal.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(c, "lembrete")
                 .setSmallIcon(R.drawable.aviso)

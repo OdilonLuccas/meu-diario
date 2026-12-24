@@ -12,13 +12,14 @@ larga: true
     {{ m.situacao | nivel("metas") }}
   {%- endif -%}
 {%- endmacro %}
-{% macro meta(m, p, previa, livros, cat) -%}
+{% macro meta(m, p, previa, livros, cat, grafico) -%}
   {% set agora = livros | situacao("lendo") if p and p.conta == "livros lidos" else [] %}
   <div class="fundo" aria-hidden="true">{% if agora[0] and agora[0].capa %}<img src="/capas/{{ agora[0].capa }}" alt="">{% endif %}</div>
   <div class="largura palco inteiro"><div class="dados"><p class="linha">{{ ["Meta", ("até " + (m.prazo | textoData)) if m.prazo] | juntar }}</p>
   <h2>{% if m.icone %}<span class="icone" aria-hidden="true">{{ m.icone }}</span> {% endif %}{{ m.titulo }}</h2>
   {% if p -%}
     <p class="quem">{{ resumo(m, p) }} · {{ p.porcento }}%</p><progress value="{{ p.feito if p.feito < p.alvo else p.alvo }}" max="{{ p.alvo }}" aria-label="Quanto já andou"></progress>
+    {% if cat.grafico != false %}{{ grafico | safe }}{% endif %}
     {% if p.pronto -%}
       <p class="ritmo">Meta alcançada! 🎉</p>
     {%- elif p.ritmo and cat.ritmo -%}
@@ -72,7 +73,7 @@ larga: true
 <h1 class="sr">Metas</h1>
 <section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
 {%- if principal -%}
-  {{ meta(principal, principal | progressoMeta(livros, filmes, collections.posts), previa, livros, cat) }}
+  {{ meta(principal, principal | progressoMeta(livros, filmes, collections.posts), previa, livros, cat, principal | graficoMeta(livros, filmes, collections.posts)) }}
 {%- else -%}
   <div class="fundo" aria-hidden="true"></div><div class="largura palco inteiro"><div class="dados"><p class="linha">Metas</p><h2>Nenhuma meta por enquanto</h2>
   {% if previa -%}
@@ -97,7 +98,7 @@ larga: true
         {%- if m.sentimentos and m.sentimentos.length -%}
           <span>Última anotação em {{ (m.sentimentos | last).data.slice(0, 10) | textoData }}</span>
         {%- endif -%}
-        </button><template id="c{{ m.id }}">{{ meta(m, pr, previa, livros, cat) }}</template></li>
+        </button><template id="c{{ m.id }}">{{ meta(m, pr, previa, livros, cat, m | graficoMeta(livros, filmes, collections.posts)) }}</template></li>
       {%- endfor -%}
       </ul>
     {%- else -%}

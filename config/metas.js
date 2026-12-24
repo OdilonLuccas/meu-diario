@@ -74,6 +74,42 @@ export function progresso(m, d = {}, hoje = new Date().toLocaleDateString("sv-SE
   });
 }
 
+// Como a meta andou: até 12 pontos (fim de cada mês, ou de cada semana se for curta), do começo até hoje.
+export function linhaDoTempo(m, d = {}, hoje = new Date().toLocaleDateString("sv-SE")) {
+  const agora = progresso(m, d, hoje);
+  if (!agora) return null;
+  const etapas = m.formato === "lista de etapas",
+    contador = m.formato === "contador";
+  const datas = [
+    ...(contador ? (m.historico || []).map((h) => h.data) : []),
+    ...(etapas ? Object.values(m.feitasEm || {}) : []),
+  ]
+    .filter((x) => typeof x === "string")
+    .sort();
+  const comeco = periodo(m, hoje).de || datas[0] || "";
+  if (!comeco || comeco >= hoje) return null;
+  const dias = (Date.parse(hoje) - Date.parse(comeco)) / DIA,
+    porMes = dias > 75;
+  const pontos = [];
+  for (let t = Date.parse(comeco); ;) {
+    const dt = new Date(t);
+    t = porMes ? Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0) : t + 7 * DIA; // fim do mês, ou mais 7 dias
+    let data = new Date(t).toISOString().slice(0, 10);
+    if (data >= hoje) data = hoje;
+    pontos.push(data);
+    if (data === hoje) break;
+    if (porMes) t += DIA;
+  }
+  const feitoEm = (data) => {
+    if (data === hoje) return agora.feito;
+    if (contador) return (m.historico || []).filter((x) => x.data <= data).at(-1)?.feito || 0;
+    if (etapas) return Object.values(m.feitasEm || {}).filter((x) => x <= data).length;
+    return progresso(m, d, data).feito;
+  };
+  const lista = pontos.slice(-12).map((data) => ({ data, feito: Math.min(feitoEm(data), agora.alvo) }));
+  return lista.length >= 2 ? { pontos: lista, alvo: agora.alvo, porMes } : null;
+}
+
 // Completa com a porcentagem e o ritmo: com começo e prazo, quanto já devia estar feito hoje.
 function fim(m, p, hoje, extra = {}) {
   const pronto = p.feito >= p.alvo,

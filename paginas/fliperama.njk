@@ -1,0 +1,46 @@
+---
+layout: base.njk
+title: Fliperama
+description: Os jogos que quero jogar, que estou jogando e os que já zerei.
+larga: true
+---
+{% from "pecas.njk" import obra, cartazes, vazio %}
+{% set cat = site | daCategoria("jogos") -%}
+{% set todos = (jogos or []) | ordenar("jogos", site) -%}
+{% set jogando = todos | situacao("jogando") -%}
+{% set quero = todos | situacao("quero jogar") -%}
+{% set zerados = todos | situacao("zerei") -%}
+{% set favoritos = todos | favoritos -%}
+{% set m = jogando[0] or quero[0] or zerados[0] %}
+<h1 class="sr">{{ cat.nome }}</h1>
+<section class="destaque" id="destaque" tabindex="-1" aria-label="Em destaque">
+{%- if m -%}
+  {{ obra(m, "jogos", previa, site, humores) }}
+{%- else -%}
+  {{ vazio("Nenhum jogo ainda", "Os jogos que eu quero jogar, estou jogando e já zerei aparecem aqui, com a capa, a nota e o que senti.") }}
+{%- endif -%}
+</section>
+<div class="largura acervo" data-tipo="jogos">
+{% for p in [["jogando",cat.secoes.jogando,jogando,"jogando","Nenhum jogo em andamento."],["quero",cat.secoes.quero,quero,"quero jogar","Nada na fila ainda."],["zerados",cat.secoes.zerados,zerados,"zerei","Nenhum jogo zerado ainda."]] -%}
+  {% if p[2].length or previa -%}
+    <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2>
+    {%- if previa %}<p><a href="{{ PAINEL }}/jogos?situacao={{ p[3] | urlencode }}">Adicionar aqui</a></p>{% endif -%}
+    </div>
+    {% if p[2].length -%}
+      {{ cartazes(p[2], "jogos", previa, site, humores) }}
+    {%- else -%}
+      <p class="nada">{{ p[4] }}</p>
+    {%- endif -%}
+    </section>
+  {%- endif -%}
+{% endfor %}
+{% if favoritos.length or previa -%}
+  <section id="favoritos" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.favoritos }}</h2></div>
+  {%- if favoritos.length -%}
+    {{ cartazes(favoritos, "jogos", previa, site, humores, true) }}
+  {%- else -%}
+    <p class="nada">Abra um jogo e marque Favorito para ele aparecer aqui.</p>
+  {%- endif -%}
+  </section>
+{%- endif %}
+</div>

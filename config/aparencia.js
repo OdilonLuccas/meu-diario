@@ -319,7 +319,12 @@ export const FORMATO = {
   },
   topo: {
     nome: "Topo do diário",
-    opcoes: { degrade: { nome: "Degradê" }, liso: { nome: "Uma cor só" }, listras: { nome: "Listras" } },
+    opcoes: {
+      degrade: { nome: "Degradê" },
+      liso: { nome: "Uma cor só" },
+      listras: { nome: "Listras" },
+      foto: { nome: "Uma foto minha" },
+    },
   },
   momento: {
     nome: "Cartões do topo",
@@ -387,7 +392,54 @@ export const MODOS = {
   auto: { nome: "Igual ao do computador" },
   claro: { nome: "Sempre claro" },
   escuro: { nome: "Sempre escuro" },
+  horario: { nome: "Claro de dia, escuro à noite" },
 };
+// "Claro de dia, escuro à noite": das 6h às 18h claro, se a pessoa não mudar
+export const HORAS = (site) => {
+  const h = (v, p) => (Number.isInteger(+v) && +v >= 0 && +v <= 23 && String(v).trim() !== "" ? +v : p);
+  return { dia: h(site?.diaComeca, 6), noite: h(site?.noiteComeca, 18) };
+};
+// O que vai no <head>, antes do estilo: marca a noite no <html> (e confere a cada minuto)
+export function scriptDoHorario(site) {
+  if (site?.modo !== "horario") return "";
+  const { dia, noite } = HORAS(site);
+  return `<script>(function(){var d=document.documentElement;function f(){var h=new Date().getHours();d.classList.toggle("noite",${dia}<${noite}?h<${dia}||h>=${noite}:h<${dia}&&h>=${noite})}f();setInterval(f,6e4)})()</script>`;
+}
+
+// Datas especiais (Aparência > Cores > Enfeitar nas datas especiais). "hoje" é "AAAA-MM-DD".
+function pascoa(ano) {
+  const a = ano % 19,
+    b = Math.floor(ano / 100),
+    c = ano % 100,
+    d = Math.floor(b / 4),
+    e = b % 4,
+    f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30,
+    i = Math.floor(c / 4),
+    k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7,
+    m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mes = Math.floor((h + l - 7 * m + 114) / 31),
+    dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(ano, mes - 1, dia);
+}
+export function epocaDe(site, hoje) {
+  if (!site?.epocas) return null;
+  const [ano, mes, dia] = hoje.split("-").map(Number),
+    md = hoje.slice(5),
+    t = Date.UTC(ano, mes - 1, dia),
+    p = pascoa(ano),
+    dias = (n) => n * 864e5;
+  const niver = /^\d\d-\d\d$/.test(site.aniversario || "") ? site.aniversario : "";
+  if (niver && md === niver) return { id: "aniversario", enfeite: "🎂🎈🎉", frase: "Feliz aniversário!" };
+  if (md >= "12-20" && md <= "12-26") return { id: "natal", enfeite: "🎄⭐🎁", frase: "Feliz Natal!" };
+  if (md === "12-31" || md === "01-01") return { id: "anonovo", enfeite: "🎆✨🥂", frase: "Feliz ano novo!" };
+  if (t >= p - dias(50) && t <= p - dias(46)) return { id: "carnaval", enfeite: "🎭🎊🥁", frase: "Bom carnaval!" };
+  if (t >= p - dias(2) && t <= p) return { id: "pascoa", enfeite: "🐣🍫🌷", frase: "Feliz Páscoa!" };
+  if (md >= "06-01" && md <= "06-30") return { id: "saojoao", enfeite: "🌽🔥🎶", frase: "Arraiá! Bom São João!" };
+  return null;
+}
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
@@ -460,8 +512,10 @@ export function estilo(site) {
   const tema = tem(TEMAS, site.tema, "mar"),
     letra = tem(LETRAS, site.letra, "livro");
   const propria = site.usarCor && /^#[0-9a-f]{6}$/i.test(site.cor || "");
+  const minha = (k) => (/^#[0-9a-f]{6}$/i.test(site[k] || "") ? site[k] : undefined);
+  // a paleta própria: a cor principal e, se quiser, a segunda do topo e a dos botões
   const cor = propria ? site.cor : tema.cor,
-    par = propria ? [] : [tema.cor2, tema.ar, tema.forte];
+    par = propria ? [minha("cor2"), cor, minha("cor3") || ""] : [tema.cor2, tema.ar, tema.forte];
   const livros = [cor, ...tema.livros.slice(1)];
   const vars = (e) =>
     Object.entries(e && !propria && tema.forte ? paleta(tema.forte, true, undefined, tema.ar) : paleta(cor, e, ...par))
@@ -472,6 +526,8 @@ export function estilo(site) {
     livros.map((c, i) => `--l${i}:${c};--s${i}:${sobre(c)}`).join(";");
   const modo = site.modo,
     extra = formato(site);
+  if (modo === "horario")
+    return `:root{color-scheme:light;${base};${vars(false)}}:root.noite{color-scheme:dark;${vars(true)}}${extra}`;
   if (modo === "escuro" || modo === "claro")
     return `:root{color-scheme:${modo === "escuro" ? "dark" : "light"};${base};${vars(modo === "escuro")}}${extra}`;
   return `:root{color-scheme:light dark;${base};${vars(false)}}@media(prefers-color-scheme:dark){:root{${vars(true)}}}${extra}`;
