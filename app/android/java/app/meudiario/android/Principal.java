@@ -51,6 +51,7 @@ public class Principal extends Activity {
     private static final String ENDERECO = "http://127.0.0.1:" + Servico.PORTA;
     private static final int ESCOLHER_ARQUIVO = 1;
     private static final int DITAR = 2;
+    private static final int MICROFONE = 8;
     /** A página pedida por um atalho, pelo widget ou pelo lembrete ("/painel/diario"), aberta quando o diário estiver pronto. */
     private String pedida;
     private static final int FUNDO = Color.rgb(0xf4, 0xef, 0xe4);
@@ -63,12 +64,19 @@ public class Principal extends Activity {
     private Button tentar;
     private WebView web;
     private ValueCallback<Uri[]> escolha;
+    private android.webkit.PermissionRequest pedidoMicrofone; // a folha quer gravar um áudio
+    private Intent compartilhado; // o que outro aplicativo mandou para o diário (Compartilhar)
+    private FrameLayout cadeado; // a tela da trava (Ajustes > Trancar o aplicativo)
+    private boolean destrancado = false, pedindoDigital = false;
+    private long saiuEm = 0, cancelouEm = 0;
 
     @Override
     protected void onCreate(Bundle salvo) {
         super.onCreate(salvo);
         Lembrete.agendar(this); // se o lembrete estiver ligado, o próximo aviso fica agendado
         pedida = caminhoPedido(getIntent());
+        receber(getIntent());
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!travaLigada());
         raiz = new FrameLayout(this);
         raiz.setBackgroundColor(FUNDO);
         if (Build.VERSION.SDK_INT >= 30) {
@@ -170,10 +178,147 @@ public class Principal extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        String p = caminhoPedido(i);
+        String p = receber(i) ? pedida : caminhoPedido(i);
         if (p == null) return;
         if (web != null && web.getVisibility() == View.VISIBLE) web.loadUrl(ENDERECO + p);
         else pedida = p;
+    }
+
+    /* ---------- Compartilhar com o diário (de outro aplicativo) ---------- */
+    private static final Pattern LINK = Pattern.compile("https?://\\S+");
+
+    /** Um link (com pouco texto) vira um item novo do Web; texto e fotos abrem uma folha nova do diário. */
+    private boolean receber(Intent i) {
+        if (i == null || !(Intent.ACTION_SEND.equals(i.getAction()) || Intent.ACTION_SEND_MULTIPLE.equals(i.getAction())))
+            return false;
+        String t = i.getStringExtra(Intent.EXTRA_TEXT), tipo = i.getType();
+        Matcher m = LINK.matcher(t == null ? "" : t);
+        if ((tipo == null || !tipo.startsWith("image/")) && m.find() && t.length() - m.group().length() < 150) {
+            String resto = t.replace(m.group(), "").trim(), assunto = i.getStringExtra(Intent.EXTRA_SUBJECT);
+            String titulo = assunto != null && !assunto.isBlank() ? assunto : resto;
+            pedida = "/painel/web?link=" + Uri.encode(m.group())
+                    + (titulo.isEmpty() ? "" : "&titulo=" + Uri.encode(titulo.length() > 200 ? titulo.substring(0, 200) : titulo));
+            compartilhado = null;
+        } else {
+            compartilhado = i;
+            pedida = "/painel/diario?compartilhado=1";
+        }
+        return true;
+    }
+
+    /** Lê uma foto compartilhada (só de outros aplicativos, nada dos arquivos do próprio diário). */
+    private byte[] lerFoto(Uri u) {
+        if (u == null || !"content".equals(u.getScheme()) || Arquivos.AUTORIDADE.equals(u.getAuthority())) return null;
+        try (InputStream i = getContentResolver().openInputStream(u)) {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[64 * 1024];
+            for (int n; (n = i.read(b)) > 0; ) {
+                o.write(b, 0, n);
+                if (o.size() > 25_000_000) return null;
+            }
+            return o.toByteArray();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /* ---------- a trava: digital (ou o PIN do celular) para abrir ---------- */
+    private android.content.SharedPreferences escolhas() {
+        return getSharedPreferences("aparelho", MODE_PRIVATE);
+    }
+
+    private boolean travaLigada() {
+        return escolhas().getBoolean("trava", false);
+    }
+
+    private String estadoDaTrava() {
+        if (travaLigada()) return "ligada";
+        return podeConfirmar() ? "desligada" : "sem-bloqueio";
+    }
+
+    /** O celular tem digital, PIN, padrão ou senha para confirmar quem é? */
+    private boolean podeConfirmar() {
+        return Build.VERSION.SDK_INT >= 30
+                ? getSystemService(android.hardware.biometrics.BiometricManager.class).canAuthenticate(
+                        android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                        == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+                : getSystemService(android.app.KeyguardManager.class).isDeviceSecure();
+    }
+
+    private void pedirDigital(String porque, Runnable certo, Runnable errado) {
+        android.hardware.biometrics.BiometricPrompt.Builder b =
+                new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("Meu Diário").setSubtitle(porque);
+        if (Build.VERSION.SDK_INT >= 30)
+            b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
+                    | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+        else b.setDeviceCredentialAllowed(true);
+        b.build().authenticate(new android.os.CancellationSignal(), getMainExecutor(),
+                new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) {
+                        certo.run();
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int codigo, CharSequence msg) {
+                        errado.run();
+                    }
+                });
+    }
+
+    private void trancar() {
+        if (!podeConfirmar()) {
+            // tiraram o PIN e a digital do celular: sem como confirmar, a trava sai (senão o diário nunca mais abriria)
+            escolhas().edit().putBoolean("trava", false).apply();
+            if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(true);
+            Toast.makeText(this, "A trava foi desligada: o celular está sem PIN e sem digital.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (cadeado == null) {
+            cadeado = new FrameLayout(this);
+            cadeado.setBackgroundColor(FUNDO);
+            cadeado.setClickable(true); // nada passa para o diário embaixo
+            LinearLayout l = new LinearLayout(this);
+            l.setOrientation(LinearLayout.VERTICAL);
+            l.setGravity(Gravity.CENTER);
+            TextView t = new TextView(this);
+            t.setText("O diário está trancado");
+            t.setTextSize(20);
+            t.setTextColor(Color.rgb(0x2a, 0x2a, 0x2a));
+            t.setGravity(Gravity.CENTER);
+            int m = (int) (24 * getResources().getDisplayMetrics().density);
+            t.setPadding(m, m, m, m);
+            Button b = new Button(this);
+            b.setText("Destrancar");
+            b.setOnClickListener(v -> destrancar());
+            l.addView(t);
+            l.addView(b);
+            cadeado.addView(l, new FrameLayout.LayoutParams(-1, -1));
+            raiz.addView(cadeado, new FrameLayout.LayoutParams(-1, -1));
+        }
+        destrancado = false;
+        cadeado.setVisibility(View.VISIBLE);
+        cadeado.bringToFront();
+        if (System.currentTimeMillis() - cancelouEm > 3000) destrancar(); // quem cancelou toca em Destrancar
+    }
+
+    private void destrancar() {
+        if (pedindoDigital) return;
+        pedindoDigital = true;
+        pedirDigital("Destrancar o diário", () -> {
+            pedindoDigital = false;
+            destrancado = true;
+            cadeado.setVisibility(View.GONE);
+        }, () -> {
+            pedindoDigital = false;
+            cancelouEm = System.currentTimeMillis();
+        });
+    }
+
+    private void avisarPagina(String funcao, String valor) {
+        if (web != null)
+            web.evaluateJavascript("window." + funcao + " && " + funcao + "(" + org.json.JSONObject.quote(valor) + ")", null);
     }
 
     private void voltarParaEspera() {
@@ -242,6 +387,26 @@ public class Principal extends Activity {
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 return escolherArquivo(cb, p);
+            }
+
+            // Gravar um áudio na folha: só o microfone, só para o próprio diário, com a permissão do Android
+            @Override
+            public void onPermissionRequest(android.webkit.PermissionRequest p) {
+                boolean audio = false;
+                for (String r : p.getResources())
+                    if (android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) audio = true;
+                if (!audio || !doDiario(p.getOrigin())) {
+                    p.deny();
+                    return;
+                }
+                if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    p.grant(new String[] {android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    return;
+                }
+                if (pedidoMicrofone != null) pedidoMicrofone.deny();
+                pedidoMicrofone = p;
+                requestPermissions(new String[] {android.Manifest.permission.RECORD_AUDIO}, MICROFONE);
             }
 
             // janelas novas (links "_blank", a aba de permitir a nuvem): vão para o navegador do celular
@@ -314,6 +479,18 @@ public class Principal extends Activity {
             escolha = null;
             return false;
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int pedido, String[] quais, int[] respostas) {
+        if (pedido == MICROFONE && pedidoMicrofone != null) {
+            if (respostas.length > 0 && respostas[0] == android.content.pm.PackageManager.PERMISSION_GRANTED)
+                pedidoMicrofone.grant(new String[] {android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else pedidoMicrofone.deny();
+            pedidoMicrofone = null;
+            return;
+        }
+        super.onRequestPermissionsResult(pedido, quais, respostas);
     }
 
     @Override
@@ -403,7 +580,6 @@ public class Principal extends Activity {
             });
         }
 
-        /** O botão Falar, ao escrever: o reconhecimento de voz do Android devolve o texto para a folha. */
         /** Usa o pacote leve já baixado e conferido pelo diário: fecha o diário, troca o programa e abre de novo. */
         @JavascriptInterface
         public void atualizarPrograma(String nome) {
@@ -424,6 +600,55 @@ public class Principal extends Activity {
             });
         }
 
+        /** Ajustes > Trancar o aplicativo: "ligada", "desligada" ou "sem-bloqueio" (o celular não tem PIN nem digital). */
+        @JavascriptInterface
+        public String trava() {
+            return estadoDaTrava();
+        }
+
+        /** Liga ou desliga a trava, sempre confirmando com a digital (ou o PIN); a página recebe aoMudarTrava(estado). */
+        @JavascriptInterface
+        public void mudarTrava(boolean liga) {
+            runOnUiThread(() -> pedirDigital(liga ? "Confirme para trancar o diário" : "Confirme para tirar a trava", () -> {
+                escolhas().edit().putBoolean("trava", liga).apply();
+                destrancado = true;
+                if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!liga);
+                avisarPagina("aoMudarTrava", estadoDaTrava());
+            }, () -> avisarPagina("aoMudarTrava", estadoDaTrava())));
+        }
+
+        /** A folha nova pergunta o que veio pelo Compartilhar: {"texto": ..., "fotos": ["data:image/...;base64,..."]}. */
+        @JavascriptInterface
+        public String compartilhado() {
+            Intent i = compartilhado;
+            compartilhado = null;
+            org.json.JSONObject r = new org.json.JSONObject();
+            if (i == null) return "{}";
+            try {
+                String t = i.getStringExtra(Intent.EXTRA_TEXT);
+                if (t != null) r.put("texto", t.length() > 20000 ? t.substring(0, 20000) : t);
+                ArrayList<Uri> us = new ArrayList<>();
+                if (Intent.ACTION_SEND_MULTIPLE.equals(i.getAction())) {
+                    ArrayList<Uri> l = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                    if (l != null) us.addAll(l);
+                } else us.add(i.getParcelableExtra(Intent.EXTRA_STREAM));
+                org.json.JSONArray fotos = new org.json.JSONArray();
+                for (Uri u : us) {
+                    if (fotos.length() >= 6 || u == null) continue;
+                    String tipo = getContentResolver().getType(u);
+                    if (tipo == null || !tipo.startsWith("image/")) continue;
+                    byte[] b = lerFoto(u);
+                    if (b != null)
+                        fotos.put("data:" + tipo + ";base64," + android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP));
+                }
+                r.put("fotos", fotos);
+            } catch (Exception e) {
+                android.util.Log.w("MeuDiario", "compartilhado", e);
+            }
+            return r.toString();
+        }
+
+        /** O botão Falar, ao escrever: o reconhecimento de voz do Android devolve o texto para a folha. */
         @JavascriptInterface
         public void ditar() {
             Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -522,6 +747,8 @@ public class Principal extends Activity {
     protected void onStart() {
         super.onStart();
         Servico.foraDesde = 0;
+        // a trava: ao abrir e ao voltar depois de 1 minuto fora (a tela da digital também tira o diário da frente)
+        if (travaLigada() && !pedindoDigital && (!destrancado || System.currentTimeMillis() - saiuEm > 60_000)) trancar();
         // o diário desligou enquanto o aplicativo estava fora da tela: liga de novo
         if ("parado".equals(Servico.estado) && web != null) {
             ligarServico();
@@ -532,12 +759,14 @@ public class Principal extends Activity {
     @Override
     protected void onStop() {
         Servico.foraDesde = System.currentTimeMillis();
+        if (!pedindoDigital) saiuEm = System.currentTimeMillis();
         super.onStop();
     }
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.getVisibility() == View.VISIBLE && web.canGoBack()) web.goBack();
+        if (cadeado != null && cadeado.getVisibility() == View.VISIBLE) moveTaskToBack(true);
+        else if (web != null && web.getVisibility() == View.VISIBLE && web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
 

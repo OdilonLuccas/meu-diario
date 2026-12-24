@@ -43,6 +43,16 @@ async function porDados(pasta, { nome, dias, cheio }) {
     for (const f of fs.readdirSync(path.join(CODIGO, "testes/exemplo"))) {
       // o que foi lido ou visto, em datas recentes (para aparecer na Retrospectiva e no Livro do ano)
       const itens = JSON.parse(fs.readFileSync(path.join(CODIGO, "testes/exemplo", f), "utf8"));
+      // "@+5" e "@-3" viram datas a partir de hoje (Estudos: sessões, revisões, cartões e prova)
+      const datas = (x) =>
+        Array.isArray(x)
+          ? x.map(datas)
+          : x && typeof x === "object"
+            ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, datas(v)]))
+            : typeof x === "string" && /^@[+-]?\d+$/.test(x)
+              ? new Date(Date.now() + +x.slice(1) * 864e5).toLocaleDateString("sv-SE")
+              : x;
+      itens.splice(0, itens.length, ...datas(itens));
       itens.forEach((i, n) => {
         const d = new Date(Date.now() - (n + 1) * 9 * 864e5).toLocaleDateString("sv-SE");
         if (i.situacao === "lido") i.terminado ||= d;
@@ -111,7 +121,12 @@ export async function diarioDeExemplo({ dias = 12, cheio = false, nome = "Teste"
   const pedir = (caminho, corpo) =>
     fetch(endereco + caminho, {
       method: corpo ? "POST" : "GET",
-      body: corpo ? new URLSearchParams(corpo) : undefined,
+      // listas viram campos repetidos (dia=1&dia=2), como num formulário
+      body: corpo
+        ? new URLSearchParams(
+            Object.entries(corpo).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x) => [k, x]) : [[k, v]])),
+          )
+        : undefined,
       headers: { "x-blog-interna": chave },
       redirect: "manual",
     });

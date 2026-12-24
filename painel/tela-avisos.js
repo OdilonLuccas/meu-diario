@@ -22,7 +22,7 @@ export async function paginaAvisos(q, noCelular) {
   const temLembrete = DONO && (LINUX || ANDROID);
   let lembretes = "";
   if (temLembrete) {
-    const { hora, ligado: on, escrever, estudos, metas } = await lerLembrete();
+    const { hora, ligado: on, escrever, estudos, metas, semana } = await lerLembrete();
     // no celular, o aplicativo agenda (ou cancela) o aviso do Android sempre que esta página abre
     const app = ANDROID
       ? `<script>try{window.MeuDiarioApp&&MeuDiarioApp.lembrete(${q.get("ok") === "teste"})}catch(e){}</script>`
@@ -35,6 +35,7 @@ export async function paginaAvisos(q, noCelular) {
 ${chave("escrever", "Escrever", "O “Como foi hoje?”, só se o dia ainda não tiver nada escrito.", escrever)}
 ${chave("estudos", "Estudos", "As revisões do dia e a contagem da prova (todo dia na última semana).", estudos)}
 ${chave("metas", "Metas", "As metas com “Me lembrar” (escolhido em cada meta).", metas)}
+${chave("semana", "Resumo da semana", "No domingo: dias escritos, como você se sentiu, estudos e o que terminou.", semana)}
 </fieldset>
 <p class="dica">${on ? `Ligado, às ${hora}.` : "Desligado: nenhum lembrete chega."}</p>
 <div class="acoes"><button>${on ? "Guardar" : "Ligar os lembretes"}</button>${on ? '<button class="leve" formaction="/painel/lembrete/desligar" formnovalidate>Desligar tudo</button>' : ""}<button class="leve" formaction="/painel/lembrete/testar" formnovalidate>Testar agora</button></div></form>`

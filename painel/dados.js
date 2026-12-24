@@ -1,4 +1,5 @@
 // Lê, confere, grava e apaga as anotações (pastas _data, posts e capas).
+import { lerAudio } from "../config/midia.js";
 import { ondeFica } from "../config/diario.js";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
@@ -215,6 +216,15 @@ export function salvarRapido(form) {
 }
 
 // Foto para usar dentro de um texto. Chega já diminuída pelo navegador.
+// Um áudio gravado na folha (até uns 15 minutos): fica na pasta das fotos, com um nome sorteado
+export async function salvarAudio(form) {
+  const a = lerAudio(form.get("audio"));
+  if (!a || a.dados.length > 15e6) throw erro(400, "Não consegui guardar esse áudio.");
+  await fs.mkdir(FOTOS, { recursive: true });
+  const nome = randomUUID() + a.ext;
+  await fs.writeFile(path.join(FOTOS, nome), a.dados);
+  return nome;
+}
 export async function salvarFoto(form) {
   const dados = Buffer.from((form.get("foto") || "").replace(/^data:image\/jpeg;base64,/, ""), "base64");
   if (dados.length < 4 || dados.length > 3e6 || dados.readUIntBE(0, 3) !== 0xffd8ff)

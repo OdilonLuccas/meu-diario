@@ -133,6 +133,48 @@ try {
       assert.match(await pagina("/blog/galeria/"), /<img src="\/blog\/fotos\/teste\.png" alt="Ícone"/),
     );
   });
+  await teste("áudio no texto: guardar, tocar na página e uma linha no papel", async () => {
+    const webm = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(300, 1)]);
+    const r = await pedir("/painel/diario/audio", {
+      audio: "data:audio/webm;codecs=opus;base64," + webm.toString("base64"),
+    });
+    assert.equal(r.status, 200);
+    const nome = await r.text();
+    assert.match(nome, /^[\w-]+\.webm$/);
+    assert.ok(fs.existsSync(path.join(PASTA, "fotos", nome)));
+    const falso = await pedir("/painel/diario/audio", {
+      audio: "data:audio/webm;base64," + Buffer.alloc(300).toString("base64"),
+    });
+    assert.equal(falso.status, 400, "aceitou um arquivo que não é áudio");
+    await enviar("/painel/diario", {
+      titulo: "Com áudio",
+      texto: `Escuta.\n\n![Áudio](/fotos/${nome})`,
+      data: new Date().toLocaleDateString("sv-SE"),
+      onde: "pagina",
+    });
+    const post = await espera(async () => {
+      const link = (await pagina("/blog/")).match(/href="(\/blog\/[^"]+)"[^>]*>[^<]*Com áudio/)?.[1];
+      assert.ok(link, "o texto com áudio não apareceu");
+      return pagina(link);
+    });
+    assert.match(
+      post,
+      new RegExp(`<audio class="audio" controls[^>]*src="/blog/fotos/${nome}"`),
+      post.match(/.{0,80}udio.{0,160}/s)?.[0],
+    );
+    const a = await pedir(`/blog/fotos/${nome}`);
+    assert.equal(a.headers.get("content-type"), "audio/webm");
+    assert.doesNotMatch(await pagina("/blog/galeria/"), new RegExp(nome), "o áudio entrou na galeria de fotos");
+    const ano = new Date().getFullYear();
+    assert.match(await pagina(`/painel/livro?ano=${ano}&ver=1`), /Áudio gravado/);
+  });
+  await teste("Compartilhar do celular: o Web abre com o link e o título", async () => {
+    const h = await pagina("/painel/web?link=https%3A%2F%2Fexemplo.com%2Fa&titulo=Uma%20p%C3%A1gina");
+    assert.match(h, /value="https:\/\/exemplo\.com\/a"/);
+    assert.match(h, /value="Uma página"/);
+    assert.doesNotMatch(await pagina("/painel/ajustes"), /Trancar o aplicativo/, "a trava só aparece no celular");
+    assert.match(await pagina("/painel/trava"), /só existe no aplicativo do celular/);
+  });
   await teste("Livro do ano: capa, números e os textos do mês", async () => {
     const ano = new Date().getFullYear();
     const h = await pagina(`/painel/livro?ano=${ano}&frases=1&listas=1&ver=1`);
@@ -196,6 +238,101 @@ try {
     );
     assert.match(await pagina("/blog/estudos/"), /calendar\.google\.com\/calendar\/render\?action=TEMPLATE/);
   });
+  await teste("rotina: dias da semana, escala e pausas", async () => {
+    const { diaDeEstudo, diaEfetivo, lembretesDeEstudos, motivoDaFolga } = await import(
+      path.join(PASTA, "config/estudos.js")
+    );
+    // 2030-01-05 é sábado; estuda de segunda a sexta
+    const util = { dias: [1, 2, 3, 4, 5] };
+    assert.equal(diaDeEstudo(util, "2030-01-05"), false);
+    assert.equal(diaEfetivo(util, "2030-01-05"), "2030-01-07");
+    // escala: 1 dia sim, 1 não, a partir de 2030-01-01
+    const escala = { ciclo: { estudo: 1, pausa: 1, desde: "2030-01-01" } };
+    assert.deepEqual(
+      ["2030-01-01", "2030-01-02", "2030-01-03", "2030-01-04"].map((d) => diaDeEstudo(escala, d)),
+      [true, false, true, false],
+    );
+    // pausa com nome
+    const ferias = { pausas: [{ de: "2030-01-02", ate: "2030-01-04", nome: "férias" }] };
+    assert.equal(motivoDaFolga(ferias, "2030-01-03"), "férias");
+    assert.equal(diaEfetivo(ferias, "2030-01-02"), "2030-01-05");
+    // os avisos: nada nos dias livres, tudo no próximo dia de estudo
+    const m = [{ formato: "matéria", titulo: "Português", revisoes: [{ assunto: "Crase", data: "2030-01-05" }] }];
+    const a = lembretesDeEstudos(m, "2030-01-05", 3, util);
+    assert.deepEqual(
+      a.map((x) => x.data),
+      ["2030-01-07"],
+    );
+  });
+  await teste("Minha rotina: guardar e as revisões seguem", async () => {
+    assert.match(await pagina("/painel/rotina"), /Dias da semana em que estudo/);
+    const hoje = new Date().getDay();
+    const outros = [0, 1, 2, 3, 4, 5, 6].filter((d) => d !== hoje);
+    await enviar("/painel/rotina/salvar", { dia: outros.map(String), de: "", ate: "", nome: "" });
+    assert.deepEqual(dados("site").rotina.dias, outros);
+    await espera(async () => assert.match(await pagina("/blog/estudos/"), /Hoje é dia livre nos estudos/));
+    await enviar("/painel/rotina/salvar", { de: "", ate: "" }, 400); // nenhum dia
+    await enviar("/painel/rotina/salvar", { dia: ["1"], de: "2030-01-05", ate: "2030-01-01" }, 400);
+    await enviar("/painel/rotina/salvar", { dia: ["0", "1", "2", "3", "4", "5", "6"], de: "", ate: "" });
+    await espera(async () => assert.doesNotMatch(await pagina("/blog/estudos/"), /Hoje é dia livre/));
+  });
+  await teste("cartões de revisão: criar, revisar e o intervalo cresce", async () => {
+    const m = dados("estudos").find((i) => i.formato === "matéria");
+    assert.match(await pagina(`/painel/cartoes?id=${m.id}`), /Nenhum cartão ainda/);
+    await enviar("/painel/cartoes/somar", {
+      id: m.id,
+      frente: "Quando ocorre a crase?",
+      verso: "Preposição a + artigo a",
+    });
+    await enviar("/painel/cartoes/somar", {
+      id: m.id,
+      frente: "",
+      verso: "",
+      varios: "Capital do Brasil | Brasília\n2 + 2; 4\nlinha sem resposta",
+    });
+    const cartoes = dados("estudos").find((i) => i.id === m.id).cartoes;
+    assert.equal(cartoes.length, 3);
+    await enviar("/painel/cartoes/somar", { id: m.id, frente: "só pergunta", verso: "" }, 400);
+    let h = await pagina("/painel/cartoes?revisar");
+    assert.match(h, /3 cartões para hoje/);
+    const primeiro = h.match(/name="cartao" value="([^"]+)"/)[1];
+    let r = await enviar("/painel/cartoes/responder", {
+      id: m.id,
+      cartao: primeiro,
+      resposta: "acertei",
+      volta: "/painel/cartoes?revisar",
+    });
+    assert.equal(r.headers.get("location"), "/painel/cartoes?revisar");
+    h = await pagina("/painel/cartoes?revisar");
+    const segundo = h.match(/name="cartao" value="([^"]+)"/)[1];
+    await enviar("/painel/cartoes/responder", { id: m.id, cartao: segundo, resposta: "errei" });
+    const terceiro = (await pagina("/painel/cartoes?revisar")).match(/name="cartao" value="([^"]+)"/)[1];
+    await enviar("/painel/cartoes/responder", { id: m.id, cartao: terceiro, resposta: "facil" });
+    assert.match(await pagina("/painel/cartoes?revisar"), /Pronto por hoje/);
+    const depois = Object.fromEntries(
+      dados("estudos")
+        .find((i) => i.id === m.id)
+        .cartoes.map((c) => [c.id, c]),
+    );
+    const em = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("sv-SE");
+    assert.equal(depois[primeiro].caixa, 1);
+    assert.equal(depois[primeiro].proxima, em(2));
+    assert.equal(depois[segundo].caixa, 0);
+    assert.equal(depois[segundo].proxima, em(1));
+    assert.equal(depois[terceiro].caixa, 2);
+    assert.equal(depois[terceiro].proxima, em(4));
+    await enviar("/painel/cartoes/responder", { id: m.id, cartao: primeiro, resposta: "chute" }, 400);
+    // a volta só vai para a própria revisão
+    r = await enviar("/painel/cartoes/responder", {
+      id: m.id,
+      cartao: primeiro,
+      resposta: "acertei",
+      volta: "https://exemplo.com",
+    });
+    assert.equal(r.headers.get("location"), "/painel/cartoes?revisar");
+    await enviar("/painel/cartoes/apagar", { id: m.id, cartao: primeiro });
+    assert.equal(dados("estudos").find((i) => i.id === m.id).cartoes.length, 2);
+  });
   await teste("acertos maiores que questões são recusados", async () => {
     const m = dados("estudos").find((i) => i.formato === "matéria");
     await enviar("/painel/estudos/estudar", { id: m.id, minutos: "10", questoes: "2", acertos: "5" }, 400);
@@ -243,6 +380,40 @@ try {
     const r = await pedir("/painel/lembrete");
     assert.equal(r.status, 303);
     assert.match(r.headers.get("location"), /\/painel\/notificacoes/);
+  });
+
+  await teste("resumo da semana: página, contas e o aviso de domingo", async () => {
+    const { resumoDaSemana, avisoDaSemana, domingoDaSemana } = await import(path.join(PASTA, "config/semana.js"));
+    assert.equal(domingoDaSemana("2030-01-02"), "2030-01-06"); // quarta → domingo
+    assert.equal(domingoDaSemana("2030-01-06"), "2030-01-06");
+    const r = resumoDaSemana(
+      {
+        textos: [
+          { data: "2030-01-01", humor: ["Alegria"], texto: "um dois três" },
+          { data: "2030-01-02", humor: ["Cansaço", "Tristeza"], texto: "quatro" },
+          { data: "2029-12-30", humor: ["Alegria"], texto: "fora da semana" },
+        ],
+        estudos: [
+          { formato: "matéria", sessoes: [{ data: "2030-01-03", min: 90 }], revisoes: [{ feita: "2030-01-04" }] },
+        ],
+        livros: [{ titulo: "Dom Casmurro", terminado: "2030-01-05" }],
+      },
+      "2030-01-06",
+    );
+    assert.equal(r.escritos, 2);
+    assert.equal(r.palavras, 4);
+    assert.deepEqual(r.tons, { bom: 1, meio: 0, dificil: 1 });
+    assert.equal(r.estudo, "1 h 30");
+    assert.equal(r.revisoes, 1);
+    assert.equal(
+      avisoDaSemana(r).texto,
+      "2 de 7 dias escritos · 1 h 30 de estudo · dias bons e difíceis · terminou Dom Casmurro",
+    );
+    assert.match(await pagina("/painel/semana"), /dias escritos/);
+    assert.match(await pagina("/painel/semana?domingo=2020-01-05"), /Semana seguinte/);
+    const aviso = JSON.parse(fs.readFileSync(path.join(PASTA, ".estado/resumo-semana.json"), "utf8"));
+    assert.equal(aviso.titulo, "Sua semana no diário");
+    assert.equal(aviso.data, domingoDaSemana(new Date().toLocaleDateString("sv-SE")));
   });
 
   console.log("\nNovidades e atualização");

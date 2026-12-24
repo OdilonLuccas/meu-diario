@@ -23,6 +23,14 @@ conversor.addRule("foto", {
     return src ? `![${(i.alt || "Foto").replace(/[[\]\n]/g, " ")}](${src})` : "";
   },
 });
+// os áudios gravados ficam no texto como ![Áudio](/fotos/<código>.webm) (config/midia.js)
+conversor.addRule("audio", {
+  filter: "audio",
+  replacement: (_, a) => {
+    const src = (a.getAttribute("src") || "").replace(/^(https?:\/\/[^/]+)?\/blog\/fotos\//, "/fotos/");
+    return src ? `![Áudio](${src})` : "";
+  },
+});
 const guarda = () => {
   if (mexeu) f.elements.texto.value = conversor.turndown(folha).replace(/ /g, " ").trim();
 };
@@ -318,6 +326,99 @@ folha.addEventListener("drop", (e) => {
   colocaFotos(a);
 });
 
+/* ---------- Compartilhar (do celular): o texto e as fotos que outro aplicativo mandou ---------- */
+if (new URLSearchParams(location.search).has("compartilhado") && window.MeuDiarioApp?.compartilhado) {
+  let veio = {};
+  try {
+    veio = JSON.parse(MeuDiarioApp.compartilhado() || "{}");
+  } catch {}
+  history.replaceState(null, "", location.pathname); // recarregar a página não traz de novo
+  (async () => {
+    if (!folha.textContent.trim()) comeca();
+    if (veio.texto) {
+      volta();
+      manda("insertText", veio.texto);
+      mexeu = mudou = true;
+    }
+    const fotos = await Promise.all(
+      (veio.fotos || []).map(async (u, i) => {
+        const b = await (await fetch(u)).blob();
+        return new File([b], `compartilhada-${i}`, { type: b.type });
+      }),
+    );
+    if (fotos.length) {
+      await colocaFotos(fotos);
+      mexeu = mudou = true;
+    }
+    confere();
+  })();
+}
+
+/* ---------- áudio: gravar um recado de voz dentro do texto ---------- */
+const gravar = document.getElementById("gravar");
+const MAXIMO_AUDIO = 15 * 60; // segundos
+if (gravar && navigator.mediaDevices?.getUserMedia && window.MediaRecorder) {
+  gravar.hidden = false;
+  let gravador = null,
+    relogio = 0;
+  const tipo = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((t) =>
+    MediaRecorder.isTypeSupported(t),
+  );
+  const tempo = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const parar = () => gravador?.state === "recording" && gravador.stop();
+  gravar.addEventListener("click", async () => {
+    if (gravador?.state === "recording") return parar();
+    let fluxo;
+    try {
+      fluxo = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      diz.textContent = "Não consegui usar o microfone. Confira se o diário tem permissão para usá-lo.";
+      return;
+    }
+    const pedacos = [];
+    gravador = new MediaRecorder(fluxo, tipo ? { mimeType: tipo } : {});
+    gravador.ondataavailable = (e) => e.data.size && pedacos.push(e.data);
+    let s = 0;
+    gravar.setAttribute("aria-pressed", "true");
+    gravar.title = gravar.ariaLabel = "Parar de gravar";
+    diz.textContent = "Gravando… 0:00. Toque de novo para parar.";
+    relogio = setInterval(() => {
+      s++;
+      diz.textContent = `Gravando… ${tempo(s)}. Toque de novo para parar.`;
+      if (s >= MAXIMO_AUDIO) parar();
+    }, 1000);
+    gravador.onstop = async () => {
+      clearInterval(relogio);
+      fluxo.getTracks().forEach((t) => t.stop());
+      gravar.setAttribute("aria-pressed", "false");
+      gravar.title = gravar.ariaLabel = "Gravar um áudio";
+      const blob = new Blob(pedacos, { type: gravador.mimeType || tipo || "audio/webm" });
+      if (s < 1 || !blob.size) return (diz.textContent = "");
+      diz.textContent = "Guardando o áudio…";
+      try {
+        const url = await new Promise((ok, falha) => {
+          const l = new FileReader();
+          l.onload = () => ok(l.result);
+          l.onerror = falha;
+          l.readAsDataURL(blob);
+        });
+        const r = await fetch("/painel/diario/audio", { method: "POST", body: new URLSearchParams({ audio: url }) });
+        if (!r.ok) throw 0;
+        volta();
+        manda(
+          "insertHTML",
+          `<p><audio controls preload="metadata" src="/blog/fotos/${await r.text()}"></audio></p><p><br></p>`,
+        );
+        mexeu = mudou = true;
+        diz.textContent = "";
+      } catch {
+        diz.textContent = "Não consegui guardar o áudio. Tente de novo.";
+      }
+    };
+    gravador.start(1000);
+  });
+}
+
 /* ---------- título, data e contagem ---------- */
 const titulo = f.elements.titulo;
 function cresce() {
@@ -353,7 +454,7 @@ function confere() {
     : n === 1
       ? "1 palavra"
       : `${n} palavras`;
-  folha.classList.toggle("vazia", !n && !folha.querySelector("img,li,h1,h2,h3,blockquote,hr"));
+  folha.classList.toggle("vazia", !n && !folha.querySelector("img,audio,li,h1,h2,h3,blockquote,hr"));
 }
 folha.addEventListener("input", () => {
   if (!folha.firstElementChild) comeca();

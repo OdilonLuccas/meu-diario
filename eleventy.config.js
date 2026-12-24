@@ -10,6 +10,7 @@ import { retrospectiva } from "./config/retrospectiva.js";
 import { linhaDoTempo, progresso, sugestoes } from "./config/metas.js";
 import { horas } from "./config/tempo-redes.js";
 import { BLOCOS, linkAgendaGoogle, resumoDosEstudos } from "./config/estudos.js";
+import { AUDIO, comAudio } from "./config/midia.js";
 import { mapaDoAno } from "./config/ano.js";
 import { habitosDoDia } from "./config/habitos.js";
 import { cssDasCategorias, cssDoDiario, daCategoria, doDiario, ideiaDoDia, ordenar } from "./config/personalizar.js";
@@ -25,7 +26,7 @@ export default function (cfg) {
   for (const d of ["README.md", "docs", "app", "_previa", "_previa-nova", "lixeira", "fotos", "pessoas", "novidades"])
     cfg.ignores.add(d); // não viram páginas
   cfg.addPassthroughCopy("css");
-  cfg.amendLibrary("md", (md) => md.set({ breaks: true })); // Enter quebra a linha
+  cfg.amendLibrary("md", (md) => comAudio(md.set({ breaks: true }))); // Enter quebra a linha; áudios viram tocador
   for (const f of [
     "bricolage-grotesque",
     "literata",
@@ -76,7 +77,7 @@ export default function (cfg) {
   cfg.addNunjucksGlobal("ICONE", ICONE);
   cfg.addNunjucksGlobal("CABECA_APP", CABECA_APP);
   cfg.addNunjucksGlobal("PAINEL", ENDERECO + "/painel"); // usado nos botões de edição
-  if (process.env.BLOG_PREVIA !== "1") cfg.addPassthroughCopy("fotos/*.jpg"); // aqui o painel mostra direto da pasta
+  if (process.env.BLOG_PREVIA !== "1") cfg.addPassthroughCopy("fotos/*.{jpg,webm,m4a,ogg,mp3}"); // aqui o painel mostra direto da pasta
   cfg.addFilter("rede", rede);
   cfg.addFilter("fontes", fontes);
   cfg.addFilter("videos", (l) => l.filter((i) => ["video", "pe"].includes(rede(i.link).em)));
@@ -105,6 +106,7 @@ export default function (cfg) {
       if (onde(p) === "rascunho" || p.data.trancado === true) continue;
       const data = p.date.toISOString().slice(0, 10);
       for (const [, alt, src] of String(p.rawInput || "").matchAll(/!\[([^\]]*)\]\((\/fotos\/[^)\s]+)\)/g)) {
+        if (AUDIO.test(src)) continue; // áudios não entram na galeria
         const mes = data.slice(0, 7);
         if (!meses.has(mes)) meses.set(mes, []);
         meses.get(mes).push({ src, alt, data, url: p.url, titulo: p.data.title || "" });
@@ -127,8 +129,8 @@ export default function (cfg) {
   );
   // Estudos: provas, matérias, revisões e a semana (config/estudos.js)
   cfg.addGlobalData("BLOCOS", BLOCOS);
-  cfg.addFilter("resumoDosEstudos", (itens) =>
-    resumoDosEstudos(itens, new Date().toLocaleString("sv-SE").slice(0, 10)),
+  cfg.addFilter("resumoDosEstudos", (itens, rotina) =>
+    resumoDosEstudos(itens, new Date().toLocaleString("sv-SE").slice(0, 10), rotina),
   );
   // de 15/12 a 31/01, o diário lembra que a retrospectiva do ano está pronta
   cfg.addFilter("anoDaRetrospectiva", () => {

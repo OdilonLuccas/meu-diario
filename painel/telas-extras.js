@@ -168,6 +168,7 @@ const ICONES_AJUSTES = {
   personalizar: "M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16zM13.5 7.5l3 3",
   comecar: "M5 21V4M5 4h11l-2 4 2 4H5",
   relatorio: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  semana: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
   exportar: "M7 3h7l5 5v13H7zM14 3v5h5M10 14h6M10 17h4",
   notificacoes: "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0",
   livro: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",
@@ -177,6 +178,7 @@ const ICONES_AJUSTES = {
   sincronia: "M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4",
   lembrete: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
   celular: "M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",
+  trava: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2",
   versoes: "M12 3v12M7 10l5 5 5-5M5 21h14",
   novidades:
     "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z",
@@ -238,6 +240,7 @@ export async function paginaVersoes(q) {
     semresposta: "O GitHub não respondeu agora. Tente de novo mais tarde.",
   }[q.get("ok")];
   if (ANDROID) {
+    const { modo } = await atualizacoes.preferencias();
     const [apk, s, gh, leve] = await Promise.all([
       atualizacoes.novaParaOferecer(),
       sincronia.situacao(),
@@ -268,7 +271,21 @@ export async function paginaVersoes(q) {
 <p>Versão em uso: <b>Meu Diário ${esc(sincronia.rotulo(instalada))}</b>. <a href="/blog/novidades/">Ver as Novidades</a></p>
 ${parte}
 ${nov ? `<section class="novidades-proxima"><h2>O que vem na versão ${esc(sincronia.rotulo(mostrar.versao))}</h2>${htmlNovidade(nov, nov.base)}</section>` : ""}
-<form method="post" action="/painel/versoes/procurar"><button class="leve">Procurar atualizações agora</button></form>
+<section class="ficha cartao"><h2>Como atualizar</h2><form method="post" action="/painel/versoes/modo">${[
+        [
+          "auto",
+          "Automático",
+          "No Wi-Fi, baixa sozinho. A atualização leve entra da próxima vez que o diário abrir; o aplicativo inteiro fica pronto esperando você tocar em Atualizar.",
+        ],
+        ["perguntar", "Perguntar antes", "Avisa que saiu uma versão nova e espera você tocar em Baixar e atualizar."],
+        ["manual", "Só quando eu mandar", "Nada aparece; você procura aqui, quando quiser."],
+      ]
+        .map(
+          ([v, n, frase]) =>
+            `<label class="marca opcao"><input type="radio" name="modo" value="${v}"${modo === v ? " checked" : ""}><span><b>${n}</b><br><small>${frase}</small></span></label>`,
+        )
+        .join("")}<div class="acoes"><button>Guardar</button></div></form>
+<form method="post" action="/painel/versoes/procurar"><button class="leve">Procurar atualizações agora</button></form></section>
 <p class="dica">Também dá para instalar pelo arquivo (<b>MeuDiario-…A.apk</b>): abra e toque em <b>Atualizar</b>.</p>`,
       "ajustes",
     );

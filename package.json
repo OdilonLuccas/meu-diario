@@ -1,6 +1,6 @@
 {
   "name": "meu-diario",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "conferir": "node painel/conferir.js",
     "build": "eleventy",
     "start": "node painel/servidor.js",
-    "testar": "node testes/testar.mjs"
+    "testar": "node testes/testar.mjs",
+    "telas": "node testes/telas.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.1.8",

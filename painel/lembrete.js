@@ -8,15 +8,17 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { agora, erro, gravar, RAIZ } from "./comum.js";
+import { agora, erro, gravar, lerDados, RAIZ } from "./comum.js";
 import { listar } from "./dados.js";
 import { progresso } from "../config/metas.js";
 import { lembretesDeEstudos } from "../config/estudos.js";
+import { avisoDaSemana, domingoDaSemana, resumoDaSemana } from "../config/semana.js";
 
 const ESTADO = path.join(RAIZ, ".estado"),
   ESCOLHA = path.join(ESTADO, "lembrete.json"),
   METAS = path.join(ESTADO, "lembrar-metas.json"),
   ESTUDOS = path.join(ESTADO, "lembrar-estudos.json"),
+  SEMANA = path.join(ESTADO, "resumo-semana.json"), // o aviso do domingo (o celular só lê)
   UNIDADES = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "systemd/user"),
   TIMER = "meudiario-lembrete.timer";
 const roda = promisify(execFile);
@@ -30,21 +32,28 @@ const systemctl = (...a) =>
 
 // escrever e estudos: o que o aviso lembra (os dois, se nunca foi escolhido)
 export async function lerLembrete() {
-  const { hora = "20:00", ligado: noCelular, escrever = true, estudos = true, metas = true } = await escolha();
-  if (ANDROID) return { hora, ligado: !!noCelular, escrever, estudos, metas };
+  const {
+    hora = "20:00",
+    ligado: noCelular,
+    escrever = true,
+    estudos = true,
+    metas = true,
+    semana = true,
+  } = await escolha();
+  if (ANDROID) return { hora, ligado: !!noCelular, escrever, estudos, metas, semana };
   const ligado = await roda("systemctl", ["--user", "is-active", TIMER]).then(
     () => true,
     () => false,
   );
-  return { hora, ligado, escrever, estudos, metas };
+  return { hora, ligado, escrever, estudos, metas, semana };
 }
 
-export async function ligarLembrete(hora, { escrever = true, estudos = true, metas = true } = {}) {
+export async function ligarLembrete(hora, { escrever = true, estudos = true, metas = true, semana = true } = {}) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) throw erro(400, "Escolha um horário.");
-  if (!escrever && !estudos && !metas)
+  if (!escrever && !estudos && !metas && !semana)
     throw erro(400, "Escolha pelo menos uma coisa para lembrar, ou use Desligar tudo.");
   await fs.mkdir(ESTADO, { recursive: true, mode: 0o700 });
-  if (ANDROID) return gravar(ESCOLHA, JSON.stringify({ hora, ligado: true, escrever, estudos, metas }));
+  if (ANDROID) return gravar(ESCOLHA, JSON.stringify({ hora, ligado: true, escrever, estudos, metas, semana }));
   await fs.mkdir(UNIDADES, { recursive: true });
   await gravar(
     path.join(UNIDADES, "meudiario-lembrete.service"),
@@ -90,8 +99,17 @@ export async function lembretesDeMetas() {
 export async function gravarLembretesDeMetas() {
   await fs.mkdir(ESTADO, { recursive: true, mode: 0o700 }); // num diário novo a pasta ainda não existe
   await gravar(METAS, JSON.stringify(await lembretesDeMetas().catch(() => [])));
-  const estudos = await listar("estudos").catch(() => []);
-  await gravar(ESTUDOS, JSON.stringify(lembretesDeEstudos(estudos, agora().slice(0, 10))));
+  const estudos = await listar("estudos").catch(() => []),
+    rotina = (await lerDados("site").catch(() => ({}))).rotina;
+  await gravar(ESTUDOS, JSON.stringify(lembretesDeEstudos(estudos, agora().slice(0, 10), 60, rotina)));
+  await gravar(SEMANA, JSON.stringify(avisoDaSemana(await semanaDe(domingoDaSemana(agora().slice(0, 10))))));
+}
+// O resumo da semana que termina no domingo dado (os dados de agora)
+export async function semanaDe(domingo) {
+  const [textos, estudos, livros, filmes] = await Promise.all(
+    ["diario", "estudos", "livros", "filmes"].map((t) => listar(t).catch(() => [])),
+  );
+  return resumoDaSemana({ textos, estudos, livros, filmes }, domingo);
 }
 
 // Mostra o aviso e espera o clique, por até 3 horas.
@@ -122,7 +140,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   // Se o computador ligou só no dia seguinte, o aviso de ontem não interessa mais.
   if (relogio.slice(0, 5) < hora) console.log("Ainda não é hora.");
   else {
-    const { escrever, estudos, metas } = await lerLembrete();
+    const { escrever, estudos, metas, semana } = await lerLembrete();
+    // no domingo, o resumo da semana
+    if (semana && new Date().getDay() === 0) {
+      const a = avisoDaSemana(await semanaDe(hoje));
+      roda("notify-send", ["--app-name=Meu Diário", "--icon=x-office-calendar", a.titulo, a.texto]).catch(() => {});
+    }
     // as metas com "Me lembrar" (todo dia, ou só às segundas)
     const segunda = new Date().getDay() === 1;
     for (const m of metas ? await lembretesDeMetas().catch(() => []) : [])
@@ -131,7 +154,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
           () => {},
         );
     if (estudos)
-      for (const e of lembretesDeEstudos(await listar("estudos").catch(() => []), hoje, 1))
+      for (const e of lembretesDeEstudos(
+        await listar("estudos").catch(() => []),
+        hoje,
+        1,
+        (await lerDados("site").catch(() => ({}))).rotina,
+      ))
         roda("notify-send", ["--app-name=Meu Diário", "--icon=accessories-dictionary", e.titulo, e.texto]).catch(
           () => {},
         );

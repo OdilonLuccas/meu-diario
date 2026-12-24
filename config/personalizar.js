@@ -100,7 +100,10 @@ export const MODELOS = [
     nome: "Resumo da semana",
     texto: "O que marcou a semana:\n\nO que deu certo:\n\nO que quero mudar na próxima:\n",
   },
-  { nome: "Plantão de hoje", texto: "Como foi o plantão:\n\nO que resolvi:\n\nComo estou saindo (cansaço, ânimo):\n" },
+  {
+    nome: "Dia de trabalho",
+    texto: "Como foi o trabalho hoje:\n\nO que resolvi:\n\nComo estou saindo (cansaço, ânimo):\n",
+  },
   { nome: "Como estou", texto: "Agora eu estou me sentindo:\n\nPor causa de:\n\nO que me ajudaria:\n" },
 ];
 const modelosDoTexto = (t) =>

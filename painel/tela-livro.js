@@ -5,8 +5,9 @@ import { esc, lerDados } from "./comum.js";
 import { listar } from "./dados.js";
 import { casca } from "./telas.js";
 import MarkdownIt from "markdown-it";
+import { comAudio } from "../config/midia.js";
 
-const md = new MarkdownIt({ html: false, breaks: true });
+const md = comAudio(new MarkdownIt({ html: false, breaks: true }), { impresso: true }); // os áudios viram uma linha no papel
 const MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(" ");
 const Mes = (m) => MESES[m][0].toUpperCase() + MESES[m].slice(1);
 const diaMes = (d) => `${+d.slice(8)} de ${MESES[+d.slice(5, 7) - 1]}`;

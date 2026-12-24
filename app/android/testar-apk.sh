@@ -65,14 +65,14 @@ done
 curl -fs -o /dev/null "http://127.0.0.1:$PORTA/criar" || erro "O diário não respondeu em 3 minutos."
 echo "  ok"
 
-# os pacotes leves de teste: 0.99.1 (bom) e 0.99.2 (com defeito: o aplicativo tem de voltar para o anterior)
+# os pacotes leves de teste: 0.99.1 (bom), 0.99.3 (pelo automático) e 0.99.4 (com defeito: o aplicativo tem de voltar para o anterior)
 leve=$(ls dist/teste/MeuDiario-*A-programa-*.zip 2>/dev/null | head -1)
 [ -n "$leve" ] || erro "Não achei o pacote leve de teste em dist/teste."
 pacotes=$(mktemp -d)
 python3 - "$leve" "$pacotes" <<'PY'
 import json, sys, zipfile
 de, pasta = sys.argv[1:]
-for versao, quebrado in (("0.99.1", False), ("0.99.2", True)):
+for versao, quebrado in (("0.99.1", False), ("0.99.3", False), ("0.99.4", True)):
     with zipfile.ZipFile(de) as a, zipfile.ZipFile(f"{pasta}/{versao}.zip", "w", zipfile.ZIP_DEFLATED) as b:
         for i in a.infolist():
             d = a.read(i)
@@ -86,7 +86,7 @@ for versao, quebrado in (("0.99.1", False), ("0.99.2", True)):
 PY
 
 falhou=0
-ADB="$ADB" LEVE_OK="$pacotes/0.99.1.zip" LEVE_QUEBRADO="$pacotes/0.99.2.zip" \
+ADB="$ADB" LEVE_OK="$pacotes/0.99.1.zip" LEVE_AUTO="$pacotes/0.99.3.zip" LEVE_QUEBRADO="$pacotes/0.99.4.zip" \
   node --experimental-websocket --no-warnings testes/celular.mjs "$PORTA" || falhou=1
 rm -rf "$pacotes"
 

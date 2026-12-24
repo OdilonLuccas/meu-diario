@@ -1,5 +1,48 @@
 [
   {
+    "versao": "0.22",
+    "data": "dezembro de 2026",
+    "titulo": "Cabe em qualquer tela, cartões de revisão, sua rotina e o resumo da semana.",
+    "destaques": [
+      {
+        "titulo": "Cabe em qualquer tela",
+        "texto": "Com letra grande no celular, tela pequena ou zoom no computador, nada mais fica cortado nem sai da tela. Os tamanhos continuam os mesmos.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "Minha rotina",
+        "texto": "Em Estudos, escolha os dias em que estuda (dias da semana, um ciclo como trabalha um, folga outro, ou férias). As revisões e os lembretes passam para o próximo dia de estudo.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "Cartões de revisão",
+        "texto": "Cada matéria pode ter cartões de pergunta e resposta. Você revisa os do dia e eles voltam em 1, 2, 4, 8 dias… conforme você acerta.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "Resumo da semana",
+        "texto": "No domingo chega um aviso com os dias escritos, como você se sentiu, os estudos e o que terminou. A página fica em Ajustes.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "Gravar um áudio",
+        "texto": "Na folha de escrever, a bolinha grava um recado de voz que fica no texto com um tocador.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "No celular: compartilhar, trava e atualização sozinha",
+        "texto": "O Meu Diário aparece no Compartilhar do Android, pode pedir a digital para abrir e, no modo Automático, se atualiza sozinho no Wi-Fi.",
+        "midia": "",
+        "descricao": ""
+      }
+    ]
+  },
+  {
     "versao": "0.21",
     "data": "dezembro de 2026",
     "titulo": "Estudos no celular e na agenda, Livro do ano, Ouvir e Fotos.",

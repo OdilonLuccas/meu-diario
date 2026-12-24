@@ -5,7 +5,7 @@ title: Estudos
 description: Matérias, horas de estudo, questões, revisões e a contagem até a prova.
 larga: true
 ---
-{% set r = (estudos or []) | resumoDosEstudos -%}
+{% set r = (estudos or []) | resumoDosEstudos(site.rotina) -%}
 {% set materias = r.materias -%}
 <h1 class="sr">Estudos</h1>
 <section class="destaque estudos-hoje" id="destaque" tabindex="-1" aria-label="Hoje">
@@ -47,13 +47,16 @@ larga: true
 </div></div>
 </section>
 <div class="largura acervo estudos">
-<section id="hoje-revisar" data-vista><div class="topico"><h2>Revisar hoje</h2></div>
-{%- if r.hoje.length -%}
+<section id="hoje-revisar" data-vista><div class="topico"><h2>Revisar hoje</h2>{% if previa %}<p><a href="{{ PAINEL }}/rotina">Minha rotina</a></p>{% endif %}</div>
+{%- if r.folga -%}
+  <p class="nada">Hoje é dia livre nos estudos ({{ r.folga }}). As revisões esperam o próximo dia de estudo: {{ r.proximoEstudo | textoData }}.</p>
+{%- elif r.hoje.length -%}
   <ul class="revisoes">{% for v in r.hoje %}<li><span><b>{{ v.assunto }}</b> · {{ v.materia }}{% if v.atrasada %} <small>(atrasada, era {{ v.data | textoData }})</small>{% endif %}</span>
   {%- if previa %}<form method="post" action="{{ PAINEL }}/estudos/revisar"><input type="hidden" name="id" value="{{ v.id }}"><input type="hidden" name="assunto" value="{{ v.assunto }}"><input type="hidden" name="data" value="{{ v.data }}"><button class="leve">Revisei</button></form>{% endif %}</li>{% endfor %}</ul>
 {%- else -%}
   <p class="nada">Nenhuma revisão para hoje.</p>
 {%- endif -%}
+{%- if previa and r.cartoes %}<p class="cartoes-hoje"><b>{{ r.cartoes }} {{ "cartão" if r.cartoes == 1 else "cartões" }}</b> de revisão para hoje. <a class="botao" href="{{ PAINEL }}/cartoes?revisar">Revisar os cartões</a></p>{% endif %}
 </section>
 <section id="materias" data-vista><div class="topico"><h2>Matérias</h2>{% if previa %}<p><a href="{{ PAINEL }}/estudos?formato=mat%C3%A9ria">Adicionar matéria</a></p>{% endif %}</div>
 {%- if materias.length -%}
@@ -63,7 +66,7 @@ larga: true
     {%- if m.meta %}<progress max="100" value="{{ m.pctMeta }}" aria-label="Meta da semana"></progress><p class="dica">{{ m.pctMeta }}% da meta de {{ m.metaHoras }} h por semana</p>{% endif %}
     {%- if m.lista.length %}<details><summary>{{ m.lista.length }} {{ "assunto" if m.lista.length == 1 else "assuntos" }}</summary><ul class="assuntos">{% for a in m.lista %}<li>{{ a }}</li>{% endfor %}</ul></details>{% endif %}
     {%- if m.ultima %}<p class="dica">Último estudo: {{ m.ultima | textoData }}</p>{% endif %}
-    {%- if previa %}<p><a href="{{ PAINEL }}/estudos?editar={{ m.id }}">Editar</a></p>{% endif %}
+    {%- if previa %}<p><a href="{{ PAINEL }}/estudos?editar={{ m.id }}">Editar</a> · <a href="{{ PAINEL }}/cartoes?id={{ m.id }}">{{ "Cartões" if m.cartoesTotal else "Criar cartões" }}{% if m.cartoesTotal %} ({{ m.cartoesTotal }}{% if m.cartoesHoje %}, {{ m.cartoesHoje }} hoje{% endif %}){% endif %}</a></p>{% endif %}
   </li>{% endfor %}</ul>
 {%- else -%}
   <p class="nada">Nenhuma matéria ainda.</p>
@@ -79,7 +82,7 @@ larga: true
 <section id="revisoes" data-vista="so" hidden><div class="topico"><h2>Próximas revisões</h2>{% if previa and (r.depois.length or r.provas.length) %}<p><a href="{{ PAINEL }}/estudos/agenda.ics" download>Levar para a agenda</a></p>{% endif %}</div>
 {%- if previa and (r.depois.length or r.provas.length) %}<p class="dica">O arquivo traz as revisões e as provas. No Google Agenda: Configurações › Importar e exportar › Importar. No celular, abra o arquivo e escolha a agenda. Importar de novo atualiza, sem repetir.</p>{% endif %}
 {%- if r.depois.length -%}
-  <ul class="revisoes">{% for v in r.depois %}<li><span><b>{{ v.assunto }}</b> · {{ v.materia }}</span><small>{{ v.data | textoData }}</small></li>{% endfor %}</ul>
+  <ul class="revisoes">{% for v in r.depois %}<li><span><b>{{ v.assunto }}</b> · {{ v.materia }}</span><small>{{ v.data | textoData }}{% if v.marcada != v.data %} (era {{ v.marcada | textoData }}, dia sem estudo){% endif %}</small></li>{% endfor %}</ul>
 {%- else -%}
   <p class="nada">As revisões aparecem aqui depois que você estudar um assunto.</p>
 {%- endif -%}

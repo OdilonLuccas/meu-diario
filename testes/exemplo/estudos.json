@@ -1,0 +1,58 @@
+[
+  {
+    "id": "exemplo-portugues",
+    "formato": "matéria",
+    "titulo": "Português",
+    "assuntos": "Crase\nConcordância verbal\nPontuação",
+    "metaHoras": "4",
+    "sessoes": [
+      { "data": "@-6", "min": 25, "questoes": 10, "acertos": 7, "assunto": "Crase" },
+      { "data": "@-3", "min": 45, "questoes": 20, "acertos": 15, "assunto": "Concordância verbal" },
+      { "data": "@-1", "min": 25, "questoes": 0, "acertos": 0, "assunto": "Pontuação" }
+    ],
+    "revisoes": [
+      { "assunto": "Crase", "data": "@0" },
+      { "assunto": "Pontuação", "data": "@0" },
+      { "assunto": "Concordância verbal", "data": "@4" },
+      { "assunto": "Crase", "data": "@24" }
+    ],
+    "cartoes": [
+      {
+        "id": "c1",
+        "frente": "Quando ocorre a crase?",
+        "verso": "Na junção da preposição a com o artigo a (ou com aquele, aquela, aquilo).",
+        "caixa": 0,
+        "proxima": "@0"
+      },
+      {
+        "id": "c2",
+        "frente": "Há crase antes de verbo?",
+        "verso": "Não. Ex.: Começou a chover.",
+        "caixa": 1,
+        "proxima": "@0"
+      },
+      {
+        "id": "c3",
+        "frente": "O verbo concorda com o núcleo do sujeito?",
+        "verso": "Sim, em número e pessoa.",
+        "caixa": 2,
+        "proxima": "@3"
+      }
+    ]
+  },
+  {
+    "id": "exemplo-informatica",
+    "formato": "matéria",
+    "titulo": "Informática",
+    "assuntos": "Redes\nSegurança da informação",
+    "sessoes": [{ "data": "@-2", "min": 45, "questoes": 15, "acertos": 12, "assunto": "Redes" }],
+    "revisoes": [{ "assunto": "Redes", "data": "@5" }]
+  },
+  {
+    "id": "exemplo-prova",
+    "formato": "prova",
+    "titulo": "Concurso de exemplo",
+    "banca": "Banca de exemplo",
+    "data": "@45"
+  }
+]

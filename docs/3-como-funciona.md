@@ -33,7 +33,9 @@ app/assinar.mjs   assina um instalador para a atualização pelo GitHub (chave s
 app/gravar-novidade.mjs  grava as imagens e animações das Novidades num diário de exemplo
 app/lancar.sh     lança uma versão (só no blog de quem lança)
 .github/workflows/testar.yml  na versão pública, roda o npm run testar a cada mudança (Node 20 e 22)
-testes/           npm run testar (testar.mjs) e o diário de exemplo (exemplo.mjs, com exemplo/*.json)
+testes/           npm run testar (testar.mjs) e o diário de exemplo (exemplo.mjs, com exemplo/*.json); npm run telas
+                  (telas.mjs, com chrome.mjs) abre 120 páginas em 7 tamanhos de tela e de letra e aponta o que passa
+                  da borda ou fica cortado (leva uns 10 minutos)
 novidades/        os destaques de cada versão (novidades.json) e as imagens e animações (midia/<versão>/)
 app/windows/      o instalador do Windows: instalador.nsi; montar-pacote.sh cria dist/MeuDiario-Instalador.exe
 app/android/      o aplicativo do celular: janela (Principal.java), serviço que liga o diário (Servico.java),
@@ -53,6 +55,7 @@ config/
   tempo-redes.js  tempo nas redes sociais: tempo ganho e o que daria para fazer com ele
   metas.js        jeitos de acompanhar uma meta, progresso, ritmo, gráfico (linhaDoTempo) e ideias prontas
   estudos.js      Estudos: horas, questões, revisões (1, 7 e 30 dias) e a contagem até a prova
+  midia.js        os áudios gravados nos textos: como aparecem (tocador ou uma linha no papel) e a conferência do arquivo
   ano.js          Meu ano: um quadradinho por dia, por palavras e por sentimento
   habitos.js      Hábitos do dia: feito hoje, dias seguidos e a semana
   configurar.js   os cartões de primeira vez de cada parte (as perguntas; respostas em site.configurado)
@@ -78,6 +81,7 @@ css/
 js/
   vistas.js       abas, troca do destaque e salvar sem recarregar
   dicas.js        as dicas discretas no canto, que levam ao manual
+  caber.js        menus que abrem ficam dentro da tela; o espaço do menu de baixo segue a altura dele
   achar.js        o campo Procurar dentro de cada parte (Biblioteca, Locadora, Discoteca, Metas e Web)
   estudos.js      o relógio de blocos de estudo (continua se a página recarregar)
   leitura.js      o botão Modo leitura nos textos
@@ -121,6 +125,10 @@ painel/
   nuvens.js       o botão "Conectar OneDrive/Google Drive/Dropbox" (autorização pelo rclone)
   copia-local.js  a cópia de todo dia neste computador (.estado/copias, as últimas 7) e o "Voltar para esta"
   tela-exportar.js  a página de exportar para PDF (usa a impressão do navegador)
+  tela-cartoes.js   Estudos › Cartões de revisão (cartoes de cada matéria; a regra das caixas em config/estudos.js)
+  tela-trava.js     Ajustes › Trancar o aplicativo (só no celular; quem tranca é o Principal.java)
+  tela-semana.js    Ajustes › Resumo da semana (as contas em config/semana.js; o aviso em .estado/resumo-semana.json)
+  tela-rotina.js    Estudos › Minha rotina (site.rotina; a regra dos dias fica em config/estudos.js)
   tela-avisos.js    Lembretes, avisos e dicas: os interruptores (config/avisos.js; escolhas em site.avisos)
   tela-livro.js     o Livro do ano (também pela impressão do navegador)
   relatorio.js    o relatório mensal de uso (dias com registro, sequência, palavras, metas, comparação)

@@ -11,6 +11,56 @@ export const horas = (min) => {
     m = Math.round(min % 60);
   return h ? `${h} h${m ? ` ${m}` : ""}` : `${m} min`;
 };
+/* ---------- a rotina: em que dias a pessoa estuda (editável em /painel/estudos/rotina) ----------
+   { dias: [0..6] (dias da semana, 0 = domingo), ciclo: { estudo, pausa, desde } (uma escala que se repete, como
+   "2 dias de estudo, 2 sem"), pausas: [{ de, ate, nome }] (férias, viagens) }. Uma revisão que cairia num dia sem
+   estudo espera o próximo dia de estudo; os avisos seguem a mesma regra. Sem rotina, todo dia é dia de estudo. */
+export const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const DATA = /^\d{4}-\d\d-\d\d$/;
+export function limparRotina(r) {
+  const dias = Array.isArray(r?.dias) ? [...new Set(r.dias.map(Number).filter((d) => d >= 0 && d <= 6))].sort() : null;
+  const c = r?.ciclo,
+    ciclo =
+      c && +c.estudo >= 1 && +c.estudo <= 30 && +c.pausa >= 1 && +c.pausa <= 30 && DATA.test(c.desde || "")
+        ? { estudo: +c.estudo, pausa: +c.pausa, desde: c.desde }
+        : null;
+  const pausas = (Array.isArray(r?.pausas) ? r.pausas : [])
+    .filter((p) => DATA.test(p?.de || "") && DATA.test(p?.ate || "") && p.de <= p.ate)
+    .slice(0, 20)
+    .map((p) => ({ de: p.de, ate: p.ate, ...(p.nome ? { nome: String(p.nome).slice(0, 40) } : {}) }));
+  return { dias: dias && dias.length ? dias : [0, 1, 2, 3, 4, 5, 6], ciclo, pausas };
+}
+// Por que um dia não é de estudo ("" = é dia de estudo)
+export function motivoDaFolga(rotina, d) {
+  const r = limparRotina(rotina);
+  const p = r.pausas.find((x) => x.de <= d && d <= x.ate);
+  if (p) return p.nome || "pausa";
+  if (r.ciclo) {
+    const n = diasEntre(r.ciclo.desde, d),
+      volta = r.ciclo.estudo + r.ciclo.pausa;
+    if (n >= 0 && ((n % volta) + volta) % volta >= r.ciclo.estudo) return "folga da escala";
+  }
+  if (!r.dias.includes(dia(d).getUTCDay())) return "fora dos dias de estudo";
+  return "";
+}
+export const diaDeEstudo = (rotina, d) => !motivoDaFolga(rotina, d);
+// O dia em que uma revisão marcada para "d" acontece: ele mesmo ou o próximo dia de estudo
+export function diaEfetivo(rotina, d) {
+  if (!rotina) return d;
+  for (let n = 0; n < 120; n++) {
+    const x = somaDias(d, n);
+    if (diaDeEstudo(rotina, x)) return x;
+  }
+  return d; // nenhum dia de estudo nos próximos meses: fica no dia marcado
+}
+// Os próximos dias, para a página da rotina e o quadro dos Estudos: [{ data, sem, estudo, motivo }]
+export const proximosDias = (rotina, hoje, n = 14) =>
+  Array.from({ length: n }, (_, i) => {
+    const data = somaDias(hoje, i),
+      motivo = motivoDaFolga(rotina, data);
+    return { data, sem: SEMANA[dia(data).getUTCDay()], dia: +data.slice(8), estudo: !motivo, motivo };
+  });
+
 const assuntosDe = (m) =>
   String(m.assuntos || "")
     .split("\n")
@@ -18,7 +68,7 @@ const assuntosDe = (m) =>
     .filter(Boolean);
 
 // hoje: "AAAA-MM-DD" (de quem chama: a montagem do site ou o painel)
-export function resumoDosEstudos(itens, hoje) {
+export function resumoDosEstudos(itens, hoje, rotina) {
   const lista = Array.isArray(itens) ? itens : [],
     semana = somaDias(hoje, -6);
   const provas = lista
@@ -47,12 +97,19 @@ export function resumoDosEstudos(itens, hoje) {
         acertos,
         pctAcertos: questoes ? Math.round((acertos / questoes) * 100) : null,
         ultima: s.length ? s[s.length - 1].data : "",
+        cartoesTotal: (m.cartoes || []).length,
+        cartoesHoje: cartoesDoDia([m], hoje, rotina).length,
       };
     });
   const revisoes = lista
     .filter((i) => i.formato !== "prova")
-    .flatMap((m) => (m.revisoes || []).filter((r) => !r.feita).map((r) => ({ ...r, materia: m.titulo, id: m.id })))
+    .flatMap((m) =>
+      (m.revisoes || [])
+        .filter((r) => !r.feita)
+        .map((r) => ({ ...r, marcada: r.data, data: diaEfetivo(rotina, r.data), materia: m.titulo, id: m.id })),
+    )
     .sort((a, b) => a.data.localeCompare(b.data));
+  const folga = motivoDaFolga(rotina, hoje);
   const minSemana = materias.reduce((t, m) => t + m.minSemana, 0);
   // os dias da semana, para o gráfico de barras (minutos de cada dia)
   const dias = Array.from({ length: 7 }, (_, n) => {
@@ -70,8 +127,12 @@ export function resumoDosEstudos(itens, hoje) {
     provas,
     proxima: provas.find((p) => p.faltam >= 0) || null,
     materias,
-    hoje: revisoes.filter((r) => r.data <= hoje).map((r) => ({ ...r, atrasada: r.data < hoje })),
-    depois: revisoes.filter((r) => r.data > hoje).slice(0, 30),
+    hoje: folga ? [] : revisoes.filter((r) => r.data <= hoje).map((r) => ({ ...r, atrasada: r.data < hoje })),
+    depois: revisoes.filter((r) => r.data > hoje || folga).slice(0, 30),
+    folga, // hoje não é dia de estudo (e por quê)
+    cartoes: cartoesDoDia(lista, hoje, rotina).length,
+    proximoEstudo: folga ? diaEfetivo(rotina, hoje) : hoje,
+    rotina: rotina ? proximosDias(rotina, hoje, 14) : null,
     semana: horas(minSemana),
     minSemana,
     dias: dias.map((d) => ({
@@ -111,26 +172,37 @@ export function lerSessao(form, materia, hoje) {
 // Os avisos de Estudos dos próximos dias, já prontos: o aplicativo do celular (Lembrete.java) e o lembrete do Linux só
 // leem o do dia, mesmo que o diário fique dias sem abrir. [{ data, titulo, texto }], no máximo 2 por dia.
 const MARCOS = [60, 30, 15]; // fora da última semana, a contagem da prova só avisa nestes dias
-export function lembretesDeEstudos(itens, hoje, dias = 60) {
+export function lembretesDeEstudos(itens, hoje, dias = 60, rotina) {
   const lista = Array.isArray(itens) ? itens : [];
   const revisoes = lista
     .filter((i) => i.formato !== "prova")
-    .flatMap((m) => (m.revisoes || []).filter((r) => !r.feita).map((r) => ({ ...r, materia: m.titulo })));
+    .flatMap((m) =>
+      (m.revisoes || [])
+        .filter((r) => !r.feita)
+        .map((r) => ({ ...r, data: diaEfetivo(rotina, r.data), materia: m.titulo })),
+    );
   const provas = lista.filter((i) => i.formato === "prova" && /^\d{4}-\d\d-\d\d$/.test(i.data || ""));
   const avisos = [];
   for (let n = 0; n < dias; n++) {
     const d = somaDias(hoje, n);
-    const doDia = revisoes.filter((r) => r.data <= d);
-    if (doDia.length) {
+    const estuda = diaDeEstudo(rotina, d);
+    const doDia = estuda ? revisoes.filter((r) => r.data <= d) : []; // dia sem estudo: sem cobrança
+    const cartoes = estuda ? cartoesDoDia(lista, d, rotina).length : 0;
+    if (doDia.length || cartoes) {
       const atrasadas = doDia.filter((r) => r.data < d).length;
       const nomes = doDia.slice(0, 3).map((r) => `${r.materia}: ${r.assunto}`);
+      const partes = [
+        doDia.length ? (doDia.length === 1 ? "1 revisão" : doDia.length + " revisões") : "",
+        cartoes ? (cartoes === 1 ? "1 cartão" : cartoes + " cartões") : "",
+      ].filter(Boolean);
       avisos.push({
         data: d,
-        titulo: `Estudos: ${doDia.length === 1 ? "1 revisão" : doDia.length + " revisões"} para hoje`,
-        texto: (
-          nomes.join("; ") +
-          (doDia.length > 3 ? ` e mais ${doDia.length - 3}` : "") +
-          (atrasadas ? ` (${atrasadas === 1 ? "1 atrasada" : atrasadas + " atrasadas"})` : "")
+        titulo: `Estudos: ${partes.join(" e ")} para hoje`,
+        texto: (doDia.length
+          ? nomes.join("; ") +
+            (doDia.length > 3 ? ` e mais ${doDia.length - 3}` : "") +
+            (atrasadas ? ` (${atrasadas === 1 ? "1 atrasada" : atrasadas + " atrasadas"})` : "")
+          : "Os cartões de revisão de hoje estão esperando."
         ).slice(0, 200),
       });
     }
@@ -154,6 +226,54 @@ export function lembretesDeEstudos(itens, hoje, dias = 60) {
       });
   }
   return avisos;
+}
+
+/* ---------- cartões de revisão: pergunta e resposta, em cada matéria ----------
+   Cada cartão: { id, frente, verso, caixa, proxima }. Acertou: sobe de caixa e volta mais tarde (1, 2, 4, 8... dias);
+   errou: volta para a primeira caixa e aparece amanhã; fácil: pula uma caixa. Seguem a rotina, como as revisões. */
+export const CAIXAS = [1, 2, 4, 8, 16, 32, 64, 120];
+export const RESPOSTAS = [
+  ["errei", "Errei", "Volta amanhã"],
+  ["acertei", "Acertei", "Volta mais tarde"],
+  ["facil", "Fácil", "Volta bem mais tarde"],
+];
+export function responderCartao(c, resposta, hoje) {
+  const caixa =
+    resposta === "errei" ? 0 : Math.min(CAIXAS.length - 1, (+c.caixa || 0) + (resposta === "facil" ? 2 : 1));
+  const dias = resposta === "errei" ? 1 : CAIXAS[caixa];
+  return {
+    ...c,
+    caixa,
+    proxima: somaDias(hoje, dias),
+    revisado: hoje,
+    vezes: (+c.vezes || 0) + 1,
+    ...(resposta === "errei" ? { erros: (+c.erros || 0) + 1 } : {}),
+  };
+}
+// Os cartões para hoje (de todas as matérias, ou de uma): [{ materia, id, cartao }]. Dia sem estudo: nenhum.
+export function cartoesDoDia(itens, hoje, rotina, so = "") {
+  if (!diaDeEstudo(rotina, hoje)) return [];
+  return (Array.isArray(itens) ? itens : [])
+    .filter((m) => m.formato !== "prova" && (!so || m.id === so))
+    .flatMap((m) =>
+      (m.cartoes || [])
+        .filter((c) => diaEfetivo(rotina, c.proxima || hoje) <= hoje)
+        .map((c) => ({ materia: m.titulo, id: m.id, cartao: c })),
+    )
+    .sort((a, b) => (a.cartao.proxima || "").localeCompare(b.cartao.proxima || ""));
+}
+// Vários cartões colados de uma vez: uma linha por cartão, "pergunta | resposta" (ou com ; ou tab no meio)
+export function lerCartoes(texto) {
+  return String(texto || "")
+    .replace(/\r/g, "")
+    .split("\n")
+    .map((l) => l.split(/\s*(?:\||\t|;)\s*/))
+    .filter((p) => p.length >= 2 && p[0].trim() && p.slice(1).join(" ").trim())
+    .map(([frente, ...verso]) => ({
+      frente: frente.trim().slice(0, 500),
+      verso: verso.join("; ").trim().slice(0, 1000),
+    }))
+    .slice(0, 500);
 }
 
 // Levar para a agenda (Google Agenda e qualquer outra): a prova por um link que abre o Google com o evento preenchido;
@@ -190,7 +310,7 @@ const dobrar = (linha) => {
   }
   return partes.join("\r\n ");
 };
-export function icsDosEstudos(itens, hoje, agoraUtc = new Date()) {
+export function icsDosEstudos(itens, hoje, agoraUtc = new Date(), rotina) {
   const lista = Array.isArray(itens) ? itens : [];
   const carimbo = agoraUtc.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const evento = (uid, data, titulo, texto) => [
@@ -217,7 +337,7 @@ export function icsDosEstudos(itens, hoje, agoraUtc = new Date()) {
           `revisao-${m.id}-${semTracos(r.data)}-${Buffer.from(r.assunto || "")
             .toString("hex")
             .slice(0, 40)}`,
-          r.data,
+          diaEfetivo(rotina, r.data),
           `Revisar: ${r.assunto} (${m.titulo})`,
           "Revisão espaçada do Meu Diário.",
         ),

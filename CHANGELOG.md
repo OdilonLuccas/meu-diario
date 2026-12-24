@@ -4,6 +4,30 @@ A versão principal tem o número puro (0.12); o instalador do Windows, de teste
 celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+## 0.22 (24/12/2026)
+
+- **Cabe em qualquer tela:** com letra grande no celular (até 200%), em celulares pequenos e em notebooks com escala de
+  125% ou 150%, nada passa da borda nem faz a página rolar para o lado; os menus que abrem ficam dentro da tela; o
+  nome do diário não é mais cortado e os nomes do menu de baixo quebram a linha em vez de sumir. Os tamanhos não
+  mudaram. Nova conferência: `npm run telas` (120 páginas em 7 tamanhos).
+- **Minha rotina de estudos:** dias da semana, uma escala que se repete (turnos, dia sim e dia não) e pausas com data.
+  As revisões e os lembretes pulam os dias sem estudo e esperam o próximo dia de estudo.
+- **Cartões de revisão:** pergunta e resposta em cada matéria (um a um ou vários colados), revisão com Errei, Acertei
+  e Fácil, e cada cartão volta no dia certo (repetição espaçada), seguindo a rotina. O lembrete conta os cartões.
+- **Resumo da semana:** no domingo, no horário dos lembretes, um aviso com os dias escritos, o humor, os estudos e o
+  que terminou (com interruptor). A página fica em Ajustes › Resumo da semana, com as semanas anteriores.
+- **Celular no automático:** em Atualizações e versões, o modo **Automático** baixa sozinho no Wi-Fi (rede sem
+  limite de dados) e a atualização leve entra da próxima vez que o diário abrir.
+- **Gravar um áudio no texto:** um botão novo na folha de escrever grava pelo microfone (computador e celular). O áudio
+  fica no texto com um tocador; no PDF e no Livro do ano vira a linha "Áudio gravado". A galeria de fotos não mostra
+  áudios.
+- **Compartilhar com o diário (celular):** o Meu Diário aparece no Compartilhar do Android. Link vira item do Web já
+  preenchido; texto e fotos abrem uma folha nova com eles.
+- **Trancar o aplicativo (celular):** Ajustes › Trancar o aplicativo pede a digital ou o PIN do celular ao abrir e ao
+  voltar depois de um minuto fora, e esconde a tela na lista de recentes.
+- O diário de exemplo dos testes ganhou Estudos (matérias, revisões, cartões e prova).
+- O modelo "Plantão de hoje" virou "Dia de trabalho".
+
 ## 0.21 (24/12/2026)
 
 - **Atualização leve no celular:** daqui para frente, quando só o programa do diário muda, o celular baixa uns 12 MB e

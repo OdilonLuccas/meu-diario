@@ -8,6 +8,7 @@
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -171,6 +172,23 @@ export async function levePronto() {
     else if (!melhor || maisNova(v, melhor.versao)) melhor = { versao: v, nome: n };
   }
   return melhor;
+}
+// O celular está numa rede sem limite de dados (Wi-Fi)? O aplicativo escreve ~/rede.txt ("sem-limite" ou
+// "com-limite"); sem ele (aplicativo antigo), vale ter um Wi-Fi ligado.
+export async function semLimite() {
+  const t = (await fs.readFile(path.join(os.homedir(), "rede.txt"), "utf8").catch(() => "")).trim();
+  if (t) return t === "sem-limite";
+  return Object.entries(os.networkInterfaces()).some(
+    ([n, l]) => /^wlan/.test(n) && l.some((a) => !a.internal && a.family === "IPv4"),
+  );
+}
+// No modo automático do celular: pede ao aplicativo para trocar pelo pacote leve na próxima vez que o diário ligar
+// (o aplicativo lê ~/trocar-programa.txt; Servico.java). Devolve o pacote pedido ou null.
+export async function pedirTroca() {
+  if (PLATAFORMA !== "android") return null;
+  const l = await levePronto();
+  if (l) await gravar(path.join(os.homedir(), "trocar-programa.txt"), l.nome);
+  return l;
 }
 // Quanto já baixou da versão que está baixando (para a barra de progresso)
 export const baixado = async (b) =>

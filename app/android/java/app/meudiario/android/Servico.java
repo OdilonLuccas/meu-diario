@@ -152,6 +152,17 @@ public class Servico extends Service {
             public void onLinkPropertiesChanged(Network n, LinkProperties lp) {
                 escreverDns(lp);
             }
+
+            /** Para o modo automático das atualizações: só baixa sozinho numa rede sem limite de dados (Wi-Fi). */
+            @Override
+            public void onCapabilitiesChanged(Network n, android.net.NetworkCapabilities c) {
+                boolean livre = c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
+                try (OutputStream o = new FileOutputStream(new File(getFilesDir(), "rede.txt"))) {
+                    o.write((livre ? "sem-limite" : "com-limite").getBytes(StandardCharsets.UTF_8));
+                } catch (IOException e) {
+                    Log.w(TAG, "rede", e);
+                }
+            }
         };
         cm.registerDefaultNetworkCallback(rede);
     }

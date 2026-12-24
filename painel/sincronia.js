@@ -244,7 +244,7 @@ export async function desligar() {
 const ARQUIVO_OK = {
   posts: /^[\p{L}\p{N}][\p{L}\p{N}._ -]{0,150}\.md$/u,
   capas: /^[\w-]{1,100}\.(jpe?g|png|webp|gif)$/i,
-  fotos: /^[\w-]{1,100}\.(jpe?g|png|webp|gif)$/i,
+  fotos: /^[\w-]{1,100}\.(jpe?g|png|webp|gif|webm|m4a|ogg|mp3)$/i, // fotos e áudios dos textos
 };
 const DADOS_OK = /^[a-z0-9-]{1,40}\.json$/;
 // Uma chave que veio de outro computador só vale se for de um desses jeitos (nada de "../").

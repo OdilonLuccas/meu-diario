@@ -5,7 +5,8 @@ const ic = (d) =>
   `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 import { ITENS } from "./itens.js";
 export { ITENS };
-// Os ajustes, em grupos. Cada item: [endereço, nome, frase da página "Todos os ajustes", só do perfil principal?, só no Linux?]
+// Os ajustes, em grupos. Cada item: [endereço, nome, frase da página "Todos os ajustes", só do perfil principal?, só no
+// Linux? (true; "ou-android": Linux ou celular; "android": só no celular)]
 export const GRUPOS_AJUSTES = [
   [
     "Conta e aparência",
@@ -23,6 +24,7 @@ export const GRUPOS_AJUSTES = [
   [
     "Meus dados",
     [
+      ["semana", "Resumo da semana", "Dias escritos, como você se sentiu, estudos e o que terminou na semana."],
       ["relatorio", "Relatório do mês", "Como foi o seu hábito no mês, comparado com o anterior."],
       ["exportar", "Exportar para PDF", "Os textos de um período num arquivo para guardar ou imprimir."],
       ["livro", "Livro do ano", "O ano inteiro num livrinho com capa, números, textos, fotos, livros e metas."],
@@ -42,6 +44,7 @@ export const GRUPOS_AJUSTES = [
     [
       ["notificacoes", "Lembretes, avisos e dicas", "Ligue ou desligue cada lembrete, aviso e dica."],
       ["celular", "Celular e outros PCs", "Abrir o diário de longe, pelo Tailscale.", true, true],
+      ["trava", "Trancar o aplicativo", "Pedir a digital ou o PIN do celular para abrir o diário.", false, "android"],
     ],
   ],
   [
@@ -65,7 +68,10 @@ export const gruposAjustes = () =>
     itens.filter(
       ([, , , dono, linux]) =>
         (!dono || process.env.BLOG_DONO !== "0") &&
-        (!linux || process.platform === "linux" || (linux === "ou-android" && process.platform === "android")),
+        (!linux ||
+          (linux === "android"
+            ? process.platform === "android"
+            : process.platform === "linux" || (linux === "ou-android" && process.platform === "android"))),
     ),
   ]).filter(([, itens]) => itens.length);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

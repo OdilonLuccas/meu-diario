@@ -18,6 +18,7 @@ import {
   apagar,
   salvar,
   salvarAparencia,
+  salvarAudio,
   salvarFoto,
   salvarRapido,
   salvarRedes,
@@ -36,6 +37,11 @@ import { paginaPersonalizar, salvarPersonalizar } from "./tela-personalizar.js";
 import { paginaExportar } from "./tela-exportar.js";
 import { paginaLivro } from "./tela-livro.js";
 import { paginaAvisos, salvarAvisos } from "./tela-avisos.js";
+import { paginaRotina, salvarRotina } from "./tela-rotina.js";
+import { acaoCartoes, paginaCartoes } from "./tela-cartoes.js";
+import { paginaSemana } from "./tela-semana.js";
+import { paginaTrava } from "./tela-trava.js";
+import { TIPOS_AUDIO } from "../config/midia.js";
 import { ligado } from "../config/avisos.js";
 import { paginaCodigo, paginaPacote } from "./tela-pacote.js";
 import * as pacote from "./pacote.js";
@@ -91,6 +97,10 @@ const TELAS = {
   exportar: paginaExportar,
   livro: paginaLivro,
   notificacoes: paginaAvisos,
+  rotina: paginaRotina,
+  cartoes: paginaCartoes,
+  semana: paginaSemana,
+  trava: paginaTrava,
   relatorio: paginaRelatorio,
   pacote: paginaPacote,
   ajustes: paginaAjustes,
@@ -104,6 +114,7 @@ const MIME = {
   ".jpg": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
+  ...TIPOS_AUDIO,
 };
 
 let montadoEm = agora().slice(0, 10);
@@ -127,6 +138,12 @@ async function sincroniza() {
         .catch((e) => console.error("Atualização:", e.message));
     agenda(5 * 60_000);
   }
+}
+// remonta as páginas um pouco depois (várias mudanças seguidas viram uma montagem só)
+let montagem = null;
+function montarDepois(ms = 20_000) {
+  clearTimeout(montagem);
+  montagem = setTimeout(() => naFila(montar).catch((e) => console.error("Montar:", e.message)), ms);
 }
 function agenda(ms) {
   if (!DONO || (proxima && quando <= Date.now() + ms)) return; // já marcada para antes
@@ -155,10 +172,19 @@ const series = () =>
 primeira.then(() => setTimeout(series, 60_000).unref());
 // versão nova pelo GitHub (Windows e celular): dois minutos depois de ligar e a cada 12 horas. No modo "Só quando eu
 // mandar" ou com a versão fixada, só quando a pessoa pede. Uma versão que chegou pela nuvem também ganha as Novidades.
+// celular no automático: baixa sozinho no Wi-Fi; o pacote leve é trocado quando o diário ligar de novo
+async function automaticoNoCelular() {
+  const p = await atualizacoes.preferencias();
+  if (!ANDROID || p.modo !== "auto" || p.fixa) return;
+  const s = await github.situacao();
+  if (s.encontrada && !s.encontrada.guardada && !s.baixando && (await github.semLimite())) await github.baixar();
+  await github.pedirTroca();
+}
 const versaoNova = async () => {
   try {
     const p = await atualizacoes.preferencias();
     if (p.modo !== "manual" && !p.fixa) await github.procurar();
+    await automaticoNoCelular();
     const pronta = await atualizacoes.novaParaOferecer();
     if (pronta) await github.guardarNovidades(pronta.versao);
   } catch (e) {
@@ -320,6 +346,7 @@ async function outrosPedidos(caminho, req) {
           escrever: f.has("escrever"),
           estudos: f.has("estudos"),
           metas: f.has("metas"),
+          semana: f.has("semana"),
         });
       }
       return "/painel/notificacoes?ok=ligado#lembretes";
@@ -329,6 +356,25 @@ async function outrosPedidos(caminho, req) {
     case "/painel/lembrete/testar":
       avisar().catch((e) => console.error(e.message));
       return "/painel/notificacoes?ok=teste#lembretes";
+    case "/painel/cartoes/somar":
+    case "/painel/cartoes/apagar":
+    case "/painel/cartoes/responder": {
+      const f = await form(),
+        nome = caminho.split("/").pop();
+      const ir = await naFila(() => acaoCartoes(nome, f));
+      // responder é rápido: a página dos Estudos (com a contagem) é remontada uma vez, depois de um tempo parado
+      if (nome === "responder") montarDepois();
+      else await naFila(montar);
+      return ir;
+    }
+    case "/painel/rotina/salvar": {
+      const f = await form();
+      await naFila(async () => {
+        await salvarRotina(f);
+        await montar(); // a página dos Estudos mostra as revisões nos dias certos
+      });
+      return "/painel/rotina?ok=salvo";
+    }
     case "/painel/avisos/salvar": {
       const f = await form();
       await naFila(async () => {
@@ -364,6 +410,7 @@ async function outrosPedidos(caminho, req) {
     }
     case "/painel/versoes/modo":
       await atualizacoes.mudarModo((await form()).get("modo"));
+      automaticoNoCelular().catch((e) => console.error("Versão nova:", e.message)); // o automático já vale agora
       return "/painel/versoes?ok=modo";
     case "/painel/versoes/fixar":
       await lerCorpo(req);
@@ -512,6 +559,10 @@ const responde = async (req, res) => {
         await naFila(() => guardarPendente(form));
         return texto(204);
       }
+      if (url.pathname === "/painel/diario/audio") {
+        const form = await lerCorpo(req, 22e6);
+        return texto(200, await salvarAudio(form));
+      }
       if (url.pathname === "/painel/diario/foto") {
         const form = await lerCorpo(req, 6e6);
         return texto(200, await salvarFoto(form));
@@ -576,7 +627,14 @@ const responde = async (req, res) => {
             "Content-Disposition": 'attachment; filename="estudos-meu-diario.ics"',
             "Cache-Control": "no-store",
           })
-          .end(icsDosEstudos(await listar("estudos"), agora().slice(0, 10)));
+          .end(
+            icsDosEstudos(
+              await listar("estudos"),
+              agora().slice(0, 10),
+              new Date(),
+              (await lerDados("site").catch(() => ({}))).rotina,
+            ),
+          );
       if (url.pathname === "/painel/pacote/baixar") {
         const e = exportacao(url.searchParams.get("id"));
         return res

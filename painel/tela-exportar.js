@@ -3,8 +3,9 @@ import { esc } from "./comum.js";
 import { listar } from "./dados.js";
 import { casca } from "./telas.js";
 import MarkdownIt from "markdown-it";
+import { comAudio } from "../config/midia.js";
 
-const md = new MarkdownIt({ html: true, breaks: true });
+const md = comAudio(new MarkdownIt({ html: true, breaks: true }), { impresso: true }); // os áudios viram uma linha no papel
 const MES = /^\d{4}-\d{2}$/;
 const MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(" ");
 const dataLonga = (d) => {

@@ -60,6 +60,30 @@ body {
   color: var(--tinta);
   font: var(--tamanho) / var(--entrelinha, 1.7) var(--texto);
 }
+/* Caber em qualquer tela e com qualquer tamanho de letra, sem mudar os tamanhos:
+   palavras longas quebram a linha, quadros e campos encolhem até a largura da tela */
+body {
+  overflow-wrap: break-word;
+}
+fieldset {
+  min-width: 0;
+}
+/* nas grades dos formulários, um rótulo longo quebra a linha em vez de alargar a coluna */
+.ficha > *,
+.duas > * {
+  min-width: 0;
+}
+input,
+select,
+textarea,
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+input[type="file"] {
+  width: 100%;
+}
 .largura {
   max-width: 62rem;
   margin-inline: auto;
@@ -143,9 +167,7 @@ a:hover {
   font-weight: 700;
   font-size: 1.1rem;
   color: var(--tinta);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
   display: block;
 }
 .barra nav {
@@ -355,6 +377,7 @@ button.leve {
 }
 .ficha label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
 }
 .ficha legend {
@@ -462,6 +485,7 @@ button.leve {
 }
 .notas {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.15rem;
 }
@@ -560,7 +584,7 @@ button.leve {
 }
 .temas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
   gap: 0.75rem;
 }
 .ficha .temas label {
@@ -682,8 +706,10 @@ p > .editar:first-child {
     flex-wrap: wrap;
     gap: 0 1rem;
   }
+  /* o nome inteiro: se não couber ao lado de Buscar e Ajustes, eles descem para a linha de baixo */
   .barra .nomeblog {
-    flex: 1;
+    flex: 1 0 auto;
+    max-width: 100%;
     padding-top: 0.9rem;
   }
   .barra .ferramentaria {
@@ -768,6 +794,9 @@ p > .editar:first-child {
     500 1rem/1.3 Bricolage,
     system-ui,
     sans-serif;
+}
+.caixinha.apertada a {
+  white-space: normal;
 }
 .caixinha a:hover,
 .caixinha a:focus-visible {
@@ -1040,7 +1069,7 @@ main section {
   /* no celular, em grade: nada fica cortado na beirada */
   .momento {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(6.5rem, 100%), 1fr));
     gap: 1rem 0.75rem;
     width: 100%;
   }
@@ -1332,7 +1361,7 @@ main section {
 }
 .capinhas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
   gap: 1.5rem 1.25rem;
 }
 .capinhas a {
@@ -2225,7 +2254,7 @@ body:has(.player:not([hidden])) aside.dica {
 /* relatório do mês (painel/relatorio.js) */
 .relatorio {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
   gap: 0.75rem;
   padding: 0;
   list-style: none;
@@ -2308,7 +2337,7 @@ body:has(.player:not([hidden])) aside.dica {
 /* Ajustes em grupos: a caixa do menu e a página "Todos os ajustes" */
 .caixinha.ajustes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(11rem, 1fr));
+  grid-template-columns: repeat(3, minmax(min(11rem, 100%), 1fr));
   gap: 0.25rem 0.5rem;
   padding: 0.6rem;
 }
@@ -2335,7 +2364,7 @@ body:has(.player:not([hidden])) aside.dica {
 }
 @media (max-width: 62rem) {
   .caixinha.ajustes {
-    grid-template-columns: repeat(2, minmax(10rem, 1fr));
+    grid-template-columns: repeat(2, minmax(min(10rem, 100%), 1fr));
   }
 }
 @media (max-width: 36rem) {
@@ -2347,7 +2376,7 @@ body:has(.player:not([hidden])) aside.dica {
 }
 .grupo-ajustes ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
   gap: 0.75rem;
   padding: 0;
   list-style: none;
@@ -2516,7 +2545,7 @@ body:has(.player:not([hidden])) aside.dica {
 }
 .formato {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 1rem 1.5rem;
 }
 .dia.simples {
@@ -2567,7 +2596,7 @@ body.foco .formatar {
 }
 .personalizar fieldset {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
   gap: 0.25rem 1.5rem;
 }
 .personalizar fieldset > :not(.marca) {
@@ -2645,7 +2674,7 @@ body.foco .formatar {
 /* cartões de escolher um, com explicação */
 .escolhas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
   gap: 0.75rem;
 }
 .ficha .escolha {
@@ -2852,6 +2881,7 @@ details.mais[open] summary {
   bottom: var(--baixo, 0px);
   z-index: 6;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1.25rem;
   margin: 2rem -1rem 0;
@@ -2934,7 +2964,7 @@ nav.abas {
 }
 .categoria .nomes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
   gap: 1rem;
 }
 .categoria .nomes label {
@@ -3152,6 +3182,13 @@ body.achando .fontes {
   display: grid;
   gap: 4px;
   overflow-x: auto;
+  max-width: 100%;
+  position: relative; /* os textos escondidos (para leitores de tela) ficam dentro do quadro */
+}
+/* o ano inteiro é mais largo que um celular pequeno: rola dentro do quadro, não a página */
+.ano-mapa {
+  min-width: 0;
+  max-width: 100%;
 }
 .mes {
   display: grid;
@@ -3164,7 +3201,7 @@ body.achando .fontes {
 }
 .mes ol {
   display: grid;
-  grid-template-columns: repeat(31, minmax(10px, 1fr));
+  grid-template-columns: repeat(31, minmax(min(10px, 100%), 1fr));
   gap: 3px;
   margin: 0;
   padding: 0;
@@ -3243,7 +3280,7 @@ body:has(.ver-ano [value="humor"]:checked) .legenda-ano .so-humor {
 }
 .habitos-hoje ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
   gap: 0.6rem;
   margin: 0;
   padding: 0;
@@ -3671,7 +3708,7 @@ html.leitura .botoes-leitura {
 }
 .ideias-rapidas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
   gap: 0.5rem;
   margin: 0;
   padding: 0;
@@ -3750,11 +3787,18 @@ html.leitura .botoes-leitura {
     display: flex;
     align-items: center;
   }
+  /* com letra grande, o nome quebra em duas linhas em vez de ser cortado */
   .barra nav .item > a span,
   .mais-partes span {
     max-width: 100%;
     overflow: hidden;
-    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    text-align: center;
   }
   .barra nav .item > a[aria-current] {
     border-top-color: var(--link);
@@ -4062,7 +4106,7 @@ html.leitura .botoes-leitura {
 }
 .galeria {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
   gap: 0.75rem;
   padding: 0;
   list-style: none;
@@ -4129,4 +4173,219 @@ html.leitura .botoes-leitura {
 }
 .opcoes-dicas small {
   color: var(--suave);
+}
+
+/* tabelas largas rolam dentro delas, sem a página toda rolar para o lado */
+.tabela-humor {
+  overflow-x: auto;
+}
+
+/* Estudos › Minha rotina */
+.tres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+.opcoes-semana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.rotina-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.rotina-dias li {
+  display: grid;
+  padding: 0.35rem 0;
+  border-radius: 8px;
+  line-height: 1.2;
+}
+.rotina-dias small {
+  opacity: 0.75;
+}
+.rotina-dias .estudo,
+.marca-estudo {
+  background: var(--link);
+  color: var(--papel);
+}
+.rotina-dias .livre,
+.marca-livre {
+  border: 1px dashed var(--linha);
+  opacity: 0.75;
+}
+.marca-estudo,
+.marca-livre {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+/* Estudos › Cartões de revisão */
+.escolher-materia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 1rem;
+}
+.escolher-materia a {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--linha);
+  border-radius: 99px;
+  color: var(--tinta);
+  text-decoration: none;
+}
+.escolher-materia a[aria-current] {
+  background: var(--link);
+  border-color: var(--link);
+  color: var(--papel);
+}
+.lista-cartoes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.lista-cartoes li {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: start;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--papel);
+}
+.lista-cartoes li > div {
+  min-width: 0;
+}
+.lista-cartoes p {
+  margin: 0.2rem 0;
+}
+.lista-cartoes small {
+  opacity: 0.75;
+}
+.revisar-cartao {
+  text-align: center;
+}
+.revisar-cartao .frente {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 0.5rem 0 1.25rem;
+}
+.revisar-cartao summary {
+  display: inline-block;
+  list-style: none;
+  cursor: pointer;
+}
+.revisar-cartao summary::-webkit-details-marker {
+  display: none;
+}
+.revisar-cartao details[open] summary {
+  display: none;
+}
+.revisar-cartao .verso {
+  font-size: 1.15rem;
+  margin: 0 0 1.25rem;
+}
+.respostas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+.respostas button {
+  display: grid;
+  gap: 0.1rem;
+}
+.respostas small {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.cartoes-hoje {
+  margin-top: 1rem;
+}
+.respostas button.leve {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--linha);
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: none;
+}
+.respostas button {
+  align-content: center;
+}
+
+/* Ajustes › Resumo da semana */
+.semanas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.semana-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.semana-dias li {
+  display: grid;
+  padding: 0.35rem 0;
+  border-radius: 8px;
+  border: 1px dashed var(--linha);
+  line-height: 1.2;
+}
+.semana-dias .escreveu {
+  border: 0;
+  background: color-mix(in srgb, var(--link) 25%, var(--papel));
+}
+.semana-dias .escreveu.bom {
+  background: color-mix(in srgb, #257de0 45%, var(--papel));
+}
+.semana-dias .escreveu.dificil {
+  background: color-mix(in srgb, #ec4647 40%, var(--papel));
+}
+.semana-dias small {
+  opacity: 0.75;
+}
+.numeros-semana {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.numeros-semana li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  border-bottom: 1px solid var(--linha);
+  padding-block: 0.3rem;
+}
+
+/* Áudios gravados no texto */
+audio.audio,
+#folha audio {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-block: 0.5rem;
+}
+.audio-impresso {
+  font-style: italic;
+  opacity: 0.8;
 }

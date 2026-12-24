@@ -35,6 +35,7 @@ public class Lembrete extends BroadcastReceiver {
             if ((e == null || e.optBoolean("escrever", true)) && naoEscreveuHoje(c)) avisar(c);
             if (e == null || e.optBoolean("metas", true)) avisarMetas(c);
             if (e == null || e.optBoolean("estudos", true)) avisarEstudos(c);
+            if (e == null || e.optBoolean("semana", true)) avisarSemana(c);
         }
         agendar(c);
     }
@@ -139,6 +140,33 @@ public class Lembrete extends BroadcastReceiver {
             }
         } catch (Exception e) {
             // sem estudos para lembrar
+        }
+    }
+
+    /** No domingo: o resumo da semana, já pronto em diario/.estado/resumo-semana.json ({ data, titulo, texto }). */
+    private static void avisarSemana(Context c) {
+        try {
+            File f = new File(c.getFilesDir(), "diario/.estado/resumo-semana.json");
+            JSONObject a = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            String hoje = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+            if (!hoje.equals(a.optString("data"))) return;
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            nm.createNotificationChannel(
+                    new NotificationChannel("semana", "Resumo da semana", NotificationManager.IMPORTANCE_DEFAULT));
+            PendingIntent abrir = PendingIntent.getActivity(c, 5,
+                    new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("meudiario://abrir/painel/semana"), c, Principal.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_IMMUTABLE);
+            nm.notify(40, new Notification.Builder(c, "semana")
+                    .setSmallIcon(R.drawable.aviso)
+                    .setContentTitle(a.optString("titulo"))
+                    .setContentText(a.optString("texto"))
+                    .setStyle(new Notification.BigTextStyle().bigText(a.optString("texto")))
+                    .setContentIntent(abrir)
+                    .setAutoCancel(true)
+                    .build());
+        } catch (Exception e) {
+            // sem resumo para mostrar
         }
     }
 

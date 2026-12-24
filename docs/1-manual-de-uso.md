@@ -53,6 +53,7 @@ Clique em **Escrever no diário**. O texto já aparece na folha como vai ficar.
 | Setas               | Desfazer e refazer                                       |
 | Microfone           | **Falar em vez de digitar** (veja abaixo)                |
 | Foto                | Coloca uma imagem onde está o cursor                     |
+| Bolinha             | **Gravar um áudio** (veja abaixo)                        |
 
 - **Fotos:** também dá para arrastar ou colar a imagem na folha. Ela é diminuída, e a localização gravada pelo celular é
   retirada.
@@ -64,12 +65,15 @@ Clique em **Escrever no diário**. O texto já aparece na folha como vai ficar.
 - **Se fechar sem salvar:** o blog guarda o que você escreve a cada poucos segundos. Ao voltar, o texto está lá, e você
   continua ou descarta.
 
-- **Começar com um modelo:** ao lado da folha, escolha um modelo ("3 coisas boas", "Resumo da semana", "Plantão de
-  hoje", "Como estou") e o começo do texto aparece na folha. Os modelos mudam em **Personalizar** › **Ao escrever**.
+- **Começar com um modelo:** ao lado da folha, escolha um modelo ("3 coisas boas", "Resumo da semana", "Dia de
+  trabalho", "Como estou") e o começo do texto aparece na folha. Os modelos mudam em **Personalizar** › **Ao escrever**.
   Com a folha em branco, três deles aparecem logo acima dela, num clique (no fim de semana, o resumo da semana vem
   primeiro). **Não mostrar mais** tira o convite neste aparelho.
 - **Falar em vez de digitar:** clique no microfone e fale. No celular, abre a janela de voz do Android; no computador,
   funciona no Chrome e no Edge (o Firefox não tem). O que você falar entra onde está o cursor.
+- **Gravar um áudio:** toque na bolinha, fale e toque de novo para parar (até 15 minutos). O áudio entra no texto com
+  um tocador, guardado junto com as fotos. Na primeira vez, o navegador ou o celular pede para usar o microfone. No PDF e
+  no Livro do ano, aparece só a linha **Áudio gravado**.
 - **Trancar com senha extra:** marque **Só abre com uma senha extra** e escreva a senha duas vezes. O texto é cifrado
   antes de sair da tela e só abre com essa senha, até no seu diário. **Ela não fica guardada em lugar nenhum: se
   esquecer, o texto não abre mais.** O título, a data e os sentimentos continuam à vista, e dá para mudá-los sem abrir o
@@ -214,6 +218,15 @@ quiser) e as **provas** (com a data).
   **Próximas revisões**, **Levar para a agenda** baixa um arquivo com as revisões e as provas: no Google Agenda,
   **Configurações** › **Importar e exportar** › **Importar**; no celular, abra o arquivo e escolha a agenda. Importar de
   novo atualiza, sem repetir. O diário não fica aberto na internet, então a agenda não se atualiza sozinha.
+- **Cartões de revisão:** em cada matéria, **Criar cartões** guarda perguntas e respostas (uma de cada vez, ou
+  várias coladas de uma vez, uma por linha, com a pergunta e a resposta separadas por `|`). Em **Revisar hoje**,
+  **Revisar os cartões** mostra a pergunta; toque em **Mostrar resposta** e diga como foi: **Errei** (volta amanhã),
+  **Acertei** (volta mais tarde: 1, 2, 4, 8... dias) ou **Fácil** (volta bem mais tarde). O lembrete de Estudos conta
+  os cartões do dia.
+- **Minha rotina** (ao lado de **Revisar hoje**): diga em que dias você estuda. Marque os **dias da semana**, use uma
+  **escala que se repete** (por exemplo, 1 dia de estudo e 1 sem, para quem trabalha em turnos) e anote **pausas**
+  com data (férias, viagens). Uma revisão que cairia num dia sem estudo espera o próximo dia de estudo, e o lembrete
+  não cobra nada nos dias livres. O quadro mostra os próximos 21 dias. A contagem da prova continua todo dia.
 - **Contagem até a prova:** a próxima prova aparece em destaque, com os dias que faltam, e também no topo do diário.
 - Cada matéria mostra as horas da semana e do total, a porcentagem de acertos e a meta da semana.
 
@@ -431,7 +444,9 @@ de**, escolha:
 - **Escrever:** o "Como foi hoje?", só se o dia ainda não tiver nada escrito;
 - **Estudos:** as revisões do dia (com as atrasadas) e a contagem da prova: aos 60, 30 e 15 dias e, na última semana,
   todo dia. Tocar no aviso abre os Estudos. No celular funciona mesmo sem abrir o diário por vários dias;
-- **Metas:** as metas com **Me lembrar** (escolhido em cada meta).
+- **Metas:** as metas com **Me lembrar** (escolhido em cada meta);
+- **Resumo da semana:** no domingo, quantos dias você escreveu, como se sentiu, quanto estudou e o que terminou.
+  Tocar abre **Ajustes** › **Resumo da semana**, que mostra a semana atual e as anteriores.
 
 **Desligar tudo** para os lembretes; **Testar agora** mostra como é. No celular, na primeira vez o Android pergunta se
 o Meu Diário pode mostrar notificações: toque em **Permitir**. O aviso continua valendo depois de desligar e ligar o
@@ -548,12 +563,17 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 - **Atalhos:** segure o ícone do Meu Diário para ver **Escrever** e **Estudar**. Dá para arrastar um atalho para a tela
   inicial.
 - **Falar:** o microfone na folha de escrever usa o reconhecimento de voz do Android.
+- **Compartilhar com o diário:** em outro aplicativo (navegador, galeria, notas), toque em **Compartilhar** e escolha
+  **Meu Diário**. Um link abre um item novo do **Web**, já preenchido; um texto ou fotos abrem uma folha nova com eles.
+- **Trancar o aplicativo:** em **Ajustes** › **Trancar o aplicativo**, ligue a trava para o diário pedir a sua digital
+  (ou o PIN do celular) ao abrir e quando você volta depois de mais de um minuto fora. Para ligar, o celular precisa ter
+  digital, PIN ou senha. Na lista de aplicativos abertos, a tela do diário fica escondida.
 
 **Atualizar:** a versão nova chega sozinha pela nuvem (o computador principal publica, trancada com a sua senha) ou pelo
 GitHub (veja [Atualizações e versões](#atualizações-e-versões)). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.21A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.22A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o
@@ -612,7 +632,8 @@ alterado ou de outra pessoa é recusado.
   o diário fecha por alguns segundos, troca o programa e abre de novo, sem instalar nada. Se a versão nova não abrir,
   o aplicativo volta sozinho para a anterior. Quando a versão muda também a base do aplicativo (notificações, voz,
   permissões), vem o aplicativo inteiro (uns 70 MB: sem Wi-Fi, ele usa o seu pacote de dados) e o Android pede para
-  confirmar a instalação.
+  confirmar a instalação. Em **Como atualizar**, escolha **Automático** para o celular baixar sozinho no Wi-Fi: a
+  atualização leve entra da próxima vez que o diário abrir.
 
 No Windows, em **Ajustes**, **Atualizações e versões**, você escolhe **como procurar versões novas**:
 
