@@ -8,8 +8,8 @@
 {%- endmacro %}
 
 {#- Um nicho: a plaquinha, os itens (caller) e, no fim, o "Adicionar" (vaga) e um enfeite -#}
-{% macro nicho(titulo, n, um, varios, tipo, k, vaga = "", classe = "") -%}
-<section class="nicho{{ ' ' + classe if classe }}" style="--n:{{ n }}"><h3 class="placa">{{ titulo }} <small>{{ n }} {{ um if n == 1 else varios }}</small></h3><ul class="fileira">
+{% macro nicho(titulo, n, um, varios, tipo, k, vaga = "", classe = "", situacao = "") -%}
+<section class="nicho{{ ' ' + classe if classe }}" style="--n:{{ n }}"{% if situacao %} data-situacao="{{ situacao }}"{% endif %}><h3 class="placa">{{ titulo }} <small>{{ n }} {{ um if n == 1 else varios }}</small></h3><ul class="fileira">
 {{- caller() -}}
 {%- if vaga %}<li class="livre">{{ vaga | safe }}</li>{% endif -%}
 {{- enfeite(tipo, k) -}}

@@ -27,14 +27,47 @@ const diaHora = (t) => `${t.slice(0, 10).split("-").reverse().join("/")}, às ${
 const mini = (capa) => (capa ? `<img src="/blog/capas/${esc(capa)}" alt="">` : "");
 const avisos = (q, textos) => (textos[q.get("ok")] ? `<p class="aviso" role="status">${textos[q.get("ok")]}</p>` : "");
 
+// Os ajustes que combinam com uma busca (todas as palavras), para a página Buscar: no máximo 4
+const simples = (t) =>
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+function ajustesQueCombinam(t) {
+  const palavras = simples(t)
+    .split(/\s+/)
+    .filter((p) => p.length > 2);
+  if (!palavras.length) return [];
+  const vale = (texto) => palavras.every((p) => simples(texto).includes(p));
+  const paginas = gruposAjustes().flatMap(([g, itens]) =>
+    itens.filter(([, n, f, , , pal]) => vale(`${n} ${f} ${pal || ""}`)).map(([u, n]) => [n, u, `Ajustes › ${g}`]),
+  );
+  const atalhos = ATALHOS_AJUSTES.filter(([n, , onde]) => vale(`${n} ${onde}`)).map(([n, u, onde]) => [
+    n,
+    u,
+    `Ajustes › ${onde}`,
+  ]);
+  return [...atalhos, ...paginas].slice(0, 4);
+}
 export async function paginaProcurar(q) {
   const t = (q.get("q") || "").trim().slice(0, 100),
     achados = await procurar(t);
   const linha = (a) =>
     `<li>${mini(a.capa)}<div><h3><a href="${esc(a.url)}">${esc(a.titulo)}</a></h3><p class="autor">${[ONDE[a.tipo], a.data?.split("-").reverse().join("/")].filter(Boolean).join(", ")}</p>${a.trecho ? `<p>${a.trecho.map(([x, m]) => (m ? `<mark>${esc(x)}</mark>` : esc(x))).join("")}</p>` : ""}</div></li>`;
+  const ajustes = ajustesQueCombinam(t);
   return casca(
     "Buscar",
     `<h1>Buscar em tudo</h1><form class="procura" role="search"><input type="search" name="q" value="${esc(t)}" aria-label="O que procurar" autofocus><button>Buscar</button></form>
+${
+  ajustes.length
+    ? `<section class="achados nos-ajustes"><h2>Nos Ajustes</h2><ul>${ajustes
+        .map(
+          ([n, u, onde]) =>
+            `<li><a href="/painel/${u}"><b>${esc(n)}</b><small>${esc(onde)}</small><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>`,
+        )
+        .join("")}</ul></section>`
+    : ""
+}
 ${!t ? '<p class="dica">Procura nos textos, livros, filmes, músicas, metas, comentários e episódios.</p>' : achados.length ? `<p class="dica" role="status">${achados.length === 1 ? "1 resultado" : `${achados.length} resultados`}</p><ul class="itens">${achados.map(linha).join("")}</ul>` : '<p role="status">Não achei nada com essas palavras.</p>'}`,
     "ajustes",
   );
@@ -206,7 +239,7 @@ export function paginaAjustes() {
   return casca(
     "Ajustes",
     `<div class="pagina-ajustes">
-<header class="ajustes-topo"><h1>Ajustes</h1><p>Tudo o que dá para mudar no diário. Procure pelo nome ou escolha abaixo.</p>
+<header class="ajustes-topo"><h1>Ajustes</h1><p>Tudo o que dá para mudar no diário. Procure pelo nome ou escolha abaixo. <span class="atalho-teclas">Atalho: <kbd>Ctrl</kbd> + <kbd>,</kbd></span></p>
 <label class="procurar-ajuste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="sr">Procurar um ajuste</span><input type="search" id="procurar-ajuste" placeholder="Procurar: estante, tema escuro, senha, cópia…" autocomplete="off"></label></header>
 <section class="ajustes-rapidos" aria-label="Os mais usados">${rapidos
       .map(
@@ -260,6 +293,10 @@ export function paginaAjustes() {
     sem.hidden = algum || atalhos > 0;
   };
   campo.addEventListener("input", filtrar);
+  // vindo do atalho (Ctrl+,) ou de outra busca: o campo já pronto, ou já com a palavra
+  const pedido = new URLSearchParams(location.search);
+  if (pedido.get("q")) (campo.value = pedido.get("q")), filtrar();
+  if (pedido.has("procurar") || pedido.get("q")) campo.focus();
   // Enter abre o primeiro resultado
   campo.addEventListener("keydown", (e) => {
     if (e.key !== "Enter") return;

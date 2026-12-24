@@ -1,5 +1,40 @@
 [
   {
+    "versao": "0.24",
+    "data": "dezembro de 2026",
+    "titulo": "Murais nas Metas, no Web e nos Estudos, o começo do diário do seu jeito e um widget novo no celular.",
+    "destaques": [
+      {
+        "titulo": "Murais nas outras partes",
+        "texto": "As Metas ganharam um Quadro de cortiça, com cada meta num bilhete (a cor diz a situação). Os Estudos ganharam uma Mesa de estudo, com um caderno por matéria, a folhinha da prova e as revisões de hoje. E o Web ganhou um Mural de recortes colados com fita.",
+        "midia": "0.24/murais.webp",
+        "descricao": "O quadro de metas e a mesa de estudo"
+      },
+      {
+        "titulo": "Os links num mural",
+        "texto": "Na aba Mural do Web, cada link vira um recorte colado na parede. Toque num recorte para abrir.",
+        "midia": "0.24/mural-web.webp",
+        "descricao": "O mural de recortes do Web"
+      },
+      {
+        "titulo": "O começo do diário do seu jeito",
+        "texto": "Em Ajustes › Cada parte do diário › Diário, escolha o que aparece antes dos textos (Como foi hoje?, hábitos, redes, retrospectiva, Neste dia) e a ordem, com as setas.",
+        "midia": "0.24/inicio.webp",
+        "descricao": "A lista do começo do diário, com as setas"
+      },
+      {
+        "titulo": "Mudou de ideia? Desfazer",
+        "texto": "Depois de salvar um ajuste, “Salvo. Desfazer” fica no canto por um minuto. E Ctrl + , abre os Ajustes já na busca, de qualquer página.",
+        "midia": "0.24/desfazer.webp",
+        "descricao": "O aviso Salvo, com o botão Desfazer"
+      },
+      {
+        "titulo": "Arrastar, voar e o widget novo",
+        "texto": "Na estante, arraste um item de um nicho para outro para mudar a situação (no celular, segure antes). Ao abrir, o item voa até o alto. As cores dos livros mudam na prévia junto com o estilo, e as estantes claras ficam mais suaves no tema escuro. No celular, o widget “Como foi hoje?” mostra os dias seguidos e tem os botões Uma frase e Página."
+      }
+    ]
+  },
+  {
     "versao": "0.23",
     "data": "dezembro de 2026",
     "titulo": "Uma estante feita para cada parte, a prévia com os seus itens e os Ajustes bem mais fáceis.",

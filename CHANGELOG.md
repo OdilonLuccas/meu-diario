@@ -4,6 +4,24 @@ A versão principal tem o número puro (0.12); o instalador do Windows, de teste
 celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+## 0.24 (24/12/2026)
+
+- **Murais nas outras partes:** as Metas ganharam um **Quadro** de cortiça com cada meta num bilhete (a cor diz a
+  situação), o Web ganhou um **Mural** de recortes colados com fita e os Estudos, uma **Mesa de estudo** com um caderno
+  por matéria, a folhinha da prova, a pilha de revisões e a caneca com as horas da semana.
+- **Arrastar na estante:** leve um item de um nicho para outro e a situação muda na hora (no celular, segure antes).
+- **O item voa até o destaque:** ao abrir um item da estante, ele sai da prateleira e vai para o alto da página.
+- **Cores dos livros na prévia:** em Cada parte do diário, as lombadas mudam de cor junto com o estilo escolhido.
+- **Estantes no tema escuro:** os estilos claros ganham uma luz mais baixa à noite, sem ofuscar.
+- **Começo do diário do seu jeito:** escolha o que aparece antes dos textos (Como foi hoje?, hábitos, redes,
+  retrospectiva, Neste dia) e a ordem, com setas.
+- **Desfazer:** depois de salvar um ajuste, “Salvo. Desfazer” fica no canto por um minuto.
+- **Atalho para os Ajustes:** Ctrl + , (ou Ctrl + K) abre os Ajustes já na busca; a busca do diário também mostra os
+  ajustes que combinam.
+- **Widget novo no celular:** mostra se hoje já tem texto e os dias seguidos, com os botões **Uma frase** e **Página**.
+- **Por dentro:** o teste do celular tenta abrir o aplicativo de novo quando o emulador demora, e o lançamento avisa
+  logo no começo se uma imagem da versão pública não encaixa.
+
 ## 0.23 (24/12/2026)
 
 - **Estantes novas, bem mais bonitas:** a Biblioteca, a Locadora e a Discoteca viraram um móvel de verdade, com um

@@ -1,0 +1,403 @@
+/* Os murais de Metas (quadro de cortiça), Web (recortes na parede) e Estudos (mesa de estudo).
+   Cada um é uma aba da sua parte; tocar num bilhete ou recorte abre o item no alto, como nas estantes. */
+
+.mural {
+  --madeira: #8a5a34;
+  margin: 0.6rem 0 1.4rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 18px;
+  list-style: none;
+  position: relative;
+}
+.mural button,
+.mural a {
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* --- Metas: quadro de cortiça com moldura de madeira e bilhetes presos com tachinha --- */
+.mural.cortica {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 1.6rem 1.2rem;
+  background:
+    radial-gradient(circle at 20% 30%, #0000001a 0 1px, #0000 2px) 0 0 / 9px 9px,
+    radial-gradient(circle at 70% 60%, #ffffff1f 0 1px, #0000 2px) 0 0 / 13px 13px,
+    linear-gradient(135deg, #c99a63, #b9854f 60%, #c39158);
+  border: 12px solid var(--madeira);
+  box-shadow:
+    inset 0 0 0 2px #00000026,
+    inset 0 6px 18px #0000004d,
+    0 10px 26px -14px #000a;
+}
+.bilhete button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 9.5rem;
+  padding: 1.5rem 0.9rem 0.9rem;
+  border: 0;
+  border-radius: 2px 2px 14px 2px;
+  background: var(--papel-bilhete, #fff3a8);
+  color: #2b2620;
+  text-align: left;
+  cursor: pointer;
+  rotate: calc(var(--g, 0) * 0.6deg);
+  box-shadow:
+    0 1px 1px #0002,
+    0 8px 14px -8px #0008;
+  transition:
+    rotate 0.2s,
+    translate 0.2s,
+    box-shadow 0.2s;
+  position: relative;
+}
+.bilhete button:hover,
+.bilhete button:focus-visible {
+  rotate: 0deg;
+  translate: 0 -3px;
+  box-shadow:
+    0 1px 1px #0002,
+    0 14px 20px -10px #0009;
+}
+.bilhete.s-ainda-nao-comecei button {
+  --papel-bilhete: #cfe6ff;
+}
+.bilhete.s-pausada button {
+  --papel-bilhete: #ffd6e2;
+}
+.bilhete.s-concluida button {
+  --papel-bilhete: #d4f2c8;
+}
+.bilhete strong {
+  font:
+    600 1.05rem/1.25 Bricolage,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.bilhete .estado,
+.bilhete small {
+  font-size: 0.86rem;
+  color: #4a4238;
+}
+.bilhete progress {
+  width: 100%;
+  height: 0.55rem;
+  accent-color: #3d7a4a;
+}
+.tacha {
+  position: absolute;
+  top: 0.45rem;
+  left: 50%;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-left: -0.47rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9b8a, #d1372b 55%, #8e1f17);
+  box-shadow: 1px 3px 3px #0006;
+}
+.carimbo {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.7rem;
+  padding: 0.1rem 0.45rem;
+  border: 2px solid #2f7a3e;
+  border-radius: 6px;
+  color: #2f7a3e;
+  font:
+    800 0.85rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  rotate: -12deg;
+  opacity: 0.85;
+}
+
+/* --- Web: recortes colados com fita numa parede clara --- */
+.mural.recortes {
+  columns: 13rem;
+  column-gap: 1.2rem;
+  background: repeating-linear-gradient(90deg, #0000 0 38px, #00000008 38px 40px), light-dark(#ece6da, #2a2b31);
+  box-shadow: inset 0 4px 16px #00000026;
+}
+.recorte {
+  break-inside: avoid;
+  margin: 0 0 1.4rem;
+}
+.recorte button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.55rem 0.55rem 0.75rem;
+  border: 0;
+  background: #fffdf8;
+  color: #23201c;
+  text-align: left;
+  cursor: pointer;
+  rotate: calc(var(--g, 0) * 0.35deg);
+  clip-path: polygon(0 1%, 4% 0, 30% 1%, 62% 0, 100% 1%, 99% 40%, 100% 99%, 70% 100%, 35% 99%, 1% 100%, 0 60%);
+  filter: drop-shadow(0 6px 6px #0003);
+  transition: rotate 0.2s;
+  position: relative;
+}
+.recorte button:hover,
+.recorte button:focus-visible {
+  rotate: 0deg;
+}
+.recorte.visto button {
+  background: #f3f0e8;
+}
+.recorte img,
+.recorte .nomerede {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.recorte .nomerede {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #3d5368, #5f7f9b);
+  color: #fff;
+  font:
+    700 1.1rem Bricolage,
+    system-ui,
+    sans-serif;
+}
+.recorte strong {
+  font:
+    600 0.98rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.recorte small {
+  color: #6b625a;
+  font-size: 0.82rem;
+}
+.fita {
+  position: absolute;
+  z-index: 1;
+  top: -0.1rem;
+  left: 50%;
+  width: 4.2rem;
+  height: 1.3rem;
+  margin-left: -2.1rem;
+  background: #f5e7a8bb;
+  rotate: calc(var(--g, 0) * -1deg);
+  box-shadow: 0 1px 2px #0002;
+}
+
+/* --- Estudos: a mesa de madeira com m-cadernos, a folhinha da prova, as fichas de revisão e a caneca --- */
+.mural.mesa {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.4rem;
+  background:
+    repeating-linear-gradient(92deg, #0000 0 22px, #ffffff0d 22px 24px, #0000 24px 60px, #0000001a 60px 61px),
+    linear-gradient(180deg, #a5713f, #8d5c30);
+  box-shadow:
+    inset 0 -10px 0 #6f4522,
+    0 12px 26px -16px #000b;
+}
+.m-cadernos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-caderno a,
+.m-caderno.vazio span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 9rem;
+  padding: 0.9rem 0.9rem 0.9rem 1.5rem;
+  border-radius: 4px 12px 12px 4px;
+  background: linear-gradient(90deg, #0000004d 0 0.55rem, #ffffff33 0.55rem 0.7rem, #0000 0.7rem), var(--capa-caderno);
+  color: #fff;
+  box-shadow:
+    3px 4px 0 -1px #f4efe6,
+    5px 7px 10px -4px #0009;
+  --capa-caderno: #2f5d8a;
+}
+.m-caderno.vazio span {
+  --capa-caderno: #5b5149;
+}
+.m-caderno.vazio a {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  text-decoration: underline;
+}
+.m-caderno:nth-child(6n + 2) a {
+  --capa-caderno: #a0393b;
+}
+.m-caderno:nth-child(6n + 3) a {
+  --capa-caderno: #2f7a52;
+}
+.m-caderno:nth-child(6n + 4) a {
+  --capa-caderno: #7a4a9a;
+}
+.m-caderno:nth-child(6n + 5) a {
+  --capa-caderno: #b5651d;
+}
+.m-caderno:nth-child(6n + 6) a {
+  --capa-caderno: #2b6f78;
+}
+.m-caderno strong {
+  font:
+    700 1.08rem/1.25 Bricolage,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.m-caderno small {
+  opacity: 0.9;
+}
+.fita-meta {
+  display: block;
+  height: 0.5rem;
+  border-radius: 99px;
+  background: #ffffff40;
+  overflow: hidden;
+}
+.fita-meta i {
+  display: block;
+  width: calc(var(--p, 0) * 1%);
+  height: 100%;
+  background: #fff;
+}
+.cantinho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 10rem;
+}
+.folhinha,
+.pilha-fichas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0 0 0.7rem;
+  border-radius: 8px;
+  background: #fffdf7;
+  color: #2b2620;
+  text-align: center;
+  box-shadow: 0 8px 12px -8px #000a;
+  overflow: hidden;
+}
+.folhinha .m-mes {
+  align-self: stretch;
+  margin-bottom: 0.2rem;
+  padding: 0.25rem;
+  background: #c0392b;
+  color: #fff;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.8rem;
+}
+.folhinha b,
+.pilha-fichas b {
+  font:
+    800 2.2rem/1.1 Bricolage,
+    system-ui,
+    sans-serif;
+}
+.folhinha small,
+.pilha-fichas small {
+  padding: 0 0.5rem;
+  color: #6b625a;
+  overflow-wrap: anywhere;
+}
+.pilha-fichas {
+  padding-top: 0.6rem;
+  background: repeating-linear-gradient(180deg, #fffdf7 0 1.35rem, #c9dcef 1.35rem 1.42rem);
+  box-shadow:
+    3px 3px 0 #f1ebe0,
+    6px 6px 0 #e6ded0,
+    0 10px 14px -8px #000a;
+}
+.caneca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 5.6rem;
+  height: 5.6rem;
+  margin: 0.3rem 0 0;
+  border-radius: 0.6rem 0.6rem 1.4rem 1.4rem;
+  background: linear-gradient(90deg, #e8e2d6, #fffaf0 40%, #dcd4c4);
+  color: #3a2f26;
+  box-shadow: 0 8px 12px -8px #000a;
+  position: relative;
+}
+.caneca::after {
+  content: "";
+  position: absolute;
+  right: -1.15rem;
+  top: 1.2rem;
+  width: 1.3rem;
+  height: 2.3rem;
+  border: 0.42rem solid #e2dccf;
+  border-left: 0;
+  border-radius: 0 1rem 1rem 0;
+}
+.caneca span {
+  font:
+    800 1.1rem Bricolage,
+    system-ui,
+    sans-serif;
+}
+.caneca small {
+  font-size: 0.72rem;
+}
+.m-caderno a:hover,
+.folhinha:hover,
+.pilha-fichas:hover {
+  translate: 0 -2px;
+}
+@media (max-width: 40rem) {
+  .mural.mesa {
+    grid-template-columns: 1fr;
+  }
+  .cantinho {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+  .folhinha,
+  .pilha-fichas {
+    width: 8.5rem;
+  }
+  .mural.recortes {
+    columns: 8.5rem;
+    column-gap: 0.9rem;
+  }
+  .recorte .nomerede {
+    font-size: 0.9rem;
+  }
+  .mural.cortica {
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    border-width: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bilhete button,
+  .recorte button {
+    rotate: 0deg;
+    transition: none;
+  }
+}

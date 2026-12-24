@@ -89,3 +89,13 @@ if (abas) {
   document.fonts?.ready.then(medir);
   medir();
 }
+
+// Atalho para os Ajustes: Ctrl+, (ou Ctrl+K) abre os Ajustes já com a busca pronta para escrever
+if (document.querySelector(".ferramentaria"))
+  document.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || ![",", "k", "K"].includes(e.key)) return;
+    e.preventDefault();
+    const campo = document.getElementById("procurar-ajuste");
+    if (campo) return (campo.focus(), campo.select());
+    location.href = "/painel/ajustes?procurar=1";
+  });

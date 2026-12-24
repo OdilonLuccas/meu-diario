@@ -525,21 +525,29 @@ const CORES_ESTANTE = {
   ],
   neon: ["#ff4fa3", "#7c5cff", "#21d4fd", "#ffb627", "#2ee59d", "#ff6b4a", "#b84dff", "#3a86ff"],
 };
-const PASTEIS = ["moderna", "colorida", "cozinha", "nordica"],
-  VIVAS = ["neon", "pixel", "gamer", "locadora"];
-export function naEstante(item, site, estilo) {
+// As cores de um item na estante: uma para cada família de estilos (clássicas, pastéis do tema e vivas); o CSS
+// (css/ambientes.css, "as cores de cada família") escolhe a do estilo, então trocar o estilo muda as cores na hora.
+// As listas de estilos de cada família ficam lá.
+export function naEstante(item, site) {
   let n = 7;
   for (const c of item.id || item.titulo) n = (n * 31 + c.codePointAt(0)) >>> 0;
-  const lista = PASTEIS.includes(estilo)
-    ? tem(TEMAS, site.tema, "mar").livros.concat(["#e9e2d0", "#c9d6cf"])
-    : CORES_ESTANTE[VIVAS.includes(estilo) ? "neon" : "classicas"];
-  const c = /^#[0-9a-f]{6}$/i.test(item.tom || "") ? item.tom : lista[n % lista.length];
-  const t = sobre(c),
-    escuro = t === "#ffffff";
+  const m = (n >>> 3) % 4,
+    proprio = /^#[0-9a-f]{6}$/i.test(item.tom || "") ? item.tom : "";
+  const familias = {
+    cl: CORES_ESTANTE.classicas,
+    pa: tem(TEMAS, site.tema, "mar").livros.concat(["#e9e2d0", "#c9d6cf"]),
+    ne: CORES_ESTANTE.neon,
+  };
+  const cores = Object.entries(familias)
+    .map(([k, lista]) => {
+      const c = proprio || lista[n % lista.length],
+        t = sobre(c);
+      return `--c-${k}:${c};--t-${k}:${t === "#ffffff" && k !== "ne" && m % 2 === 0 ? "#f1dca6" : t};`;
+    })
+    .join("");
   const linhas = Math.min(3, Math.ceil(item.titulo.length / (item.autor && item.titulo.length <= 26 ? 13 : 17)));
-  const m = (n >>> 3) % 4;
   return (
-    `--c:${c};--t:${escuro && !VIVAS.includes(estilo) && m % 2 === 0 ? "#f1dca6" : t};` +
+    cores +
     `--w:${(1.6 + linhas * 1.15).toFixed(2)}rem;--h:${12.4 + (n % 5) * 0.5}rem;` +
     `--deco:var(--d${m});--letra:var(--f${(n >>> 5) % 2})`
   );

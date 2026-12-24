@@ -50,7 +50,7 @@ larga: true
 {%- call estante(cat, "receitas") -%}
 {%- for p in [[cat.secoes.fazer,fazer,"quero fazer"],[cat.secoes.feitas,feitas,"já fiz"]] -%}
   {%- set aqui = vaga(PAINEL + "/receitas?situacao=" + (p[2] | urlencode), p[0]) if previa and p[1].length < 5 else "" -%}
-  {%- call nicho(p[0], p[1].length, "receita", "receitas", "receitas", loop.index0, aqui) -%}
+  {%- call nicho(p[0], p[1].length, "receita", "receitas", "receitas", loop.index0, aqui, "", p[2]) -%}
     {%- for i in p[1] %}{{ receita(i, site, cat) }}{% endfor -%}
   {%- endcall -%}
 {%- endfor -%}

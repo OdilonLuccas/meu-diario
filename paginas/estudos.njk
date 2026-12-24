@@ -79,6 +79,27 @@ larga: true
   <p class="nada">Nenhuma prova marcada.</p>
 {%- endif -%}
 </section>
+{#- A mesa de estudo: cada matéria é um caderno (a fita mostra a meta da semana), com o calendário da prova e as revisões -#}
+<section id="mesa" data-vista="so" hidden><div class="topico"><h2>{{ "Mesa de estudo" }}</h2><p>Tudo de uma vez, como numa mesa: os cadernos das matérias, a próxima prova e o que revisar hoje.</p></div>
+<div class="mural mesa" data-cortar>
+  <ul class="m-cadernos">
+  {%- for m in materias -%}
+    <li class="m-caderno" style="--k:{{ loop.index0 % 6 }}"><a href="#materias" data-vai="materias">
+    <strong>{{ m.titulo }}</strong>
+    <span><b>{{ m.semana }}</b> nesta semana</span>
+    {%- if m.meta %}<span class="fita-meta" style="--p:{{ m.pctMeta }}" title="{{ m.pctMeta }}% da meta"><i></i></span><small>{{ m.pctMeta }}% da meta</small>{% endif -%}
+    {%- if m.questoes %}<small>{{ m.pctAcertos }}% de acertos</small>{% endif -%}
+    </a></li>
+  {%- else -%}
+    <li class="m-caderno vazio"><span>Nenhuma matéria ainda.{% if previa %} <a href="{{ PAINEL }}/estudos?formato=mat%C3%A9ria">Adicionar matéria</a>{% endif %}</span></li>
+  {%- endfor -%}
+  </ul>
+  <div class="cantinho">
+    <a class="folhinha" href="#provas" data-vai="provas">{% if r.proxima %}<span class="m-mes">Prova</span><b>{{ r.proxima.faltam }}</b><span>{{ "dia" if r.proxima.faltam == 1 else "dias" }}</span><small>{{ r.proxima.titulo }}</small>{% else %}<span class="m-mes">Prova</span><b>—</b><small>Nenhuma marcada</small>{% endif %}</a>
+    <a class="pilha-fichas" href="#hoje-revisar" data-vai="hoje-revisar"><b>{{ r.hoje.length }}</b><span>{{ "revisão" if r.hoje.length == 1 else "revisões" }} hoje</span>{% if r.cartoes %}<small>+ {{ r.cartoes }} {{ "cartão" if r.cartoes == 1 else "cartões" }}</small>{% endif %}</a>
+    <p class="caneca" aria-hidden="true"><span>{{ r.semana }}</span><small>na semana</small></p>
+  </div>
+</div></section>
 <section id="revisoes" data-vista="so" hidden><div class="topico"><h2>Próximas revisões</h2>{% if previa and (r.depois.length or r.provas.length) %}<p><a href="{{ PAINEL }}/estudos/agenda.ics" download>Levar para a agenda</a></p>{% endif %}</div>
 {%- if previa and (r.depois.length or r.provas.length) %}<p class="dica">O arquivo traz as revisões e as provas. No Google Agenda: Configurações › Importar e exportar › Importar. No celular, abra o arquivo e escolha a agenda. Importar de novo atualiza, sem repetir.</p>{% endif %}
 {%- if r.depois.length -%}

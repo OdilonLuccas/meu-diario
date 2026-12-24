@@ -1,5 +1,6 @@
 // O diário de uma pessoa: mostra as páginas e recebe o que é salvo.
 // Só a portaria (servidor.js) fala com ele, depois de conferir quem entrou.
+import { comDesfazer, desfazer } from "./desfazer.js";
 import fs from "node:fs/promises";
 import { timingSafeEqual } from "node:crypto";
 import http from "node:http";
@@ -367,10 +368,18 @@ async function outrosPedidos(caminho, req) {
       else await naFila(montar);
       return ir;
     }
+    case "/painel/desfazer-ajuste": {
+      let pagina = "";
+      await naFila(async () => {
+        pagina = await desfazer();
+        if (pagina) await montar();
+      });
+      return pagina || "/painel/ajustes";
+    }
     case "/painel/rotina/salvar": {
       const f = await form();
       await naFila(async () => {
-        await salvarRotina(f);
+        await comDesfazer("/painel/rotina", () => salvarRotina(f));
         await montar(); // a página dos Estudos mostra as revisões nos dias certos
       });
       return "/painel/rotina?ok=salvo";
@@ -378,7 +387,7 @@ async function outrosPedidos(caminho, req) {
     case "/painel/avisos/salvar": {
       const f = await form();
       await naFila(async () => {
-        await salvarAvisos(f);
+        await comDesfazer("/painel/notificacoes", () => salvarAvisos(f));
         await montar(); // a retrospectiva e os cartões de primeira vez estão nas páginas montadas
       });
       return f.has("chave") ? "/painel/notificacoes?ok=salvo" : "/painel/notificacoes?ok=salvo#avisos";
@@ -495,7 +504,10 @@ const responde = async (req, res) => {
         const form = await lerCorpo(req, 64_000);
         let parte = "";
         await naFila(async () => {
-          parte = await salvarPersonalizar(form);
+          parte = await comDesfazer(
+            `/painel/personalizar?parte=${encodeURIComponent(form.get("parte") || "diario")}`,
+            () => salvarPersonalizar(form),
+          );
           await montar();
         });
         agenda(15_000);
@@ -581,7 +593,7 @@ const responde = async (req, res) => {
           : cara
             ? tipo === "comecar"
               ? salvarComeco(form)
-              : salvarAparencia(form)
+              : comDesfazer("/painel/aparencia", () => salvarAparencia(form))
             : acao
               ? apagar(tipo, form.get("id"))
               : salvar(tipo, form));

@@ -1,16 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- O widget "Como foi hoje?": o dia de hoje e dois botões (Widget.java) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp"
+    android:orientation="vertical" android:gravity="center_vertical" android:padding="14dp"
     android:background="@drawable/widget_fundo">
-    <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@mipmap/icone"
-        android:contentDescription="@null" />
-    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-        android:orientation="vertical" android:layout_marginStart="12dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/widget_nome" android:textColor="#2a2420" android:textSize="17sp"
-            android:textStyle="bold" />
-        <TextView android:id="@+id/frase" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Toque para escrever. Uma frase já basta." android:textColor="#6b625a" android:textSize="13sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@mipmap/icone"
+            android:contentDescription="@null" />
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginStart="12dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/widget_nome" android:textColor="#2a2420" android:textSize="17sp"
+                android:textStyle="bold" />
+            <TextView android:id="@+id/frase" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Uma frase já basta." android:textColor="#6b625a" android:textSize="13sp"
+                android:maxLines="2" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="10dp">
+        <TextView android:id="@+id/botao_frase" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="40dp" android:gravity="center" android:text="Uma frase"
+            android:textColor="#ffffff" android:textSize="14sp" android:textStyle="bold"
+            android:background="@drawable/widget_botao" android:layout_marginEnd="8dp" />
+        <TextView android:id="@+id/botao_pagina" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="40dp" android:gravity="center" android:text="Página"
+            android:textColor="#2a2420" android:textSize="14sp" android:textStyle="bold"
+            android:background="@drawable/widget_botao_claro" />
     </LinearLayout>
 </LinearLayout>

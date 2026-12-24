@@ -26,7 +26,7 @@ larga: true
   </div></div>
 {%- endmacro %}
 {% macro lista(itens, previa, soCapas) -%}
-  <ul class="grade links">
+  <ul class="grade links" data-cortar>
   {%- for d in itens -%}
     {% set r = d.link | rede -%}
     <li data-fonte="{{ r.fonte }}"><button class="peca" data-cena="c{{ d.id }}">{% if d.capa %}<img src="/capas/{{ d.capa }}" alt="" loading="lazy">{% else %}<span class="nomerede" aria-hidden="true">{{ r.nome }}</span>{% endif %}<span class="sr">Ver {{ d.titulo }}</span></button>
@@ -66,6 +66,20 @@ larga: true
     <section id="{{ p[0] }}" data-vista><div class="topico"><h2>{{ p[1] }}</h2></div>{% if p[2].length %}{{ lista(p[2], previa) }}{% else %}<p class="nada">{{ p[3] }}</p>{% endif %}</section>
   {%- endif %}
 {% endfor -%}
+{#- O mural: cada link é um recorte colado com fita na parede -#}
+{% if todos.length -%}
+<section id="mural" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.mural or "Mural" }}</h2><p>Os links como recortes colados na parede. Toque num recorte para abrir.</p></div>
+<ul class="mural recortes" data-cortar>
+{%- for d in todos | batch(60) | first -%}
+  {% set r = d.link | rede -%}
+  <li class="recorte{{ ' visto' if d.situacao == 'visto' }}" style="--g:{{ ((loop.index0 * 53) % 9) - 4 }}"><button data-cena="c{{ d.id }}">
+  <span class="fita" aria-hidden="true"></span>
+  {%- if d.capa %}<img class="arte" src="/capas/{{ d.capa }}" alt="" loading="lazy">{% else %}<span class="nomerede" aria-hidden="true">{{ r.nome }}</span>{% endif -%}
+  <strong>{{ d.titulo }}</strong><small>{{ [r.nome, "já vi" if d.situacao == "visto", "favorito" if d.nivel == "favorito"] | juntar }}</small>
+  </button></li>
+{%- endfor -%}
+</ul></section>
+{%- endif %}
 {% set etiquetas = todos | porEtiqueta -%}
 <section id="etiquetas" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.etiquetas or "Etiquetas" }}</h2></div>
 {%- if etiquetas.length -%}

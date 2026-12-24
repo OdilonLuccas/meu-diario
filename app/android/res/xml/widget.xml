@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- O widget "Como foi hoje?" da tela inicial: um toque abre a folha para escrever -->
+<!-- O widget "Como foi hoje?" da tela inicial: o dia de hoje e os botões Uma frase e Página -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="180dp" android:minHeight="56dp" android:targetCellWidth="3" android:targetCellHeight="1"
-    android:resizeMode="horizontal" android:widgetCategory="home_screen"
-    android:initialLayout="@layout/widget" android:updatePeriodMillis="0"
+    android:minWidth="200dp" android:minHeight="110dp" android:targetCellWidth="3" android:targetCellHeight="2"
+    android:minResizeWidth="180dp" android:minResizeHeight="100dp"
+    android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
+    android:initialLayout="@layout/widget" android:updatePeriodMillis="10800000"
     android:description="@string/widget_nome" />

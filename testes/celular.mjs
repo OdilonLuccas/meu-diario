@@ -130,7 +130,15 @@ const naJanela = async (js) => {
 // o que está escrito na tela do celular agora (fora da janela do diário: a trava, a tela da digital)
 // (um aviso "… isn't responding" de outro aplicativo do celular simulado é fechado com "Wait")
 const naTela = () => {
-  adb("shell", "uiautomator dump /data/local/tmp/tela.xml");
+  // a leitura da tela às vezes falha com o celular simulado ocupado ("null root node"): tenta de novo
+  for (let i = 0; ; i++)
+    try {
+      adb("shell", "uiautomator dump /data/local/tmp/tela.xml");
+      break;
+    } catch (e) {
+      if (i >= 4) throw e;
+      execFileSync("sleep", ["2"]);
+    }
   const xml = adb("shell", "cat /data/local/tmp/tela.xml");
   const b = xml.match(/resource-id="android:id\/aerr_wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
   if (b) {
@@ -164,9 +172,12 @@ if (process.env.ADB && process.env.LEVE_OK) {
   console.log("\nAtualização leve (só o programa)");
   await teste("o pacote leve aparece pronto para usar", async () => {
     por(process.env.LEVE_OK, "0.99.1.programa.zip");
-    const h = await pagina("/painel/versoes");
-    assert.match(h, /atualizarPrograma\("0\.99\.1\.programa\.zip"\)/);
-    assert.match(h, /sem instalar nada/);
+    // logo depois do lembrete, o diário do celular pode estar religando: espera ele responder
+    await espera(async () => {
+      const h = await pagina("/painel/versoes");
+      assert.match(h, /atualizarPrograma\("0\.99\.1\.programa\.zip"\)/);
+      assert.match(h, /sem instalar nada/);
+    }, 60000);
   });
   await teste("trocar o programa sem instalar nada", async () => {
     await naJanela('MeuDiarioApp.atualizarPrograma("0.99.1.programa.zip")');
@@ -219,6 +230,15 @@ if (process.env.ADB) {
     await espera(async () => assert.match(await naJanela("location.href"), /\/painel\/web\?link=https/), 30000);
     assert.equal(await naJanela('document.querySelector("[name=link]").value'), "https://exemplo.com/artigo");
     assert.equal(await naJanela('document.querySelector("[name=titulo]").value'), "Artigo");
+  });
+  await teste("o botão Uma frase do widget abre o diário no campo da frase do dia", async () => {
+    adb("shell", `am start -W -a android.intent.action.VIEW -d meudiario://abrir/blog/frase -n ${PACOTE}/.Principal`);
+    // a página abre no começo do diário, com o campo da frase (o foco depende do celular estar desbloqueado)
+    await espera(async () => {
+      assert.match(await naJanela("location.pathname"), /^\/blog\/$/);
+      assert.doesNotMatch(await naJanela("location.search"), /frase/);
+      assert.equal(await naJanela("!!document.getElementById('hoje')"), true);
+    }, 30000);
   });
   await teste("compartilhar um texto abre uma folha com ele", async () => {
     enviarParaODiario(

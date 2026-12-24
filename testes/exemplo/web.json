@@ -1,0 +1,28 @@
+[
+  {
+    "id": "exemplo-video",
+    "link": "https://www.youtube.com/watch?v=exemplo1",
+    "titulo": "Como organizar a semana em 10 minutos",
+    "situacao": "ver depois"
+  },
+  {
+    "id": "exemplo-artigo",
+    "link": "https://exemplo.com/receita-de-pao",
+    "titulo": "Pão caseiro sem sova",
+    "situacao": "ver depois",
+    "etiquetas": "cozinha"
+  },
+  {
+    "id": "exemplo-post",
+    "link": "https://www.instagram.com/p/exemplo",
+    "titulo": "Dicas de plantas para apartamento",
+    "situacao": "visto",
+    "nivel": "favorito"
+  },
+  {
+    "id": "exemplo-podcast",
+    "link": "https://open.spotify.com/episode/exemplo",
+    "titulo": "Conversa sobre hábitos",
+    "situacao": "visto"
+  }
+]

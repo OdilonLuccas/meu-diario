@@ -199,7 +199,7 @@ export const TIPOS = {
 export const TEM_CAPA = ["livros", "filmes", "musicas", "jogos", "receitas"];
 // O que dá para mudar direto na página, sem abrir a edição.
 export const NA_PAGINA = {
-  musicas: ["sentir", "esquecer", "atualizar", "nivel", "ouvido"],
+  musicas: ["sentir", "esquecer", "atualizar", "nivel", "ouvido", "situacao"],
   livros: ["sentir", "esquecer", "nivel", "nota", "situacao", "pagina"],
   filmes: ["sentir", "esquecer", "nivel", "nota", "situacao", "andar"],
   metas: ["sentir", "esquecer", "situacao", "somar", "etapa"],

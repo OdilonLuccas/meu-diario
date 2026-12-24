@@ -32,6 +32,7 @@ public class Lembrete extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         if (ACAO.equals(i.getAction())) {
             JSONObject e = escolha(c);
+            Widget.atualizar(c); // o dia virou: o widget também
             if ((e == null || e.optBoolean("escrever", true)) && naoEscreveuHoje(c)) avisar(c);
             if (e == null || e.optBoolean("metas", true)) avisarMetas(c);
             if (e == null || e.optBoolean("estudos", true)) avisarEstudos(c);

@@ -54,7 +54,16 @@ passo "Instalando do zero"
 "$ADB" uninstall "$PACOTE" >/dev/null 2>&1 || true
 "$ADB" install -r "$APK" | tail -1
 "$ADB" shell pm grant "$PACOTE" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
-"$ADB" shell am start -W -n "$PACOTE/.Principal" | grep -q "Status: ok" || erro "O aplicativo não abriu."
+# logo depois de ligar, o celular simulado ainda está lento: tenta abrir até 4 vezes antes de dizer que falhou
+"$ADB" shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+abriu=""
+for tentativa in 1 2 3 4; do
+  if "$ADB" shell am start -W -n "$PACOTE/.Principal" 2>/dev/null | grep -q "Status: ok"; then abriu=1; break; fi
+  echo "  (o aplicativo ainda não abriu; tentando de novo, $tentativa de 4)"
+  "$ADB" shell am force-stop "$PACOTE" >/dev/null 2>&1 || true
+  sleep 10
+done
+[ -n "$abriu" ] || erro "O aplicativo não abriu."
 
 passo "Esperando o diário ligar dentro do celular"
 "$ADB" forward "tcp:$PORTA" tcp:18090 >/dev/null

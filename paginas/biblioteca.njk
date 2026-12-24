@@ -54,7 +54,7 @@ larga: true
 {%- for p in [[cat.secoes.lendo,lendo,"lendo"],[cat.secoes.quero,quero,"quero ler"],[cat.secoes.lidos,lidos,"lido"]] -%}
   {%- set frente = p[2] == "lendo" and lendo.length < deFrente -%}
   {%- set aqui = vaga(PAINEL + "/livros?situacao=" + (p[2] | urlencode), p[0]) if previa and p[1].length < (2 if frente else 6) else "" -%}
-  {%- call nicho(p[0], p[1].length, "livro", "livros", "livros", loop.index0, aqui, "de-frente" if frente else "") -%}
+  {%- call nicho(p[0], p[1].length, "livro", "livros", "livros", loop.index0, aqui, "de-frente" if frente else "", p[2]) -%}
     {%- for i in p[1] %}{{ livro(i, site, cat, frente) }}{% endfor -%}
   {%- endcall -%}
 {%- endfor -%}

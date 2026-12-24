@@ -11,7 +11,10 @@ layout: base.njk
 {% set dd = site | doDiario -%}
 <div class="diario">
 <section id="textos" data-vista aria-label="Dia a dia">
-{% if previa -%}
+{#- os blocos do começo, na ordem escolhida em Ajustes › Cada parte do diário › O começo do diário #}
+{%- for bloco in dd.inicio -%}
+{%- if bloco == "rapido" -%}
+{% if previa and dd.mostrarRapido -%}
   <form class="rapido" id="rapido" method="post" action="{{ PAINEL }}/diario/rapido">
   <label for="hoje">{{ dd.pergunta }}</label>
   <textarea id="hoje" name="texto" rows="2" required placeholder="{{ dd.dica }}"></textarea>
@@ -19,8 +22,9 @@ layout: base.njk
   <p><button>Guardar</button><a href="{{ PAINEL }}/diario">Escrever uma página</a></p>
   </form>
 {%- endif %}
+{%- elif bloco == "habitos" -%}
 {% if previa and not dd.habitos.length %}{{ "diario" | configurarParte(site, []) | safe }}{% endif %}
-{% if previa and dd.habitos.length %}{% set hh = habitos | habitosHoje(site) -%}
+{% if previa and dd.habitos.length and dd.mostrarHabitos %}{% set hh = habitos | habitosHoje(site) -%}
   <section class="habitos-hoje" id="habitos" aria-labelledby="t-habitos"><h2 id="t-habitos">Hábitos de hoje</h2><ul>
   {%- for h in hh -%}
     <li><form method="post" action="{{ PAINEL }}/habitos"><input type="hidden" name="habito" value="{{ h.nome }}"><button aria-pressed="{{ 'true' if h.feito else 'false' }}"><span class="caixa" aria-hidden="true">{{ "✓" if h.feito }}</span><span class="nome">{{ h.nome }}</span>{% if h.seq > 1 %}<small>{{ h.seq }} dias seguidos</small>{% endif %}</button></form>
@@ -28,17 +32,22 @@ layout: base.njk
   {%- endfor -%}
   </ul></section>
 {%- endif %}
+{%- elif bloco == "redes" -%}
 {% if previa and dd.redes %}{% set rh = redes | redesHoje(site) -%}
   <form class="redes-hoje" id="redes" method="post" action="{{ PAINEL }}/redes"><label for="min-redes">Tempo nas redes sociais hoje</label>
   <span class="campo"><input type="number" id="min-redes" name="minutos" min="0" max="1440" step="1" inputmode="numeric" required value="{{ rh.hoje }}" placeholder="0"> min</span><button>Anotar</button>
   <small>{% if rh.ganho %}Nos últimos 7 dias você ganhou {{ rh.ganho }} longe das redes.{% elif not dd.redesAntes %}Diga em <a href="{{ PAINEL }}/personalizar#s-redes">Ajustes › Cada parte do diário</a> quanto usava antes, para ver o tempo que ganhou.{% else %}Anote um pouco a cada dia; o Relatório do mês junta tudo.{% endif %}</small></form>
 {%- endif %}
-{% set anoRetro = "" | anoDaRetrospectiva %}{% if previa and anoRetro and collections.posts.length and not (site.avisos and site.avisos.retrospectiva == false) -%}
+{%- elif bloco == "retro" -%}
+{% set anoRetro = "" | anoDaRetrospectiva %}{% if previa and dd.mostrarRetro and anoRetro and collections.posts.length and not (site.avisos and site.avisos.retrospectiva == false) -%}
   <a class="chamada-retro" href="/retrospectiva/"><b>Meu {{ anoRetro }}</b><span>A retrospectiva do ano está pronta: o que você escreveu, leu, assistiu e sentiu.</span></a>
 {%- endif %}
+{%- elif bloco == "nestedia" -%}
 {% if previa and dd.nesteDia %}{% set lembrancas = collections.posts | nesteDia %}{% if lembrancas.length -%}
   <aside class="nestedia" aria-label="Neste dia"><h2>Neste dia</h2><ul>{% for l in lembrancas %}<li><a href="{{ l.p.url }}"><strong>{{ l.ha }}</strong><span>{{ l.p | nomeDaPagina }}</span></a></li>{% endfor %}</ul></aside>
 {%- endif %}{% endif %}
+{%- endif -%}
+{%- endfor %}
 {% set lista = collections.posts | foraRascunhos -%}
 {% for p in (lista | reverse if dd.ordem == "antigos" else lista) -%}
   <article class="folha">

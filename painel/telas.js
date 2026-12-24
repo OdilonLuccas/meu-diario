@@ -1,4 +1,5 @@
 // As telas do painel: a moldura, os formulários de adicionar e editar e a lista de organizar.
+import { avisoDesfazer } from "./desfazer.js";
 import { estilo, scriptDoHorario } from "../config/aparencia.js";
 import { cssDoDiario, daCategoria } from "../config/personalizar.js";
 import { ICONE } from "../config/icone.js";
@@ -31,7 +32,7 @@ export const casca = async (titulo, corpo, atual) => {
   const site = await lerDados("site").catch(() => ({ titulo: "Blog" }));
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)} · Edição</title><link rel="icon" href="${ICONE}">${scriptDoHorario(site)}<style id="cores">${estilo(site)}</style><style id="estilo-diario">${cssDoDiario(site)}</style><link rel="stylesheet" href="/blog/css/estilo.css"><link rel="stylesheet" href="/blog/css/ambientes.css"><link rel="stylesheet" href="/blog/css/musica.css"></head><body class="painel">
-${menu(site, atual, true, "/blog")}<main class="largura">${corpo}</main><script src="/blog/js/dicas.js" defer data-so-avisos></script><script src="/blog/js/caber.js" defer></script></body></html>`;
+${menu(site, atual, true, "/blog")}<main class="largura">${corpo}</main>${avisoDesfazer()}<script src="/blog/js/dicas.js" defer data-so-avisos></script><script src="/blog/js/caber.js" defer></script></body></html>`;
 };
 const botaoApagar = (tipo, id) =>
   `<form method="post" action="/painel/${tipo}/apagar"><input type="hidden" name="id" value="${esc(id)}"><button class="leve" data-apagar>Apagar</button></form>`;

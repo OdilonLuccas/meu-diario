@@ -42,8 +42,19 @@ export const ESCOLHAS = {
   },
 };
 
+// Os blocos do começo do diário (antes dos textos), na ordem padrão: { chave: [nome, marca que liga e desliga] }
+export const BLOCOS_INICIO = {
+  rapido: ["Como foi hoje?", "mostrarRapido"],
+  habitos: ["Hábitos de hoje", "mostrarHabitos"],
+  redes: ["Tempo nas redes sociais", "redes"],
+  retro: ["Retrospectiva do ano", "mostrarRetro"],
+  nestedia: ["Neste dia", "nesteDia"],
+};
 // Liga e desliga: { campo: [nome, frase, padrão] }
 export const MARCAS = {
+  mostrarRapido: ["Como foi hoje?", "A frase do dia, no alto.", true],
+  mostrarHabitos: ["Hábitos de hoje", "As caixinhas dos seus hábitos, quando há hábitos na lista.", true],
+  mostrarRetro: ["Retrospectiva do ano", "O convite para ver o ano, quando ela fica pronta.", true],
   nesteDia: ["Mostrar “Neste dia”", "Textos escritos no mesmo dia, em meses e anos anteriores.", true],
   sentimentosNoRapido: [
     "Sentimentos no “Como foi hoje?”",
@@ -125,6 +136,7 @@ export const PADRAO = {
   ...Object.fromEntries(Object.entries(TEXTOS).map(([k, t]) => [k, t[2]])),
   metaPalavras: 0,
   redesAntes: 0,
+  inicio: Object.keys(BLOCOS_INICIO),
   listaIdeias: [], // vazia: usa IDEIAS
   sentimentos: [], // vazia: usa a lista de config/humores.js
   modelos: null, // vazio: usa MODELOS
@@ -154,12 +166,20 @@ export function doDiario(site) {
     d[k] = Array.isArray(d[k]) ? d[k].filter((x) => typeof x === "string") : [];
   d.ideiasEmUso = d.listaIdeias.length ? d.listaIdeias : IDEIAS;
   d.habitos = Array.isArray(d.habitos) ? d.habitos.filter((x) => typeof x === "string").slice(0, 12) : [];
+  d.inicio = ordemDoInicio(d.inicio);
   d.modelosEmUso = Array.isArray(d.modelos)
     ? d.modelos.filter((m) => m && typeof m.nome === "string" && typeof m.texto === "string")
     : MODELOS;
   return d;
 }
 
+// A ordem dos blocos do começo: os conhecidos, sem repetir; os que faltarem vão para o fim
+function ordemDoInicio(lista) {
+  const ok = (Array.isArray(lista) ? lista : []).filter(
+    (k, i, l) => Object.hasOwn(BLOCOS_INICIO, k) && l.indexOf(k) === i,
+  );
+  return [...ok, ...Object.keys(BLOCOS_INICIO).filter((k) => !ok.includes(k))];
+}
 // Lê o formulário da tela Personalizar o diário. Erros voltam como texto.
 export function lerFormulario(form) {
   const d = {};
@@ -179,6 +199,7 @@ export function lerFormulario(form) {
   d.listaIdeias = ideias.join("\n") === IDEIAS.join("\n") ? [] : ideias; // igual à lista pronta: segue a do programa
   d.sentimentos = linhas(form.get("sentimentos"), 80, 24);
   d.habitos = linhas(form.get("habitos"), 12, 40);
+  d.inicio = ordemDoInicio((form.get("inicio") || "").split(","));
   const modelos = modelosDoTexto(form.get("modelos"));
   d.modelos = textoDosModelos(modelos) === textoDosModelos(MODELOS) ? null : modelos; // igual ao pronto: segue o do programa
   return { diario: d };

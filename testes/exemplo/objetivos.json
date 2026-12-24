@@ -1,0 +1,47 @@
+[
+  {
+    "id": "exemplo-correr",
+    "titulo": "Correr 100 km no ano",
+    "icone": "🏃",
+    "formato": "contador",
+    "alvo": 100,
+    "unidade": "km",
+    "feito": 38,
+    "situacao": "em andamento",
+    "prazo": "2027-12-31"
+  },
+  {
+    "id": "exemplo-ler",
+    "titulo": "Ler 12 livros",
+    "icone": "📚",
+    "formato": "conta sozinho",
+    "conta": "livros lidos",
+    "alvo": 12,
+    "situacao": "em andamento"
+  },
+  {
+    "id": "exemplo-ingles",
+    "titulo": "Estudar inglês toda semana",
+    "icone": "🗣️",
+    "formato": "anotações",
+    "situacao": "ainda não comecei"
+  },
+  {
+    "id": "exemplo-reserva",
+    "titulo": "Guardar uma reserva",
+    "icone": "💰",
+    "formato": "contador",
+    "alvo": 1000,
+    "unidade": "reais",
+    "feito": 250,
+    "situacao": "pausada"
+  },
+  {
+    "id": "exemplo-curso",
+    "titulo": "Terminar o curso online",
+    "icone": "🎓",
+    "formato": "lista de etapas",
+    "etapas": "Módulo 1\nMódulo 2\nProjeto final",
+    "situacao": "concluída"
+  }
+]

@@ -671,6 +671,45 @@
   --plinto: linear-gradient(160deg, #2a1d15, #120c08);
 }
 
+/* No modo escuro, as estantes claras baixam um pouco a luz, para não ofuscar ao lado do fundo escuro */
+.prateleiras:is(
+    [data-estilo="madeira"],
+    [data-estilo="moderna"],
+    [data-estilo="colorida"],
+    [data-estilo="cozinha"],
+    [data-estilo="nordica"],
+    [data-estilo="sebo"],
+    [data-estilo="setenta"],
+    [data-estilo="vovo"]
+  )::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: light-dark(#0000, #0a0c1438);
+}
+.prateleiras.mini-estante::after {
+  content: none;
+}
+
+/* as cores de cada família: cada item traz as três (config/aparencia.js, naEstante) e o estilo escolhe */
+.prateleiras [style*="--c-cl"] {
+  --c: var(--c-cl);
+  --t: var(--t-cl);
+}
+.prateleiras:is([data-estilo="moderna"], [data-estilo="colorida"], [data-estilo="cozinha"], [data-estilo="nordica"])
+  [style*="--c-cl"] {
+  --c: var(--c-pa);
+  --t: var(--t-pa);
+}
+.prateleiras:is([data-estilo="neon"], [data-estilo="gamer"], [data-estilo="pixel"], [data-estilo="locadora"])
+  [style*="--c-cl"] {
+  --c: var(--c-ne);
+  --t: var(--t-ne);
+}
+
 /* o nicho: a parede com a sombra das bordas, a plaquinha em cima */
 .nicho {
   position: relative;
@@ -2776,4 +2815,66 @@ a.ideia span {
 .esquecidos .topico p {
   margin: 0.25rem 0 0;
   opacity: 0.85;
+}
+
+/* o item que sai da estante e voa até o destaque (js/vistas.js) */
+::view-transition-group(item-aberto) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+/* arrumar a estante arrastando (js/arrastar.js) */
+.acervo .prateleiras [data-cena] {
+  cursor: grab;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.arrastando-estante,
+.arrastando-estante * {
+  cursor: grabbing !important;
+}
+.fantasma-estante {
+  position: fixed !important;
+  z-index: 50;
+  margin: 0 !important;
+  pointer-events: none;
+  rotate: -3deg;
+  scale: 1.06;
+  filter: drop-shadow(0 14px 18px #0008);
+  transition: scale 0.15s;
+}
+.fileira > li.arrastando {
+  opacity: 0.3;
+}
+.fileira > li.mudando {
+  animation: chegou 0.6s ease-out;
+}
+@keyframes chegou {
+  from {
+    scale: 0.85;
+    opacity: 0.3;
+  }
+}
+.nicho.alvo-estante {
+  outline: 3px dashed color-mix(in srgb, var(--placa-cor, #fff) 70%, transparent);
+  outline-offset: -6px;
+}
+.nicho.alvo-estante .placa {
+  scale: 1.08;
+  transition: scale 0.15s;
+}
+.dica-arrastar {
+  margin: -0.4rem 0 0.7rem;
+  color: var(--suave);
+  font:
+    0.9rem/1.4 Bricolage,
+    system-ui,
+    sans-serif;
+}
+html.so-estante .dica-arrastar {
+  display: none;
 }

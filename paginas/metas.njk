@@ -108,6 +108,23 @@ larga: true
     </section>
   {%- endif -%}
 {% endfor %}
+{#- O quadro de cortiça: cada meta é um post-it preso com tachinha (a cor diz a situação) -#}
+{% if todas.length -%}
+<section id="quadro" data-vista="so" hidden><div class="topico"><h2>{{ cat.secoes.quadro or "Quadro" }}</h2><p>As metas como bilhetes no quadro. Toque num bilhete para abrir.</p></div>
+<ul class="mural cortica" data-cortar>
+{%- for m in todas -%}
+  {% set pr = m | progressoMeta(livros, filmes, collections.posts) -%}
+  <li class="bilhete s-{{ m.situacao | replace(" ", "-") | replace("í", "i") | replace("ã", "a") }}" style="--g:{{ ((loop.index0 * 37) % 7) - 3 }}"><button data-cena="c{{ m.id }}">
+  <span class="tacha" aria-hidden="true"></span>
+  <strong>{% if m.icone %}<span aria-hidden="true">{{ m.icone }}</span> {% endif %}{{ m.titulo }}</strong>
+  <span class="estado">{{ resumo(m, pr) }}</span>
+  {%- if pr %}<progress value="{{ pr.feito if pr.feito < pr.alvo else pr.alvo }}" max="{{ pr.alvo }}" aria-label="Quanto já andou"></progress>{% endif -%}
+  {%- if m.prazo %}<small>até {{ m.prazo | textoData }}</small>{% endif -%}
+  {%- if m.situacao == "concluída" %}<b class="carimbo" aria-hidden="true">Feito!</b>{% endif -%}
+  </button></li>
+{%- endfor -%}
+</ul></section>
+{%- endif %}
 {% if previa and cat.ideias -%}
   <section id="ideias" data-vista><details class="ideias"{% if not todas.length %} open{% endif %}><summary>Ideias de metas prontas</summary><p class="dica">Clique numa ideia para abrir o formulário já preenchido. Dá para mudar tudo antes de salvar.</p>
   <ul class="cartoes">

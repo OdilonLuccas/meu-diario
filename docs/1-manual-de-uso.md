@@ -155,8 +155,11 @@ escreva um pedaço do nome, do autor ou do artista e só fica o que combina (ace
 
 Não achou a capa? Use **Usar uma imagem minha como capa**, ou salve sem capa.
 
-Clique em um item para vê-lo grande no topo da página. Ali você muda a situação, marca como favorito, dá nota e comenta.
-Tudo é salvo na hora.
+Clique em um item para vê-lo grande no topo da página (na estante, ele sai da prateleira e voa até lá). Ali você muda a
+situação, marca como favorito, dá nota e comenta. Tudo é salvo na hora.
+
+**Arrastar na estante:** na aba da estante, arraste um item de um nicho para outro para mudar a situação (por exemplo,
+de "Quero ler" para "Lendo"). No celular, segure o item um instante antes de arrastar. A mudança é salva na hora.
 
 ![Um livro em destaque](livro.png)
 
@@ -245,6 +248,9 @@ quiser) e as **provas** (com a data).
   não cobra nada nos dias livres. O quadro mostra os próximos 21 dias. A contagem da prova continua todo dia.
 - **Contagem até a prova:** a próxima prova aparece em destaque, com os dias que faltam, e também no topo do diário.
 - Cada matéria mostra as horas da semana e do total, a porcentagem de acertos e a meta da semana.
+- **Mesa de estudo:** a aba mostra tudo de uma vez, como numa mesa: um caderno para cada matéria (com a fita da meta da
+  semana), a folhinha com os dias até a prova, a pilha de revisões de hoje e a caneca com as horas da semana. Tocar em
+  cada coisa leva à lista dela.
 
 ## Ouvir podcasts
 
@@ -284,6 +290,9 @@ Lembretes, avisos e dicas, com **Metas** ligado), no computador e no celular, co
 
 A antiga meta de leitura virou uma meta comum: dá para mudar, pausar ou apagar como qualquer outra.
 
+**Quadro:** a aba mostra as metas como bilhetes presos num quadro de cortiça. Amarelo é em andamento, azul é ainda não
+comecei, rosa é pausada e verde (com o carimbo "Feito!") é concluída. Toque num bilhete para abrir a meta.
+
 ## Web
 
 Guarda vídeos, posts e páginas para ver depois.
@@ -300,6 +309,8 @@ YouTube, Instagram, Reddit, TikTok, X, Vimeo e Spotify abrem dentro do blog. Os 
 Em **De onde veio**, escolha uma fonte, como YouTube ou Reddit, para ver só os links dela. Funciona junto com as listas:
 **Favoritos** e **YouTube**, por exemplo, mostra só os vídeos favoritos de lá. **Todas** volta ao normal.
 
+**Mural:** a aba mostra os links como recortes colados com fita na parede. Toque num recorte para abrir.
+
 ## Buscar
 
 Clique em **Buscar** e escreva uma ou mais palavras, com ou sem acento. A busca olha textos, livros, filmes, músicas,
@@ -311,7 +322,11 @@ metas, links, comentários e episódios.
 **Cada parte do diário**, **Lembretes** e **Cópia de segurança**); embaixo, cinco grupos: **Visual do diário**,
 **Lembretes e celular**, **Segurança e cópias**, **Relatórios e exportar** e **Ajuda**. Não achou? Escreva no campo de
 busca (por exemplo “estante”, “tema escuro” ou “senha”): além das páginas, aparece **Direto ao ponto**, que leva ao
-lugar exato do ajuste. **Enter** abre o primeiro resultado.
+lugar exato do ajuste. **Enter** abre o primeiro resultado. No computador, **Ctrl + ,** (ou **Ctrl + K**) abre os
+Ajustes já na busca, de qualquer página. A busca do diário (**Buscar**) também mostra os ajustes que combinam.
+
+**Desfazer:** depois de salvar em **Cores e letras**, **Cada parte do diário**, **Lembretes** ou **Minha rotina**,
+aparece "Salvo. **Desfazer**" no canto por um minuto. Um clique volta tudo como estava antes.
 
 ## Cores e letras
 
@@ -358,8 +373,10 @@ hora.
   sempre no modo foco.
 - **Sentimentos:** a sua própria lista, um por linha, com emoji se quiser (“😌 Calma”), na ordem que escolher ou com os
   mais usados primeiro. Vale também para os comentários. Vazia, usa a lista pronta.
-- **Como o diário aparece:** textos inteiros ou em resumo no Dia a dia, mais novos ou mais antigos primeiro, a data com
-  o número grande ou numa linha só, e o “Neste dia” ligado ou desligado.
+- **O começo do diário:** escolha o que aparece antes dos textos (Como foi hoje?, Hábitos de hoje, Tempo nas redes
+  sociais, Retrospectiva do ano e Neste dia) e em que ordem: marque ou desmarque cada um e use as setas ↑ e ↓.
+- **Como o diário aparece:** textos inteiros ou em resumo no Dia a dia, mais novos ou mais antigos primeiro e a data com
+  o número grande ou numa linha só.
 
 **Voltar tudo ao padrão** desfaz todas essas escolhas (pede um segundo clique).
 
@@ -591,7 +608,8 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 - **PDF:** **Salvar em PDF** abre a impressão do Android; escolha **Salvar como PDF**.
 - **Links de fora** (livros, filmes, a página da nuvem) abrem no navegador do celular.
 - **Widget "Como foi hoje?":** segure um espaço vazio da tela inicial, toque em **Widgets**, procure **Meu Diário** e
-  arraste o widget para a tela. Um toque nele abre a folha de escrever.
+  arraste o widget para a tela. Ele mostra se hoje já tem texto e há quantos dias seguidos você escreve. **Uma frase**
+  abre o diário já no campo do “Como foi hoje?”; **Página** abre a folha de escrever. Dá para aumentar ou diminuir.
 - **Atalhos:** segure o ícone do Meu Diário para ver **Escrever** e **Estudar**. Dá para arrastar um atalho para a tela
   inicial.
 - **Falar:** o microfone na folha de escrever usa o reconhecimento de voz do Android.
@@ -605,7 +623,7 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 GitHub (veja [Atualizações e versões](#atualizações-e-versões)). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.23A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.24A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o

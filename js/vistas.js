@@ -42,6 +42,19 @@ function vai(h, suave) {
     behavior: suave && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant",
   });
 }
+// Ao abrir um item da estante, ele sai da prateleira e voa até o destaque no alto (onde o navegador sabe fazer isso)
+function voar(b) {
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion:reduce)").matches) return false;
+  b.style.viewTransitionName = "item-aberto";
+  const t = document.startViewTransition(() => {
+    b.style.viewTransitionName = "";
+    vai(b.dataset.cena, false);
+    const alvo = palco.querySelector(".arte");
+    if (alvo) alvo.style.viewTransitionName = "item-aberto";
+  });
+  t.finished.finally(() => palco.querySelector(".arte")?.style.removeProperty("view-transition-name"));
+  return true;
+}
 document.addEventListener("click", (e) => {
   for (const d of document.querySelectorAll(".somar[open]")) if (!d.contains(e.target)) d.open = false;
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -56,6 +69,8 @@ document.addEventListener("click", (e) => {
       a.blur();
       i.addEventListener("mouseleave", () => i.classList.remove("fechado"), { once: true });
     }
+  } else if (b && b.closest(".prateleiras, .mural") && voar(b)) {
+    palco.focus({ preventScroll: true });
   } else if (b) {
     vai(b.dataset.cena, true);
     palco.focus({ preventScroll: true });
@@ -201,9 +216,21 @@ function troca(doc, id) {
 }
 
 addEventListener("popstate", rota);
+// a estante arrumada arrastando (js/arrastar.js) traz a página nova
+document.addEventListener("acervo-novo", (e) => troca(e.detail.doc, e.detail.id));
 rota();
 // Ao abrir direto numa seção, o navegador rolaria até ela; aqui ela já está no topo.
 if (location.hash && secoes.length) {
   scrollTo(0, 0);
   addEventListener("load", () => requestAnimationFrame(() => scrollTo(0, 0)), { once: true });
+}
+
+// vindo do widget do celular ("Uma frase"): o campo da frase do dia já pronto para escrever
+if (new URLSearchParams(location.search).has("frase")) {
+  const hoje = document.getElementById("hoje");
+  if (hoje) {
+    hoje.scrollIntoView({ block: "center" });
+    hoje.focus();
+  }
+  history.replaceState(null, "", location.pathname + location.hash);
 }

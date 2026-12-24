@@ -223,6 +223,18 @@ try {
     await enviar("/painel/personalizar", { parte: "jogos", padrao: "sim" });
   });
 
+  await teste("salvar um ajuste e desfazer: volta como estava", async () => {
+    const base = { ordem: "recentes", capas: "medias", legenda: "sim", notas: "sim" };
+    await enviar("/painel/personalizar", { parte: "livros", ...base, estante: "nordica" });
+    assert.equal(dados("site").categorias.livros.estante, "nordica");
+    const r = await enviar("/painel/desfazer-ajuste", {});
+    assert.match(r.headers.get("location") || "", /\/painel\/personalizar\?parte=livros/);
+    assert.notEqual(dados("site").categorias?.livros?.estante, "nordica");
+    assert.match(await pagina("/painel/ajustes"), /voltou como estava/);
+    // sem nada para desfazer, só volta para os Ajustes
+    assert.match((await enviar("/painel/desfazer-ajuste", {})).headers.get("location") || "", /\/painel\/ajustes/);
+  });
+
   console.log("\nEstudos");
   await teste("anotar estudo cria as revisões", async () => {
     const m = dados("estudos").find((i) => i.formato === "matéria");

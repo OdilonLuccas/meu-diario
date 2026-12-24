@@ -11,6 +11,7 @@ import {
   lerCategoria,
   lerFormulario,
   MARCAS,
+  BLOCOS_INICIO,
   marcasDe,
   padraoDoMenu,
   TAMANHOS_CAPA,
@@ -39,6 +40,32 @@ const marca = (d, k) => {
   const [nome, frase] = MARCAS[k];
   return `<label class="marca"><input type="checkbox" name="${k}" value="sim"${d[k] ? " checked" : ""}><span>${nome}<br><small>${frase}</small></span></label>`;
 };
+// O começo do diário: cada bloco com "Mostrar" e as setas para subir e descer (a ordem vai no campo "inicio")
+const blocosDoInicio = (d) =>
+  `<fieldset class="blocos-inicio" id="s-inicio"><legend>O começo do diário</legend><p class="dica">O que aparece antes dos textos, e em que ordem. Use as setas para subir ou descer.</p><input type="hidden" name="inicio" value="${esc(d.inicio.join(","))}"><ol>${d.inicio
+    .map((k) => {
+      const [nome, m] = BLOCOS_INICIO[k],
+        frase = MARCAS[m][1];
+      return `<li data-bloco="${k}"><label class="marca"><input type="checkbox" name="${m}" value="sim"${d[m] ? " checked" : ""}><span>${esc(nome)}<br><small>${esc(frase)}</small></span></label><span class="setas"><button type="button" class="leve" data-sobe aria-label="Subir ${esc(nome)}">↑</button><button type="button" class="leve" data-desce aria-label="Descer ${esc(nome)}">↓</button></span></li>`;
+    })
+    .join("")}</ol></fieldset>
+<script>
+{
+  const caixa = document.getElementById("s-inicio"),
+    lista = caixa.querySelector("ol"),
+    campo = caixa.querySelector("[name=inicio]");
+  caixa.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sobe], [data-desce]");
+    if (!b) return;
+    const li = b.closest("li");
+    if (b.hasAttribute("data-sobe")) li.previousElementSibling?.before(li);
+    else li.nextElementSibling?.after(li);
+    campo.value = [...lista.children].map((l) => l.dataset.bloco).join(",");
+    b.focus();
+    campo.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+</script>`;
 const texto = (d, k) => {
   const [nome, max, padrao] = TEXTOS[k];
   return `<label>${nome}<input type="text" name="${k}" maxlength="${max}" value="${esc(d[k])}" placeholder="${esc(padrao)}"></label>`;
@@ -234,11 +261,12 @@ ${opcoes(d, "guardarComo")}${marca(d, "soParaMim")}${marca(d, "foco")}
 <p class="dica">Vazia, usa a lista pronta (${HUMORES.length} sentimentos). Os já marcados nos textos continuam neles.</p>
 ${opcoes(d, "ordemSentimentos")}${marca(d, "sentimentosNoRapido")}
 <h2 id="s-aparece">Como o diário aparece</h2>
-${opcoes(d, "textos")}${opcoes(d, "ordem")}${opcoes(d, "data")}${marca(d, "nesteDia")}
+${blocosDoInicio(d)}
+${opcoes(d, "textos")}${opcoes(d, "ordem")}${opcoes(d, "data")}
 <fieldset id="s-habitos"><legend>Hábitos do dia</legend>
 <label>Meus hábitos (um por linha, até 12; ex.: “Beber 2 litros de água”, “Estudar 1 bloco”)<textarea name="habitos" rows="6">\n${esc(d.habitos.join("\n"))}</textarea></label>
 <p class="dica">Viram caixinhas no início do diário, para marcar a cada dia, com a sequência de dias seguidos. Vazio, não aparece.</p></fieldset>
-<fieldset id="s-redes"><legend>Longe das redes sociais</legend>${marca(d, "redes")}
+<fieldset id="s-redes"><legend>Longe das redes sociais</legend><p class="dica">Para ver o campo no começo do diário, ligue “Tempo nas redes sociais” em <a href="#s-inicio">O começo do diário</a>.</p>
 <label>Antes, quanto tempo eu passava por dia nas redes (minutos)<input type="number" name="redesAntes" min="0" max="1440" step="1" value="${esc(d.redesAntes)}"></label>
 <p class="dica">Um chute serve (o celular mostra em “Bem-estar digital”). É com ele que o Relatório calcula o tempo que você ganhou.</p></fieldset>
 <div class="acoes"><button>Salvar</button><a href="/painel/personalizar">Desfazer mudanças</a><button class="leve" name="padrao" value="sim" id="padrao" formnovalidate>Voltar tudo ao padrão</button></div></form>

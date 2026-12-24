@@ -172,6 +172,7 @@ public class Principal extends Activity {
         Uri u = i == null ? null : i.getData();
         if (u == null || !"meudiario".equals(u.getScheme()) || !"abrir".equals(u.getHost())) return null;
         String p = u.getPath();
+        if ("/blog/frase".equals(p)) return "/blog/?frase=1"; // o widget: direto no campo da frase do dia
         return p != null && p.matches("/(painel|blog)(/[a-z0-9/-]*)?") ? p : null;
     }
 
@@ -759,6 +760,7 @@ public class Principal extends Activity {
     @Override
     protected void onStop() {
         Servico.foraDesde = System.currentTimeMillis();
+        Widget.atualizar(this); // o widget mostra se hoje já tem texto
         if (!pedindoDigital) saiuEm = System.currentTimeMillis();
         super.onStop();
     }

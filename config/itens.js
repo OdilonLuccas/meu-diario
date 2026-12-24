@@ -120,6 +120,7 @@ export const ITENS = [
       ["materias", "Matérias"],
       ["provas", "Provas"],
       ["revisoes", "Revisões"],
+      ["mesa", "Mesa de estudo"],
     ],
     somar: [
       ["estudos?formato=mat%C3%A9ria", "Matéria"],
@@ -136,6 +137,7 @@ export const ITENS = [
       ["andamento", "Em andamento"],
       ["depois", "Para depois"],
       ["concluidas", "Concluídas"],
+      ["quadro", "Quadro"],
     ],
     somar: [["metas", "Adicionar meta"]],
   },
@@ -151,6 +153,7 @@ export const ITENS = [
       ["etiquetas", "Etiquetas"],
       ["favoritos", "Favoritos"],
       ["vistos", "Já vi"],
+      ["mural", "Mural"],
     ],
     somar: [["web", "Adicionar link"]],
   },
