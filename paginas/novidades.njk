@@ -1,0 +1,10 @@
+---
+layout: base.njk
+title: Novidades
+description: O que mudou em cada versão do Meu Diário, com imagens.
+---
+<h1>Novidades</h1>
+<p class="sub-novidades">O que mudou em cada versão, com imagens. A lista completa, versão por versão, está no <a href="/CHANGELOG/">histórico de mudanças</a>.</p>
+<div class="lista-novidades">
+{% for n in novidades %}{{ n | htmlNovidade | safe }}{% else %}<p>Ainda não há novidades para mostrar.</p>{% endfor %}
+</div>

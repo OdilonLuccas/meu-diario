@@ -19,6 +19,7 @@ layout: base.njk
   <p><button>Guardar</button><a href="{{ PAINEL }}/diario">Escrever uma página</a></p>
   </form>
 {%- endif %}
+{% if previa and not dd.habitos.length %}{{ "diario" | configurarParte(site, []) | safe }}{% endif %}
 {% if previa and dd.habitos.length %}{% set hh = habitos | habitosHoje(site) -%}
   <section class="habitos-hoje" id="habitos" aria-labelledby="t-habitos"><h2 id="t-habitos">Hábitos de hoje</h2><ul>
   {%- for h in hh -%}

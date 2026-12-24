@@ -10,6 +10,9 @@ import { procurar } from "./procurar.js";
 import qrcode from "qrcode-generator";
 import * as sincronia from "./sincronia.js";
 import * as atualizacoes from "./atualizacoes.js";
+import * as github from "./github-versoes.js";
+import { htmlNovidade } from "../config/novidades.js";
+import fs from "node:fs/promises";
 import { botoesNuvem } from "./telas-entrada.js";
 import { casca } from "./telas.js";
 import { gruposAjustes } from "../config/menu.js";
@@ -201,6 +204,8 @@ const ICONES_AJUSTES = {
   lembrete: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
   celular: "M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",
   versoes: "M12 3v12M7 10l5 5 5-5M5 21h14",
+  novidades:
+    "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z",
   manual: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13v2",
 };
 export function paginaAjustes() {
@@ -254,19 +259,35 @@ export async function paginaVersoes(q) {
     procurada: "Procurei agora. Se houver versão nova, ela aparece abaixo.",
     fixada: "Pronto. O diário fica nesta versão até você liberar.",
     solta: "Pronto. As versões novas voltam a ser oferecidas.",
+    baixando: "Baixando a versão nova…",
+    semresposta: "O GitHub não respondeu agora. Tente de novo mais tarde.",
   }[q.get("ok")];
   if (ANDROID) {
-    const [nova, s] = await Promise.all([atualizacoes.novaParaOferecer(), sincronia.situacao()]);
+    const [nova, s, gh] = await Promise.all([atualizacoes.novaParaOferecer(), sincronia.situacao(), github.situacao()]);
+    const achada = !nova && gh.encontrada,
+      mostrar = nova || achada,
+      mb = (b) => Math.max(1, Math.round(b / 1e6)) + " MB";
+    let baixado = 0;
+    if (gh.baixando)
+      baixado =
+        (await fs.stat(path.join(sincronia.PASTA_VERSOES, `${gh.baixando.versao}.apk.baixando`)).catch(() => null))
+          ?.size || 0;
+    const parte = gh.baixando
+      ? `<div class="cartao baixando"><h2>Baixando a versão ${esc(sincronia.rotulo(gh.baixando.versao))}</h2><progress max="${gh.baixando.tamanho}" value="${baixado}"></progress><p>${mb(baixado)} de ${mb(gh.baixando.tamanho)}. Pode continuar usando o diário; esta página se atualiza sozinha.</p></div><meta http-equiv="refresh" content="3">`
+      : nova
+        ? `<div class="cartao"><h2>Versão ${esc(sincronia.rotulo(nova.versao))} pronta</h2><p>Ela foi conferida: é do Meu Diário. Toque no botão e depois em <b>Atualizar</b>. O diário guardado no celular continua igual.</p><p class="dica">Na primeira vez, o Android pede para permitir que o Meu Diário instale aplicativos: toque em <b>Configurações</b>, ligue a permissão e volte.</p><button type="button" id="instalar">Atualizar agora</button></div>
+<script>document.getElementById("instalar").onclick=()=>{try{MeuDiarioApp.instalar(${JSON.stringify(path.basename(nova.arquivo))})}catch(e){alert("Abra pelo aplicativo Meu Diário.")}}</script>`
+        : achada
+          ? `<div class="cartao"><h2>Versão ${esc(achada.rotulo)} disponível</h2><p>Ela está no GitHub, a página de versões do Meu Diário. O arquivo tem ${mb(achada.tamanho)}: se estiver sem Wi-Fi, ele usa o seu pacote de dados. Depois de baixar, o diário confere a assinatura antes de instalar.</p><form method="post" action="/painel/versoes/baixar"><button>Baixar e atualizar</button></form></div>`
+          : `<p>Nenhuma versão nova agora. As versões novas chegam pela sincronização${s.ligada ? "" : ' (que está <a href="/painel/sincronia">desligada</a>)'} ou pelo GitHub.</p>`;
+    const nov = mostrar && (await github.novidadesDaProxima(mostrar.versao));
     return casca(
       "Atualizações e versões",
-      `<h1>Atualizações e versões</h1>
-<p>Versão em uso: <b>Meu Diário ${esc(sincronia.rotulo(instalada))}</b>.</p>
-${
-  nova
-    ? `<div class="cartao"><h2>Versão ${esc(sincronia.rotulo(nova.versao))} pronta</h2><p>Ela chegou pela nuvem e foi conferida: é do seu diário. Toque no botão e depois em <b>Atualizar</b>. O diário guardado no celular continua igual.</p><p class="dica">Na primeira vez, o Android pede para permitir que o Meu Diário instale aplicativos: toque em <b>Configurações</b>, ligue a permissão e volte.</p><button type="button" id="instalar">Atualizar agora</button></div>
-<script>document.getElementById("instalar").onclick=()=>{try{MeuDiarioApp.instalar(${JSON.stringify(path.basename(nova.arquivo))})}catch(e){alert("Abra pelo aplicativo Meu Diário.")}}</script>`
-    : `<p>As versões novas chegam pela sincronização${s.ligada ? "" : ', que está <a href="/painel/sincronia">desligada</a>'}: quando houver uma, ela aparece aqui com o botão <b>Atualizar agora</b>.</p>`
-}
+      `<h1>Atualizações e versões</h1>${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}${gh.erro && !gh.baixando ? `<p class="aviso erro" role="status">${esc(gh.erro)}</p>` : ""}
+<p>Versão em uso: <b>Meu Diário ${esc(sincronia.rotulo(instalada))}</b>. <a href="/blog/novidades/">Ver as Novidades</a></p>
+${parte}
+${nov ? `<section class="novidades-proxima"><h2>O que vem na versão ${esc(sincronia.rotulo(mostrar.versao))}</h2>${htmlNovidade(nov, nov.base)}</section>` : ""}
+<form method="post" action="/painel/versoes/procurar"><button class="leve">Procurar atualizações agora</button></form>
 <p class="dica">Também dá para instalar pelo arquivo (<b>MeuDiario-…A.apk</b>): abra e toque em <b>Atualizar</b>.</p>`,
       "ajustes",
     );
@@ -276,15 +297,17 @@ ${
       "Atualizações e versões",
       `<h1>Atualizações e versões</h1>${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}
 <p>Versão em uso: <b>Meu Diário ${esc(sincronia.rotulo(instalada))}</b>.</p>
-<p>Este computador é o que cria as versões: elas chegam aqui pelo GitHub (<code>git pull</code>) e vão sozinhas para o Windows pela sincronização. O que mudou em cada uma está no arquivo <code>CHANGELOG.md</code> da pasta do blog.</p>`,
+<p>Este computador é o que cria as versões: elas chegam aqui pelo GitHub (<code>git pull</code>) e vão sozinhas para o Windows pela sincronização. O que mudou em cada uma está nas <a href="/blog/novidades/">Novidades</a>.</p>`,
       "ajustes",
     );
-  const [p, guardadas, nova, s] = await Promise.all([
+  const [p, guardadas, nova, s, gh] = await Promise.all([
     atualizacoes.preferencias(),
     sincronia.versoesGuardadas(),
     atualizacoes.novaParaOferecer(),
     sincronia.situacao(),
+    github.situacao(),
   ]);
+  const nov = nova && (await github.novidadesDaProxima(nova.versao));
   const modos = [
     ["auto", "Automático", "Instala sozinho a versão mais nova quando o diário fica 15 minutos parado."],
     ["perguntar", "Perguntar antes", 'Mostra o aviso "Atualizar agora" e espera você clicar.'],
@@ -297,8 +320,10 @@ ${
     "Atualizações e versões",
     `<h1>Atualizações e versões</h1>${ok ? `<p class="aviso" role="status">${ok}</p>` : ""}
 <p>Versão em uso: <b>Meu Diário ${esc(sincronia.rotulo(instalada))}</b>${p.fixa ? " (fixada: nenhuma outra é instalada nem oferecida)" : ""}.</p>
-<p>As versões novas chegam pela sincronização${s.ligada ? "" : ', que está <a href="/painel/sincronia">desligada</a>'}. Nenhuma atualização apaga as suas anotações, e antes de cada uma o diário guarda uma cópia em <a href="/painel/copia">Cópia de segurança</a>.</p>
-${nova ? `<p class="aviso" role="status">A versão <b>${esc(sincronia.rotulo(nova.versao))}</b> está pronta para instalar.</p>` : ""}
+<p><a href="/blog/novidades/">Ver as Novidades</a> de cada versão.</p>
+<p>As versões novas chegam pela sincronização${s.ligada ? "" : ' (que está <a href="/painel/sincronia">desligada</a>)'} e pelo GitHub, a página de versões do Meu Diário (cada arquivo é conferido pela assinatura). Nenhuma atualização apaga as suas anotações, e antes de cada uma o diário guarda uma cópia em <a href="/painel/copia">Cópia de segurança</a>.</p>
+${gh.erro ? `<p class="aviso erro" role="status">${esc(gh.erro)}</p>` : ""}${gh.baixando ? `<p class="aviso" role="status">Baixando a versão ${esc(sincronia.rotulo(gh.baixando.versao))}… <a href="/painel/versoes">Atualizar a página</a></p>` : ""}
+${nova ? `<section class="ficha cartao novidades-proxima"><h2>A versão ${esc(sincronia.rotulo(nova.versao))} está pronta</h2>${nov ? htmlNovidade(nov, nov.base) : ""}<form method="post" action="/painel/atualizar"><button>Atualizar agora</button></form></section>` : ""}
 <section class="ficha cartao"><h2>Como procurar versões novas</h2><form method="post" action="/painel/versoes/modo">${modos
       .map(
         ([v, n, frase]) =>

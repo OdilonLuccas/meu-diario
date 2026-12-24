@@ -66,7 +66,7 @@ ${
 <textarea name="titulo" rows="1" maxlength="200" placeholder="Título" aria-label="Título (opcional)">\n${esc(v.titulo)}</textarea>
 ${
   v.trancado
-    ? `<div class="abrir-edicao" id="abrir-edicao"><p>🔒 Este texto está trancado.</p><label>Senha extra<input type="password" id="senha-abrir" autocomplete="off"></label><button type="button" id="abrir-texto">Abrir para editar</button><span role="status" id="diz-abrir"></span><p class="dica">Para mudar só o título, os sentimentos ou a data, não precisa abrir.</p></div>`
+    ? `<div class="abrir-edicao" id="abrir-edicao"><p>🔒 Este texto está trancado.</p>${v.dicaSenha ? `<p class="dica-senha">Dica: ${esc(v.dicaSenha)}</p>` : ""}<label>Senha extra<input type="password" id="senha-abrir" autocomplete="off"></label><button type="button" id="abrir-texto">Abrir para editar</button><span role="status" id="diz-abrir"></span><p class="dica">Para mudar só o título, os sentimentos ou a data, não precisa abrir.</p></div>`
     : ""
 }<div class="texto" id="folha" contenteditable="${v.trancado ? "false" : "true"}" role="textbox" aria-multiline="true" aria-label="Texto" data-vazio="${esc(ideia || "Comece a escrever…")}"${v.trancado ? ` data-cifra="${esc(v.texto)}" hidden` : ""}>${v.trancado ? "" : paraFolha(v.texto)}</div></div>
 <p class="rodinha"><span id="conta"${d.metaPalavras ? ` data-meta="${d.metaPalavras}"` : ""}></span><span id="guardado"></span><span id="diz" role="status"></span></p></div>
@@ -82,7 +82,7 @@ ${
 }
 <fieldset class="trancar" id="caixa-trancar"><legend>Trancar com senha extra</legend>
 <label class="marca"><input type="checkbox" name="trancar" value="sim" id="trancar"${v.trancado ? " checked" : ""}>Só abre com uma senha extra</label>
-<div class="senhas" id="senhas"${v.trancado ? "" : " hidden"}><label>Senha extra<input type="password" id="senha-extra" autocomplete="new-password" minlength="4"></label><label>Repita a senha<input type="password" id="senha-extra2" autocomplete="new-password"></label>
+<div class="senhas" id="senhas"${v.trancado ? "" : " hidden"}><label>Senha extra<input type="password" id="senha-extra" autocomplete="new-password" minlength="4"></label><label>Repita a senha<input type="password" id="senha-extra2" autocomplete="new-password"></label><label>Dica da senha (opcional)<input name="dicaSenha" id="dica-senha" maxlength="80" value="${esc(v.dicaSenha || "")}" placeholder="Algo que só você entende"></label>
 <p class="dica">Sem essa senha, ninguém abre o texto, nem você: ela não fica guardada em lugar nenhum. O título e os sentimentos continuam à vista.</p></div></fieldset>
 <fieldset class="onde"><legend>Guardar como</legend><div>${ONDE.filter(([o]) => o !== "dia" || v.onde === "dia")
       .map(

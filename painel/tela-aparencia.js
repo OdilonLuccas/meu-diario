@@ -239,38 +239,32 @@ export async function paginaAparencia(q) {
 
 // Primeiros passos: as primeiras escolhas, um passo por vez (abre sozinha depois de criar o perfil; fica em Ajustes).
 export async function paginaComecar() {
-  const c = campos(comPadrao(await lerDados("site")));
+  const s = comPadrao(await lerDados("site")),
+    c = { ...campos(s), valores: s };
+  // Só o essencial: o nome e as cores. Cada parte pergunta o que precisa na primeira vez que for aberta
+  // (config/configurar.js); o resto fica em Ajustes › Aparência e Personalizar.
   const passos = [
     [
       "Boas-vindas!",
-      "Algumas escolhas rápidas para o diário ficar com a sua cara. Tudo pode ser mudado depois, em Ajustes.",
+      "Só duas escolhas rápidas. O resto o diário pergunta aos poucos, quando você abrir cada parte, e tudo pode ser mudado depois em Ajustes.",
       c.nome,
     ],
-    [
-      "Aparência",
-      "Escolha as cores e as letras. A tela muda na hora para você ver como fica.",
-      `${c.paletas}${c.modo}${c.letra}${c.tamanho}${c.cor}`,
-    ],
-    [
-      "Formato",
-      "O jeito da página: fundo, cantos, largura e espaço entre as linhas.",
-      `<div class="formato">${c.formato}</div>`,
-    ],
-    ["O que você vai usar", "Desligue o que não quiser ver no menu.", `${c.partes}${c.ouvir}`],
-    ["O topo do diário", "O que aparece logo no começo da página do diário.", c.topo],
-    ["Dicas", "As dicas ensinam a usar cada parte do diário.", c.dicas],
+    ["Cores", "Escolha as cores. A tela muda na hora para você ver como fica.", `${c.paletas}${c.modo}`],
   ];
   return casca(
     "Primeiros passos",
     `<h1>Primeiros passos</h1><p class="passo-conta" aria-live="polite"></p>
 <form class="ficha comecar" id="aparencia" method="post" action="/painel/comecar">
+${["letra", "tamanho", ...Object.keys(FORMATO)]
+  .map((k) => `<input type="hidden" name="${k}" value="${esc(c.valores?.[k] ?? "")}">`)
+  .join("")}
 ${passos
   .map(
     ([t, frase, corpo], i) =>
       `<section class="passo" data-passo="${i + 1}"><h2>${t}</h2><p>${frase}</p>${corpo}</section>`,
   )
   .join("\n")}
-<div class="acoes"><button type="button" class="leve" data-voltar hidden>Voltar</button><button type="button" data-seguir hidden>Próximo</button><button data-fim>Concluir</button><a href="/blog/">Pular</a></div></form>
+<div class="acoes"><button type="button" class="leve" data-voltar hidden>Voltar</button><button type="button" data-seguir hidden>Próximo</button><button data-fim>Começar a usar</button><a href="/blog/">Pular</a></div></form>
 <script type="module" src="/painel/aparencia-ao-vivo.js"></script>
 <script>
 {

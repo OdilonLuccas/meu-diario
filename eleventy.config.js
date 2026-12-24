@@ -17,10 +17,12 @@ import { ondeOuvir } from "./config/ouvir.js";
 
 // Mais novo primeiro. O nome do arquivo guarda a hora; sem hora, fica como o primeiro do dia.
 const ordem = (p) => p.date.toISOString().slice(0, 10) + (p.fileSlug.match(/^(\d{6})(-|$)/)?.[1] || "000000");
+import { htmlNovidade, lerNovidades } from "./config/novidades.js";
+import { cartaoConfigurar } from "./config/configurar.js";
 
 export default function (cfg) {
   cfg.addPlugin(HtmlBasePlugin);
-  for (const d of ["README.md", "docs", "app", "_previa", "_previa-nova", "lixeira", "fotos", "pessoas"])
+  for (const d of ["README.md", "docs", "app", "_previa", "_previa-nova", "lixeira", "fotos", "pessoas", "novidades"])
     cfg.ignores.add(d); // não viram páginas
   cfg.addPassthroughCopy("css");
   cfg.amendLibrary("md", (md) => md.set({ breaks: true })); // Enter quebra a linha
@@ -47,7 +49,10 @@ export default function (cfg) {
   cfg.addPreprocessor("trancados", "md", (data, conteudo) => {
     if (data.trancado !== true) return;
     const cifra = conteudo.trim().replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-    return `<div class="trancado" data-cifra="${cifra}"><p>🔒 Texto trancado.</p></div>\n`;
+    const dica = String(data.dicaSenha || "")
+      .slice(0, 80)
+      .replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    return `<div class="trancado" data-cifra="${cifra}"${dica ? ` data-dica="${dica}"` : ""}><p>🔒 Texto trancado.</p></div>\n`;
   });
 
   cfg.addCollection("posts", (c) => c.getFilteredByGlob("posts/*.md").sort((a, b) => ordem(b).localeCompare(ordem(a))));
@@ -59,6 +64,14 @@ export default function (cfg) {
   );
   cfg.addPassthroughCopy("capas/*.{jpg,png,webp}");
   cfg.addPassthroughCopy("js");
+  // Novidades de cada versão: as imagens e animações, e o texto para a página Novidades
+  cfg.addPassthroughCopy("novidades/midia");
+  cfg.addGlobalData("novidades", () => lerNovidades(process.cwd()));
+  // a primeira vez em cada parte: um cartão com uma ou duas perguntas
+  cfg.addFilter("configurarParte", (parte, site, itens) =>
+    cartaoConfigurar(parte, site, itens, { linux: process.platform === "linux" }),
+  );
+  cfg.addFilter("htmlNovidade", (n) => htmlNovidade(n, "/novidades/midia/"));
   cfg.addFilter("menu", menu);
   cfg.addNunjucksGlobal("ICONE", ICONE);
   cfg.addNunjucksGlobal("CABECA_APP", CABECA_APP);

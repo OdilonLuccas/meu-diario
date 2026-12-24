@@ -1,0 +1,76 @@
+[
+  {
+    "versao": "0.20",
+    "data": "dezembro de 2026",
+    "titulo": "Atualizar pelo próprio aplicativo e estas Novidades, com imagens.",
+    "destaques": [
+      {
+        "titulo": "Novidades com imagens",
+        "texto": "Depois de cada atualização, esta janela mostra o que mudou, com imagens e animações. Ela também fica em Ajustes › Novidades, para ver quando quiser.",
+        "midia": "0.20/novidades.webm",
+        "descricao": "A janela de Novidades se abrindo depois de atualizar"
+      },
+      {
+        "titulo": "Atualizar pelo próprio aplicativo",
+        "texto": "No celular e no Windows, o Meu Diário procura a versão nova sozinho, mesmo com o computador principal desligado. O aviso já mostra o que vem nela. Antes de instalar, ele confere a assinatura: só instala o que é do Meu Diário.",
+        "midia": "",
+        "descricao": ""
+      },
+      {
+        "titulo": "Começar ficou mais leve",
+        "texto": "Ao criar o diário, só o nome e as cores. Cada parte pergunta o que precisa na primeira vez que você abre: meta de leitura, prova e matérias, hábitos..."
+      },
+      {
+        "titulo": "Menu embaixo no celular",
+        "texto": "No celular, as partes ficam na barra de baixo, como nos aplicativos. Toque em Mais para ver as outras."
+      },
+      {
+        "titulo": "Dica da senha extra",
+        "texto": "Ao trancar um texto, dá para deixar uma dica que aparece na hora de abrir."
+      }
+    ]
+  },
+  {
+    "versao": "0.19",
+    "data": "23 de dezembro de 2026",
+    "titulo": "Estudos, Meu ano, hábitos, textos trancados e muito mais para personalizar.",
+    "destaques": [
+      {
+        "titulo": "Estudos",
+        "texto": "Matérias e provas, com a contagem até a prova. Escolha um bloco de 15, 25 ou 45 minutos e comece: no fim, os minutos já vão para a anotação. As revisões do assunto entram sozinhas para amanhã, daqui a 7 e a 30 dias.",
+        "midia": "0.19/estudos.webm",
+        "descricao": "Começando um bloco de estudo de 15 minutos"
+      },
+      {
+        "titulo": "Hábitos do dia",
+        "texto": "Escreva seus hábitos em Personalizar e marque no início do diário. Aparecem os dias seguidos e a semana.",
+        "midia": "0.19/habitos.webm",
+        "descricao": "Marcando hábitos no início do diário"
+      },
+      {
+        "titulo": "Meu ano",
+        "texto": "Um quadradinho por dia do ano, pela quantidade de palavras ou por como você se sentiu. Toque num dia para abrir o texto.",
+        "midia": "0.19/ano.webp",
+        "descricao": "O ano inteiro colorido por sentimento"
+      },
+      {
+        "titulo": "Textos trancados com senha extra",
+        "texto": "Um texto pode ser trancado com uma senha só dele. Ele é cifrado antes de sair da tela e só abre com essa senha. Se ela for esquecida, o texto não abre mais.",
+        "midia": "0.19/trancado.webm",
+        "descricao": "Abrindo um texto trancado com a senha extra"
+      },
+      {
+        "titulo": "Aparência",
+        "texto": "Claro de dia e escuro à noite, uma paleta sua com três cores, foto no topo, enfeites em datas especiais e o modo leitura.",
+        "midia": "0.19/aparencia.webm",
+        "descricao": "Trocando as cores na Aparência, com a prévia mudando na hora"
+      },
+      {
+        "titulo": "Fliperama, Receitas e mais em cada parte",
+        "texto": "Jogos e receitas ganharam suas partes. A Biblioteca guarda a página em que você parou e as frases marcadas, e traz livros do Goodreads. A Locadora avisa quando sai episódio novo. Metas ganharam gráfico e lembrete.",
+        "midia": "",
+        "descricao": ""
+      }
+    ]
+  }
+]

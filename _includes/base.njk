@@ -74,6 +74,10 @@
   <p class="torrada" id="salvo" role="status" hidden>Salvo.</p>
   <script>if (location.search === "?ok=salvo") { document.getElementById("salvo").hidden = false; history.replaceState(null, "", location.pathname + location.hash); }</script>
 {%- endif %}
+{%- if previa and parte -%}
+  {%- set daParte = {"livros": livros, "filmes": filmes, "musicas": musicas, "jogos": jogos, "receitas": receitas, "estudos": estudos, "metas": objetivos, "web": web}[parte] -%}
+  {{ parte | configurarParte(site, daParte or []) | safe }}
+{%- endif %}
 {{ content | safe }}</main>
 <script type="module" src="/js/vistas.js"></script>
 <script type="module" src="/js/achar.js"></script>

@@ -89,8 +89,8 @@ pela nuvem**. Para criar o .apk você mesmo, no Linux: `./app/android/montar-apk
 
 ## Versões
 
-A versão principal tem o número puro (0.19); o instalador do Windows leva um W (0.19W) e o aplicativo do celular um A
-(0.19A). O que mudou em cada uma está no
+A versão principal tem o número puro (0.20); o instalador do Windows leva um W (0.20W) e o aplicativo do celular um A
+(0.20A). O que mudou em cada uma está no
 [Histórico de versões](CHANGELOG.md).
 
 ## Privacidade

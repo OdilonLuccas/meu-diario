@@ -946,13 +946,18 @@ main section {
   border-radius: 5px;
 }
 /* item sem capa: um cartão na cor dele, com o nome */
+.quadro {
+  container-type: inline-size; /* o nome no cartão sem capa acompanha o tamanho do cartão */
+}
 .quadro .capinha {
   width: 100%;
   height: 100%;
   aspect-ratio: 2/3;
-  padding: 0.5rem;
+  padding: 0.4rem;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: clamp(0.55rem, 9cqi, 0.85rem);
+  hyphens: auto;
+  overflow-wrap: anywhere;
   box-shadow: 0 0.6rem 1.4rem #0004;
 }
 .quadro .capinha.disco {
@@ -1060,6 +1065,7 @@ main section {
   scrollbar-width: none;
 }
 .torrada {
+  margin-bottom: var(--baixo, 0px);
   position: fixed;
   z-index: 50;
   left: 50%;
@@ -1678,7 +1684,7 @@ main section {
   .formatar .salvar {
     position: fixed;
     right: 1.25rem;
-    bottom: 1.25rem;
+    bottom: calc(1.25rem + var(--baixo, 0px));
     padding: 0.85rem 1.75rem;
     box-shadow: 0 0.5rem 1.5rem #0005;
   }
@@ -2141,6 +2147,16 @@ body:has(.player:not([hidden])) aside.dica {
 }
 .aviso-canto.aparece {
   opacity: 1;
+}
+.aviso-canto .aviso-versao {
+  display: grid;
+  gap: 0.6rem;
+}
+.aviso-canto .acoes-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
 }
 .aviso-canto form {
   display: flex;
@@ -2833,7 +2849,7 @@ details.mais[open] summary {
 /* a barra de salvar fica sempre embaixo */
 .barra-salvar {
   position: sticky;
-  bottom: 0;
+  bottom: var(--baixo, 0px);
   z-index: 6;
   display: flex;
   align-items: center;
@@ -3259,6 +3275,7 @@ body:has(.ver-ano [value="humor"]:checked) .legenda-ano .so-humor {
 .habitos-hoje .caixa {
   line-height: 1;
   grid-row: span 2;
+  align-self: start; /* junto do nome, mesmo com "dias seguidos" embaixo */
   display: grid;
   place-items: center;
   width: 1.6rem;
@@ -3480,4 +3497,296 @@ html.leitura .botao-leitura {
   display: grid;
   gap: 0.5rem;
   margin-top: 0.5rem;
+}
+
+/* Novidades: página, janela depois de atualizar e o que vem na próxima versão */
+.novidade {
+  margin: 0 0 3rem;
+}
+.novidade header {
+  margin-bottom: 1rem;
+}
+.novidade header h2 {
+  margin: 0;
+}
+.novidade .data {
+  margin: 0.15rem 0 0;
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+.novidade .resumo {
+  margin: 0.5rem 0 0;
+}
+.novidade .destaques {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.novidade .destaques li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 14px;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+}
+.novidade .destaques li.sem-midia {
+  grid-template-columns: 1fr;
+}
+.novidade .destaques h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+.novidade .destaques p {
+  margin: 0;
+}
+.novidade .midia {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--linha);
+  background: var(--fundo);
+}
+@media (max-width: 40rem) {
+  .novidade .destaques li {
+    grid-template-columns: 1fr;
+  }
+}
+.janela-novidades {
+  width: min(52rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--fundo);
+  color: inherit;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.35);
+  display: flex;
+  flex-direction: column;
+}
+.janela-novidades:not([open]) {
+  display: none;
+}
+.janela-novidades::backdrop {
+  background: rgb(10 14 22 / 0.55);
+  backdrop-filter: blur(3px);
+}
+.janela-novidades .rolar {
+  overflow: auto;
+  padding: 1.5rem 1.5rem 0.5rem;
+}
+.janela-novidades .linha {
+  margin: 0;
+  color: var(--acao);
+  font-weight: 600;
+}
+.janela-novidades h1 {
+  margin: 0.2rem 0 1.25rem;
+  font-size: clamp(1.35rem, 3.5vw, 1.9rem);
+}
+.janela-novidades .novidade header h2 {
+  font-size: 1.05rem;
+}
+.janela-novidades footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--linha);
+}
+.novidades-proxima {
+  margin-top: 1.5rem;
+}
+.novidades-proxima .novidade {
+  margin-bottom: 1rem;
+}
+.novidades-proxima .novidade header h2 {
+  display: none;
+}
+.cartao.baixando progress {
+  width: 100%;
+  height: 0.8rem;
+}
+
+/* Primeira vez em cada parte (config/configurar.js) */
+.configurar {
+  width: min(46rem, calc(100% - 2rem));
+  margin: 1.5rem auto;
+  padding: 1.25rem 1.5rem;
+  border-radius: 16px;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-left: 5px solid var(--acao);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.08);
+}
+.configurar form {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  max-width: none;
+}
+.configurar .linha {
+  margin: 0;
+  color: var(--acao);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.configurar h2 {
+  margin: 0;
+}
+.configurar h2 + p {
+  margin: 0;
+}
+.configurar fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.configurar .duas {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+@media (max-width: 34rem) {
+  .configurar .duas {
+    grid-template-columns: 1fr;
+  }
+}
+.configurar .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.configurar .dica {
+  margin: 0;
+}
+.ideias-rapidas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ideias-rapidas a {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 600;
+}
+.ideias-rapidas a:hover {
+  border-color: var(--acao);
+}
+
+/* Celular: o menu das partes fica embaixo, como nos aplicativos (4 partes e "Mais") */
+.mais-item {
+  display: none;
+}
+@media (max-width: 40rem) {
+  :root {
+    --baixo: calc(4.1rem + env(safe-area-inset-bottom));
+  }
+  /* na folha de escrever o teclado precisa do espaço: o menu de baixo sai */
+  :root:has(#escrever) {
+    --baixo: 0px;
+  }
+  :root:has(#escrever) .barra nav {
+    display: none;
+  }
+  body {
+    padding-bottom: var(--baixo);
+  }
+  .barra nav,
+  .barra.muitos nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    width: auto;
+    margin: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    overflow: visible;
+    background: var(--papel);
+    border-top: 1px solid var(--linha);
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 0.08);
+  }
+  .barra .item,
+  .barra.muitos .item {
+    min-width: 0;
+    flex: initial;
+  }
+  .barra nav .item > a,
+  .barra.muitos nav .item > a,
+  .mais-partes {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    height: auto;
+    width: 100%;
+    padding: 0.55rem 0.1rem 0.5rem;
+    font:
+      500 0.72rem/1.2 Bricolage,
+      system-ui,
+      sans-serif;
+    color: var(--suave);
+    background: none;
+    border: 0;
+    border-top: 3px solid transparent;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+  }
+  .barra nav .item > a span,
+  .mais-partes span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .barra nav .item > a[aria-current] {
+    border-top-color: var(--link);
+    border-bottom-color: transparent;
+  }
+  .barra nav > .item:nth-child(n + 5):not(.mais-item) {
+    display: none;
+  }
+  .barra .mais-item {
+    display: block;
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .barra.mais-aberto nav > .item:nth-child(n + 5):not(.mais-item) {
+    display: block;
+  }
+  .sub {
+    top: 0;
+  }
+  /* a parte aberta está escondida no "Mais": ele fica marcado */
+  .barra nav:has(> .item:nth-child(n + 5):not(.mais-item) > a[aria-current]) .mais-partes {
+    color: var(--link);
+    border-top-color: var(--link);
+  }
+  .barra nav .caixinha {
+    display: none !important;
+  }
+  aside.dica {
+    margin-bottom: var(--baixo);
+  }
+}
+.dica-senha {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--suave);
+  font-style: italic;
 }

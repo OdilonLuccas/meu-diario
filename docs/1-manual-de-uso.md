@@ -71,7 +71,7 @@ Clique em **Escrever no diário**. O texto já aparece na folha como vai ficar.
 - **Trancar com senha extra:** marque **Só abre com uma senha extra** e escreva a senha duas vezes. O texto é cifrado
   antes de sair da tela e só abre com essa senha, até no seu diário. **Ela não fica guardada em lugar nenhum: se
   esquecer, o texto não abre mais.** O título, a data e os sentimentos continuam à vista, e dá para mudá-los sem abrir o
-  texto. Para destrancar, abra com a senha, desmarque e salve.
+  texto. A **dica da senha** (opcional) aparece na hora de abrir: escreva algo que só você entenda. Para destrancar, abra com a senha, desmarque e salve.
 
 Para mudar um texto, clique em **Editar** embaixo dele.
 
@@ -329,9 +329,17 @@ cada uma dá para:
 
 ## Primeiros passos
 
-Logo depois de criar um perfil, o diário abre os **Primeiros passos**: seis telas rápidas para escolher o nome do blog,
-as cores e letras (a tela muda na hora), o formato da página, as partes que você vai usar, o que aparece no topo e as dicas. **Pular** deixa
-tudo como veio. Para refazer, use **Ajustes**, **Primeiros passos**.
+Logo depois de criar um perfil, o diário pede só duas coisas: o **nome** do diário e as **cores** (a tela muda na hora).
+**Pular** deixa como veio.
+
+O resto ele pergunta aos poucos: na **primeira vez** que você abre cada parte, aparece um cartão com uma ou duas
+perguntas daquela parte. Por exemplo, a meta de leitura na Biblioteca, onde você ouve música na Discoteca, a prova e as
+matérias em Estudos e os hábitos no início do diário. Responda e clique em **Pronto**, ou:
+
+- **Agora não:** o cartão some e a parte fica como veio;
+- **Não vou usar:** a parte sai do menu (dá para ligar de novo em **Ajustes** › **Aparência** › **Partes e dicas**).
+
+O cartão também some sozinho quando a parte já tem alguma coisa guardada. Todas as escolhas continuam em **Ajustes**.
 
 ![Aparência](aparencia.png)
 
@@ -498,11 +506,11 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
   inicial.
 - **Falar:** o microfone na folha de escrever usa o reconhecimento de voz do Android.
 
-**Atualizar:** com a sincronização ligada, a versão nova chega sozinha pela nuvem (o computador principal publica,
-trancada com a sua senha, e o celular confere que é do seu diário). Em **Ajustes > Atualizações e versões** aparece
+**Atualizar:** a versão nova chega sozinha pela nuvem (o computador principal publica, trancada com a sua senha) ou pelo
+GitHub (veja [Atualizações e versões](#atualizações-e-versões)). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.19A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.20A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o
@@ -539,7 +547,25 @@ Em **Ajustes**, **Aparência**, **Dicas no canto da tela** (ou no **Ajustar** da
 
 O **×** fecha as dicas só até você fechar o diário.
 
+## Novidades
+
+Depois de cada atualização, ao abrir o diário, aparece a janela **Novidades** com o que mudou, com imagens e animações.
+Clique em **Começar a usar** e ela não aparece mais até a próxima versão. Para ver de novo, ou ver as versões
+anteriores: **Ajustes** › **Novidades**.
+
+Quando há versão nova, o aviso no canto tem o botão **Ver o que mudou**: ele mostra as Novidades da versão antes de você
+atualizar.
+
 ## Atualizações e versões
+
+No Windows e no celular, as versões novas chegam de dois jeitos: pela [sincronização](#sincronização-entre-computadores),
+quando o computador principal manda, e direto da página de versões do Meu Diário no GitHub, mesmo com o computador
+principal desligado. Antes de guardar uma versão vinda do GitHub, o diário confere a **assinatura** dela: um arquivo
+alterado ou de outra pessoa é recusado.
+
+- **No Windows**, a versão nova é baixada sozinha e fica pronta para **Atualizar agora**.
+- **No celular**, o aviso diz que saiu uma versão nova. Toque em **Atualizar** e em **Baixar e atualizar** (o arquivo
+  tem uns 70 MB: sem Wi-Fi, ele usa o seu pacote de dados). Quando terminar, toque em **Atualizar agora**.
 
 No Windows, em **Ajustes**, **Atualizações e versões**, você escolhe **como procurar versões novas**:
 

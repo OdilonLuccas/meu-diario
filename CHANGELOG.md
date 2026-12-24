@@ -4,6 +4,24 @@ A versão principal tem o número puro (0.12); o instalador do Windows, de teste
 celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+## 0.20 (24/12/2026)
+
+- **Novidades com imagens:** depois de atualizar, uma janela mostra o que mudou, com imagens e animações. Também em
+  Ajustes › Novidades.
+- **Atualizar pelo próprio aplicativo:** o celular e o Windows procuram a versão nova no GitHub, mesmo com o computador
+  principal desligado, e conferem a assinatura antes de instalar. O aviso de versão nova tem **Ver o que mudou**.
+- **Primeira vez mais leve:** ao criar o perfil, só o nome e as cores. Cada parte pergunta o que precisa na primeira vez
+  que é aberta (meta de leitura, onde ouvir música, prova e matérias, hábitos...), com **Agora não** e **Não vou usar**.
+- Quem acabou de criar o perfil não vê as Novidades de versões antigas.
+- **Celular:** o menu das partes fica embaixo, como nos aplicativos: 4 partes e **Mais** com as outras. Na folha de
+  escrever ele sai, para o teclado ter espaço.
+- Cartões sem capa mostram o nome inteiro, mesmo pequenos.
+- Textos trancados: **dica da senha** opcional, que aparece na hora de abrir (não pode conter a própria senha).
+- No celular, o aviso de versão nova não aparecia; agora aparece.
+- Estudos: o relógio de blocos não começava a contar; agora conta.
+- O botão **Modo leitura** desalinhava as Páginas do diário (a página ficava numa coluna estreita); voltou ao normal.
+- Hábitos do dia: a caixinha fica alinhada com o nome.
+
 ## 0.19 (23/12/2026)
 
 - **Estudos** (parte nova): matérias com assuntos, relógio de **blocos curtos** (15, 25 ou 45 min), horas na semana

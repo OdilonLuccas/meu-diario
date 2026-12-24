@@ -39,6 +39,14 @@ export function lerTexto(nome, bruto) {
     onde: ondeFica({ onde: pega("onde"), title: titulo }, texto),
     privado: [pega("privado"), pega("rascunho")].includes("true"),
     trancado: pega("trancado") === "true",
+    dicaSenha: (() => {
+      const d = pega("dicaSenha") || "";
+      try {
+        return d.startsWith('"') ? JSON.parse(d) : d;
+      } catch {
+        return "";
+      }
+    })(),
     texto,
   };
 }
@@ -143,6 +151,7 @@ async function salvarTexto(id, item) {
     `onde: ${item.onde}`,
     item.privado && "privado: true",
     item.trancado && "trancado: true",
+    item.trancado && item.dicaSenha && `dicaSenha: ${JSON.stringify(item.dicaSenha)}`,
   ].filter(Boolean);
   await gravar(path.join(POSTS, nome), `---\n${topo.join("\n")}\n---\n\n${item.texto}\n`);
   return nome;
@@ -165,6 +174,7 @@ export async function salvar(tipo, form) {
         throw erro(400, "Não consegui trancar o texto. Tente salvar de novo.");
       item.texto = JSON.stringify({ v: 1, sal: c.sal, iv: c.iv, dados: c.dados });
       item.trancado = true;
+      item.dicaSenha = (form.get("dicaSenha") || "").replace(/\s+/g, " ").trim().slice(0, 80);
     }
     return salvarTexto(id, item);
   }

@@ -2,13 +2,13 @@
 import { estilo } from "/painel/aparencia.js";
 const f = document.getElementById("aparencia"),
   alvo = document.getElementById("cores");
-f.cor.addEventListener("input", () => {
-  f.usarCor.checked = true;
-});
+// na tela curta de boas-vindas não há a cor própria: só as paletas
+const usarCor = (v) => f.usarCor && (f.usarCor.checked = v);
+f.cor?.addEventListener("input", () => usarCor(true));
 let modoAntes = null; // paleta clara liga o modo claro; voltar a uma viva devolve o modo anterior
 for (const r of f.tema)
   r.addEventListener("input", () => {
-    f.usarCor.checked = false;
+    usarCor(false);
     const quer = "claro" in r.dataset ? "claro" : "escuro" in r.dataset ? "escuro" : "";
     if (quer) {
       modoAntes ??= f.modo.value;
@@ -32,7 +32,7 @@ const mostra = () => {
   for (const e of f.querySelectorAll("[data-so-modo]")) e.hidden = d.modo !== e.dataset.soModo;
   for (const e of f.querySelectorAll("[data-so-topo]")) e.hidden = d.topo !== e.dataset.soTopo;
 };
-for (const k of ["cor2", "cor3"]) f[k].addEventListener("input", () => (f.usarCor.checked = true));
+for (const k of ["cor2", "cor3"]) f[k]?.addEventListener("input", () => usarCor(true));
 // a foto do topo: diminuída aqui mesmo (até 1600 px), antes de ir para o diário
 f.querySelector("#arquivo-topo")?.addEventListener("change", async (e) => {
   const arq = e.target.files[0];

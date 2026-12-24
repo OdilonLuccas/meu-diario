@@ -29,6 +29,8 @@ fotos/            fotos usadas nos textos
 pessoas/          o diário das outras pessoas; só neste computador
 lixeira/          o que foi apagado (só neste computador)
 app/              o aplicativo: ícones, ficha de instalação, aviso de "sem ligação" e o instalador do Linux
+app/assinar.mjs   assina um instalador para a atualização pelo GitHub (chave só no computador de quem lança)
+novidades/        os destaques de cada versão (novidades.json) e as imagens e animações (midia/<versão>/)
 app/windows/      o instalador do Windows: instalador.nsi; montar-pacote.sh cria dist/MeuDiario-Instalador.exe
 app/android/      o aplicativo do celular: janela (Principal.java), serviço que liga o diário (Servico.java),
                   lembrete diário e das metas (Lembrete.java), entrega da versão nova ao instalador (Arquivos.java)
@@ -48,6 +50,9 @@ config/
   estudos.js      Estudos: horas, questões, revisões (1, 7 e 30 dias) e a contagem até a prova
   ano.js          Meu ano: um quadradinho por dia, por palavras e por sentimento
   habitos.js      Hábitos do dia: feito hoje, dias seguidos e a semana
+  configurar.js   os cartões de primeira vez de cada parte (as perguntas; respostas em site.configurado)
+  novidades.js    as Novidades de cada versão (novidades/novidades.json) e o HTML delas
+  atualizar.js    de onde vêm as versões pelo GitHub e a chave pública que confere a assinatura
   diario.js       separa páginas, rascunhos e frases do dia
   redes.js        sites que abrem dentro do blog, na página Web
   ouvir.js        Apple Music, Spotify e YouTube Music
@@ -93,6 +98,9 @@ painel/
   tela-aparencia.js
   tela-personalizar.js Personalizar: o diário e cada parte (as opções e o estilo estão em config/personalizar.js)
   web.js          título e imagem de um link
+  github-versoes.js  versão nova pelo GitHub: procura, baixa, confere a assinatura e traz as Novidades dela
+  novidades.js    a janela de Novidades depois de atualizar (uma vez por perfil)
+  configurar.js   guarda as respostas dos cartões de primeira vez e a tela curta de boas-vindas
   importar-jogos.js  Fliperama: acha os jogos da pasta Jogos e das listas do RetroArch
   importar-livros.js Biblioteca: lê o CSV do Goodreads ou de uma planilha
   pendente.js     guarda o texto que ainda não foi salvo

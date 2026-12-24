@@ -1,7 +1,11 @@
 // Estudos: o relógio de blocos curtos. Continua contando se a página for recarregada (guarda no aparelho).
-const caixa = document.getElementById("relogio"),
-  form = document.getElementById("sessao");
-if (caixa && form) {
+// O destaque do topo é refeito pelo js/vistas.js (evento "cena"): aí os botões são novos e o relógio liga de novo.
+let tique = null;
+function ligar() {
+  const caixa = document.getElementById("relogio"),
+    form = document.getElementById("sessao");
+  if (!caixa || !form) return;
+  clearInterval(tique);
   const CHAVE = "estudos-relogio",
     $ = (id) => document.getElementById(id),
     tempo = $("tempo"),
@@ -10,8 +14,7 @@ if (caixa && form) {
     terminei = $("terminei"),
     blocos = [...caixa.querySelectorAll("[data-bloco]")];
   // {bloco: minutos, fim: hora do fim (ms) se contando, resta: ms se pausado, materia}
-  let e = JSON.parse(localStorage.getItem(CHAVE) || "null") || { bloco: 25 },
-    tique = null;
+  let e = JSON.parse(localStorage.getItem(CHAVE) || "null") || { bloco: 25 };
   const guarda = () => localStorage.setItem(CHAVE, JSON.stringify(e));
   const resta = () => (e.fim ? Math.max(0, e.fim - Date.now()) : (e.resta ?? e.bloco * 60000));
   const mmss = (ms) => {
@@ -67,7 +70,8 @@ if (caixa && form) {
     tique = e.fim ? setInterval(mostra, 500) : null;
     mostra();
   }
-  if (e.materia && form.id.querySelector(`option[value="${CSS.escape(e.materia)}"]`)) form.id.value = e.materia;
+  if (e.materia && form.elements.id.querySelector(`option[value="${CSS.escape(e.materia)}"]`))
+    form.elements.id.value = e.materia;
   for (const b of blocos)
     b.addEventListener("click", () => {
       e = { bloco: +b.dataset.bloco };
@@ -77,7 +81,7 @@ if (caixa && form) {
   comecar.addEventListener("click", () => {
     e.fim = Date.now() + resta();
     delete e.resta;
-    e.materia = form.id.value;
+    e.materia = form.elements.id.value;
     guarda();
     roda();
   });
@@ -96,3 +100,5 @@ if (caixa && form) {
   form.addEventListener("submit", () => localStorage.removeItem(CHAVE));
   roda();
 }
+ligar();
+document.getElementById("destaque")?.addEventListener("cena", ligar);

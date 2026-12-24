@@ -1,6 +1,7 @@
 // Modo leitura: só o texto, letra maior e fundo de papel. Fica lembrado neste aparelho.
 const raiz = document.documentElement,
-  texto = document.querySelector("main article, main .caderno, main .folha");
+  // nas Páginas do diário, o botão fica na página aberta (o caderno é uma grade: fora dela, empurrava tudo)
+  texto = document.querySelector("main .caderno .aberto") || document.querySelector("main article, main .folha");
 if (texto) {
   const b = document.createElement("button");
   b.type = "button";

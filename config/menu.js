@@ -52,6 +52,7 @@ export const GRUPOS_AJUSTES = [
         "Procurar versões novas, sozinho ou quando você mandar, e qual versão usar.",
         true,
       ],
+      ["novidades", "Novidades", "O que mudou em cada versão, com imagens e animações."],
       ["manual", "Manual", "Como usar cada parte do diário, com imagens."],
     ],
   ],
@@ -103,6 +104,11 @@ export function menu(site, atual, edicao, base = "") {
         ? `<a class="botao" href="${PAINEL}/${aqui.somar[0][0]}">${aqui.somar[0][1]}</a>`
         : `<details class="somar"><summary class="botao">Adicionar</summary><div class="caixinha">${aqui.somar.map(([u, n]) => `<a href="${PAINEL}/${u}">${n}</a>`).join("")}</div></details>`;
   const visiveis = ITENS.filter((i) => ligada(site, i) || i === aqui);
+  // no celular o menu fica embaixo, com 4 partes e o "Mais" (css: .mais-item); o "Mais" abre as outras
+  const mais =
+    visiveis.length > 5
+      ? `<div class="item mais-item"><button type="button" class="mais-partes" aria-expanded="false" onclick="const a=this.closest('.barra').classList.toggle('mais-aberto');this.setAttribute('aria-expanded',a);this.lastChild.textContent=a?'Fechar':'Mais'">${ic('<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>')}<span>Mais</span></button></div>`
+      : "";
   // com muitas partes ligadas, o menu fica só com os ícones nas telas médias (o nome aparece ao parar o mouse)
   return `<header class="barra${visiveis.length > 6 ? " muitos" : ""}"><div class="largura"><a class="nomeblog" href="${base}/">${esc(site.titulo)}</a>
 <nav aria-label="Principal">${visiveis
@@ -110,7 +116,7 @@ export function menu(site, atual, edicao, base = "") {
       (i) =>
         `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""} title="${nomeDe(i)}">${ic(`<path d="${i.d}"/>`)}<span>${nomeDe(i)}</span></a><div class="caixinha">${links(i).join("")}</div></div>`,
     )
-    .join("")}</nav>
+    .join("")}${mais}</nav>
 ${
   edicao
     ? `<div class="ferramentaria"><a href="${PAINEL}/procurar">${ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')}<span>Buscar</span></a><details class="somar"><summary>${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}<span>Ajustes</span></summary><div class="caixinha ajustes">${gruposAjustes()

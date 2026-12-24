@@ -69,11 +69,26 @@ if (window.self === window.top && location.pathname !== "/painel/atualizar")
   fetch("/painel/avisos", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : {}))
     .then((a) => {
-      if (a.atualizacao && /^[\d.]+W?$/.test(a.atualizacao))
+      const at = a.atualizacao,
+        rot = at && /^[\d.]+[WA]?$/.test(at.rotulo) && /^[\d.]+$/.test(at.versao) && at.rotulo;
+      // depois de atualizar: o que mudou, numa janela, uma vez
+      if (
+        Array.isArray(a.novidades) &&
+        a.novidades.length &&
+        !/^\/(blog\/novidades|painel\/comecar)/.test(location.pathname)
+      )
+        import("./novidades.js").then((m) => m.depoisDeAtualizar(a.novidades));
+      else if (rot) {
+        const ver = at.novidades ? '<button type="button" class="leve ver-novidades">Ver o que mudou</button>' : "";
         temAviso = aviso(
-          `<form method="post" action="/painel/atualizar"><span>A versão ${a.atualizacao} do Meu Diário está pronta.</span> <button class="atualizar">Atualizar agora</button></form>`,
+          /A$/.test(rot)
+            ? `<div class="aviso-versao"><span>${at.pronta ? "A versão " + rot + " do Meu Diário está pronta." : "Saiu a versão " + rot + " do Meu Diário."}</span><span class="acoes-aviso">${ver}<a class="botao atualizar" href="/painel/versoes">Atualizar</a></span></div>`
+            : `<form method="post" action="/painel/atualizar" class="aviso-versao"><span>A versão ${rot} do Meu Diário está pronta.</span><span class="acoes-aviso">${ver}<button class="atualizar">Atualizar agora</button></span></form>`,
         );
-      else if (
+        document
+          .querySelector(".aviso-canto .ver-novidades")
+          ?.addEventListener("click", () => import("./novidades.js").then((m) => m.daProxima(at.versao, rot)));
+      } else if (
         a.relatorio &&
         /^\d{4}-\d{2}$/.test(a.relatorio) &&
         localStorage.getItem("relatorio-visto") !== a.relatorio &&

@@ -5,6 +5,12 @@ for (const caixa of document.querySelectorAll(".trancado[data-cifra]")) {
   f.className = "abrir-trancado";
   f.innerHTML =
     '<p>🔒 Este texto está trancado.</p><label>Senha extra<input type="password" autocomplete="off" required></label><button>Abrir</button><span role="status"></span>';
+  if (caixa.dataset.dica) {
+    const d = document.createElement("p");
+    d.className = "dica-senha";
+    d.textContent = "Dica: " + caixa.dataset.dica;
+    f.querySelector("p").after(d);
+  }
   caixa.replaceChildren(f);
   f.addEventListener("submit", async (e) => {
     e.preventDefault();

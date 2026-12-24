@@ -315,7 +315,7 @@
 }
 .player {
   position: fixed;
-  inset: auto 0 0;
+  inset: auto 0 var(--baixo, 0px); /* no celular, acima do menu de baixo */
   z-index: 30;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto;

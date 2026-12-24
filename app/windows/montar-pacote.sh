@@ -71,4 +71,7 @@ makensis -V2 -INPUTCHARSET UTF8 \
 # a versão e a impressão digital: a sincronia leva o instalador aos outros computadores (atualização)
 printf '{"versao":"%s","rotulo":"%s","sha256":"%s"}\n' "$versao" "$rotulo" "$(sha256sum "$saida" | cut -d" " -f1)" >dist/MeuDiario-Instalador.json
 rm -f dist/MeuDiario-Windows.zip
+# a cópia com o número (a que vai para a página da versão no GitHub) e a assinatura, para o aplicativo baixar sozinho
+cp "$saida" "dist/MeuDiario-$rotulo-Instalador.exe"
+node app/assinar.mjs "dist/MeuDiario-$rotulo-Instalador.exe" "$versao" win32
 echo "Pronto: dist/MeuDiario-Instalador.exe ($(du -h "$saida" | cut -f1))"

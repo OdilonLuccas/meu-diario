@@ -36,6 +36,10 @@ import { paginaExportar } from "./tela-exportar.js";
 import { paginaCodigo, paginaPacote } from "./tela-pacote.js";
 import * as pacote from "./pacote.js";
 import * as atualizacoes from "./atualizacoes.js";
+import * as github from "./github-versoes.js";
+import * as novidades from "./novidades.js";
+import { configurar, salvarComeco } from "./configurar.js";
+import { htmlNovidade } from "../config/novidades.js";
 import { randomUUID } from "node:crypto";
 import { mesPassado, paginaRelatorio, temRelatorio } from "./relatorio.js";
 import { imagemDoManual, paginaManual } from "./tela-manual.js";
@@ -144,19 +148,45 @@ const series = () =>
     .catch((e) => console.error("Séries:", e.message))
     .finally(() => setTimeout(series, 6 * 3600_000).unref());
 primeira.then(() => setTimeout(series, 60_000).unref());
+// versão nova pelo GitHub (Windows e celular): dois minutos depois de ligar e a cada 12 horas. No modo "Só quando eu
+// mandar" ou com a versão fixada, só quando a pessoa pede. Uma versão que chegou pela nuvem também ganha as Novidades.
+const versaoNova = async () => {
+  try {
+    const p = await atualizacoes.preferencias();
+    if (p.modo !== "manual" && !p.fixa) await github.procurar();
+    const pronta = await atualizacoes.novaParaOferecer();
+    if (pronta) await github.guardarNovidades(pronta.versao);
+  } catch (e) {
+    console.error("Versão nova:", e.message);
+  } finally {
+    setTimeout(versaoNova, 12 * 3600_000).unref();
+  }
+};
+if (DONO && (process.platform === "win32" || ANDROID)) primeira.then(() => setTimeout(versaoNova, 120_000).unref());
 let desatualizada = false; // há tempo ouvido que a Retrospectiva ainda não mostra
 
 // Os avisos que aparecem no canto do diário (js/dicas.js): só o que precisa da atenção da pessoa.
 async function avisos(noCelular) {
   // nos primeiros 7 dias do mês: o relatório do mês que passou (a página some com o aviso depois de vista)
   const relatorio = +agora().slice(8, 10) <= 7 && (await temRelatorio(mesPassado())) ? mesPassado() : undefined;
-  if (!DONO || noCelular) return { relatorio };
+  const vistas = await novidades.paraMostrar(); // depois de atualizar: as Novidades da versão nova, uma vez
+  if (!DONO || noCelular) return { relatorio, novidades: vistas };
   const s = await sincronia.config(),
-    a = (await atualizacoes.preferencias()).modo === "perguntar" && (await atualizacoes.novaParaOferecer());
+    perguntar = (await atualizacoes.preferencias()).modo === "perguntar",
+    pronta = perguntar && (await atualizacoes.novaParaOferecer()),
+    // no celular, a versão achada no GitHub ainda não baixada também é avisada (baixa quando a pessoa toca)
+    achada = perguntar && !pronta && ANDROID && (await github.situacao()).encontrada;
+  const a = pronta || achada;
   return {
     sincronia: s.ligada && s.ultima && !s.ultima.ok,
-    atualizacao: a && sincronia.rotulo(a.versao),
+    atualizacao: a && {
+      rotulo: sincronia.rotulo(a.versao),
+      versao: a.versao,
+      pronta: !!pronta,
+      novidades: !!(await github.novidadesDaProxima(a.versao)),
+    },
     relatorio,
+    novidades: vistas,
   };
 }
 
@@ -233,6 +263,15 @@ async function outrosPedidos(caminho, req) {
       });
       return `/blog/fliperama/?ok=salvo&trouxe=${n}`;
     }
+    case "/painel/configurar": {
+      const f = await form();
+      const volta = await naFila(async () => {
+        const v = await configurar(f);
+        await montar();
+        return v;
+      });
+      return volta;
+    }
     case "/painel/habitos": {
       const f = await form();
       await naFila(async () => {
@@ -307,10 +346,23 @@ async function outrosPedidos(caminho, req) {
       await lerCorpo(req);
       await atualizacoes.soltar();
       return "/painel/versoes?ok=solta";
-    case "/painel/versoes/procurar":
+    case "/painel/versoes/procurar": {
       await lerCorpo(req);
       await sincroniza();
-      return "/painel/versoes?ok=procurada";
+      if (!DONO) return "/painel/versoes?ok=procurada";
+      const achou = await github.procurar().catch((e) => ({ erro: e.message }));
+      return `/painel/versoes?ok=${achou?.erro ? "semresposta" : "procurada"}`;
+    }
+    case "/painel/versoes/baixar": {
+      await lerCorpo(req);
+      if (!DONO) throw erro(403, "Só o perfil principal atualiza o programa.");
+      github.baixar().catch((e) => console.error("Versão nova:", e.message)); // segue sozinho; a página mostra quanto falta
+      return "/painel/versoes?ok=baixando";
+    }
+    case "/painel/novidades/vista":
+      await lerCorpo(req);
+      await novidades.marcarVista();
+      return "/painel/novidades/vista";
     case "/painel/pacote/importar": {
       const f = await lerCorpo(req, 210e6);
       limitar("importar", 10); // cada tentativa testa nome, senha e código
@@ -449,7 +501,9 @@ const responde = async (req, res) => {
         const r = await (fala
           ? naPagina(tipo, form, acao)
           : cara
-            ? salvarAparencia(form)
+            ? tipo === "comecar"
+              ? salvarComeco(form)
+              : salvarAparencia(form)
             : acao
               ? apagar(tipo, form.get("id"))
               : salvar(tipo, form));
@@ -471,6 +525,20 @@ const responde = async (req, res) => {
     if (url.pathname === "/") return vai("/blog/");
     if (url.pathname === "/painel/sincronia/espera") return json(nuvens.espera());
     if (url.pathname === "/painel/avisos") return json(await avisos(noCelular));
+    if (url.pathname === "/painel/novidades/vista") return json({ ok: true });
+    if (url.pathname === "/painel/novidades") return vai("/blog/novidades/");
+    if (url.pathname === "/painel/novidades/proxima.json") {
+      const v = url.searchParams.get("versao") || "";
+      const n = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v) && (await github.novidadesDaProxima(v));
+      return json(n ? { html: htmlNovidade(n, n.base) } : null);
+    }
+    {
+      const m = /^\/painel\/novidades\/proxima\/([\d.]+)\/[\d.]+\/([\w.-]+)$/.exec(url.pathname),
+        f = m && github.midiaDaProxima(m[1], m[2]),
+        b = f && (await fs.readFile(f.arquivo).catch(() => null));
+      if (m && !b) throw erro(404, "Imagem não encontrada.");
+      if (b) return res.writeHead(200, { "Content-Type": f.tipo, "Cache-Control": "max-age=86400" }).end(b);
+    }
     if (area === "painel") {
       if (!tipo) return vai("/painel/diario");
       if (url.pathname === "/painel/pacote/baixar") {

@@ -9,9 +9,10 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { enderecoAtual, NOME, NOME_FACIL, PORTA } from "../config/endereco.js";
+import { marcarVistaEm } from "./novidades.js";
 import { arquivoDoApp, entregaApp } from "./app.js";
 import { hostDoCelular, PORTA_CELULAR } from "./celular.js";
-import { doAparelho, erro, lerCorpo } from "./comum.js";
+import { CODIGO, doAparelho, erro, lerCorpo } from "./comum.js";
 import * as email from "./email.js";
 import * as nuvens from "./nuvens.js";
 import { prepararPasta } from "./pastas.js";
@@ -172,7 +173,9 @@ async function portaria(req, res, url, noCelular) {
       const primeiro = !(await pessoas.todos()).length;
       if (!post) return html(200, telaCriar({ primeiro, convite: url.searchParams.get("convite") }));
       try {
-        return await entra(await pessoas.criar(form, noCelular), "/painel/comecar"); // perfil novo: Primeiros passos
+        const p = await pessoas.criar(form, noCelular);
+        await marcarVistaEm(p.dono ? CODIGO : path.join(CODIGO, "pessoas", p.id)).catch(() => {});
+        return await entra(p, "/painel/comecar"); // perfil novo: Primeiros passos
       } catch (e) {
         if (!e.codigo) throw e;
         return html(e.codigo, telaCriar({ primeiro, aviso: e.message, nome: pega("nome"), convite: pega("convite") }));

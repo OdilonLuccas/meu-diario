@@ -427,6 +427,9 @@ f.addEventListener("submit", (e) => {
         s2 = document.getElementById("senha-extra2").value;
       if (s1.length < 4) return void (diz.textContent = "A senha extra precisa de pelo menos 4 letras ou números.");
       if (s1 !== s2) return void (diz.textContent = "As duas senhas não são iguais.");
+      const dica = (document.getElementById("dica-senha")?.value || "").toLowerCase();
+      if (dica && dica.includes(s1.toLowerCase()))
+        return void (diz.textContent = "A dica não pode ter a própria senha: ela fica à vista.");
       guarda();
       if (!f.elements.texto.value.trim()) return void (diz.textContent = "Escreva algo antes de salvar.");
       enviando = true;
