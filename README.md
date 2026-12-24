@@ -58,24 +58,26 @@ mensalidade.
 
 - **Biblioteca:** o que quero ler, estou lendo e já li, com notas, página em que parou, frases marcadas e uma estante
   com as lombadas, num móvel com luz e enfeites. Cada parte tem estantes feitas só para ela (sebo, cinema de rua, loja
-  de discos, quarto gamer, cozinha da vó...), além de nove estilos para qualquer parte. Traz a lista do Goodreads ou de uma planilha.
+  de discos, quarto gamer, cozinha da vó...), além de nove estilos para qualquer parte. Arraste um item de uma
+  prateleira para outra para mudar a situação. Traz a lista do Goodreads ou de uma planilha.
 - **Locadora:** filmes e séries, com temporada e episódio, onde assistir, com quem ver e aviso de episódio novo, e
   prateleiras com caixinhas de DVD.
 - **Discoteca:** músicas, álbuns, artistas e podcasts, com trechos para ouvir. Nos podcasts, episódios completos,
-  velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes. Uma estante de discos mostra
-  os álbuns de frente, com o que você está ouvindo num toca-discos (ou num aparelho de CD).
+  velocidade e marca do que já ouviu. O som continua enquanto você usa as outras partes. Uma estante de discos mostra os
+  álbuns de frente, com o que você está ouvindo num toca-discos (ou num aparelho de CD).
 - **Fliperama e Receitas:** jogos (traz da pasta de jogos e do RetroArch) e receitas com ingredientes e preparo. Cada um
   com a sua estante: jogos em caixas com um console, receitas em fichas numa parede de azulejo.
 - **Web:** links para ver depois. YouTube, Instagram, Reddit, TikTok, X, Vimeo e Spotify abrem ali mesmo. Dá para
-  filtrar pela fonte.
+  filtrar pela fonte, e ver tudo num mural de recortes colados na parede.
 
 ### Estudos e metas
 
-- **Estudos:** matérias e provas, blocos de 15, 25 ou 45 minutos, revisões em 1, 7 e 30 dias e contagem até a prova,
-  que vai para a agenda do Google. Cartões de pergunta e resposta que voltam no tempo certo, e a sua rotina (dias da
-  semana, uma escala que se repete, férias) decide os dias de estudo.
+- **Estudos:** matérias e provas, blocos de 15, 25 ou 45 minutos, revisões em 1, 7 e 30 dias e contagem até a prova, que
+  vai para a agenda do Google. Cartões de pergunta e resposta que voltam no tempo certo, e a sua rotina (dias da semana,
+  uma escala que se repete, férias) decide os dias de estudo. Uma mesa de estudo mostra tudo de uma vez: os cadernos das
+  matérias, a folhinha da prova e as revisões de hoje.
 - **Metas do seu jeito:** só anotações, contador, lista de etapas ou contadas sozinhas (livros lidos, textos
-  escritos...), com progresso, ritmo e ideias prontas.
+  escritos...), com progresso, ritmo, ideias prontas e um quadro de cortiça com cada meta num bilhete.
 - **Longe das redes sociais (opcional):** anote o tempo do dia e veja quanto tempo ganhou de volta.
 - **Lembretes, avisos e dicas:** lembretes no Linux e no Android (escrever, revisões e provas, metas, resumo da semana)
   e um interruptor para cada aviso e dica.
@@ -84,7 +86,8 @@ mensalidade.
 
 - **Aplicativo:** abre numa janela própria no Linux e no Windows (instalador .exe). No **Android**, um aplicativo (.apk)
   guarda o diário no próprio celular, funciona sem internet, tem o menu embaixo, se atualiza sozinho no Wi-Fi, aparece
-  no Compartilhar do Android (links, textos e fotos) e pode pedir a digital para abrir.
+  no Compartilhar do Android (links, textos e fotos), pode pedir a digital para abrir e tem um widget “Como foi hoje?”
+  que mostra os dias seguidos de escrita.
 - **Cabe em qualquer tela:** celular pequeno, letra grande ou zoom no computador, sem nada cortado.
 - **Sincronização (opcional):** o diário igual em vários computadores e no celular pelo OneDrive, Google Drive ou
   Dropbox, trancado com a sua senha (AES-256).
@@ -100,10 +103,11 @@ mensalidade.
 - **Busca, lixeira e cópia de todo dia:** achar, restaurar e voltar o diário para como estava num dos últimos 7 dias.
 - **Levar o diário:** exportar e importar num arquivo trancado com nome, senha e um código de segurança.
 - **Exportar para PDF** um período de textos, e escolher a versão no Windows.
-- **Ajustes simples:** os mais usados em destaque e uma busca que leva direto ao ajuste. Em **Cores e letras**: paletas
-  (ou a sua, com 3 cores), letras, tamanhos, claro e escuro (ou pelo horário), foto no topo, enfeites em datas especiais.
-  Em **Cada parte do diário**: papel e letra dos textos, ideias para escrever, sentimentos próprios, modo foco; e, em
-  cada parte, nomes, ordem, tamanho das capas e o estilo da estante, com a prévia mostrando os seus itens.
+- **Ajustes simples:** os mais usados em destaque, uma busca que leva direto ao ajuste (Ctrl + ,) e “Desfazer” logo
+  depois de salvar. Em **Cores e letras**: paletas (ou a sua, com 3 cores), letras, tamanhos, claro e escuro (ou pelo
+  horário), foto no topo, enfeites em datas especiais. Em **Cada parte do diário**: o que aparece no começo do diário e
+  em que ordem, papel e letra dos textos, ideias para escrever, sentimentos próprios, modo foco; e, em cada parte,
+  nomes, ordem, tamanho das capas e o estilo da estante, com a prévia mostrando os seus itens.
 
 ## Instalar
 
@@ -113,8 +117,8 @@ mensalidade.
 curl -fsSL https://raw.githubusercontent.com/OdilonLuccas/meu-diario/main/instalar.sh | bash
 ```
 
-Ele baixa o diário para a pasta `MeuDiario`, instala o Node.js só para o seu usuário se faltar, põe o ícone no menu,
-faz o diário ligar com o computador e abre. Para atualizar, rode o mesmo comando: as anotações continuam como estão.
+Ele baixa o diário para a pasta `MeuDiario`, instala o Node.js só para o seu usuário se faltar, põe o ícone no menu, faz
+o diário ligar com o computador e abre. Para atualizar, rode o mesmo comando: as anotações continuam como estão.
 
 **Windows** e **Android:** veja abaixo, com os arquivos da página [Releases](../../releases).
 
@@ -133,28 +137,29 @@ exemplos e podem ser apagados.
 No Linux, `./abrir.sh --app` abre como aplicativo, `./app/instalar-linux.sh` põe o ícone no menu e
 `./sempre-ligado.sh ligar` faz o diário ligar com o computador. Testado no Debian 13, no Chrome e no Firefox.
 
-**Windows:** baixe o instalador `MeuDiario-<versão>W-Instalador.exe` na página [Releases](../../releases). Não precisa de
-administrador nem de Node. Ele é a versão de teste (o "W" no fim). Como o instalador não tem assinatura paga, o Windows
-pode avisar: clique em **Mais informações** e **Executar assim mesmo**. Para criar o instalador você mesmo, no Linux:
-`./app/windows/montar-pacote.sh` (precisa do NSIS).
+**Windows:** baixe o instalador `MeuDiario-<versão>W-Instalador.exe` na página [Releases](../../releases). Não precisa
+de administrador nem de Node. Ele é a versão de teste (o "W" no fim). Como o instalador não tem assinatura paga, o
+Windows pode avisar: clique em **Mais informações** e **Executar assim mesmo**. Para criar o instalador você mesmo, no
+Linux: `./app/windows/montar-pacote.sh` (precisa do NSIS).
 
 **Android:** baixe `MeuDiario-<versão>A.apk` na página [Releases](../../releases) pelo celular e toque nele. Permita
-instalar apps dessa fonte e, se o Play Protect avisar, toque em **Mais detalhes** e **Instalar mesmo assim** (o aplicativo
-não está na Play Store). Para trazer o diário de um computador, ligue a sincronização lá e, no celular, toque em **Trazer
-pela nuvem**. Para criar o .apk você mesmo, no Linux: `./app/android/montar-apk.sh` (veja
+instalar apps dessa fonte e, se o Play Protect avisar, toque em **Mais detalhes** e **Instalar mesmo assim** (o
+aplicativo não está na Play Store). Para trazer o diário de um computador, ligue a sincronização lá e, no celular, toque
+em **Trazer pela nuvem**. Para criar o .apk você mesmo, no Linux: `./app/android/montar-apk.sh` (veja
 [Como modificar](docs/2-como-modificar.md)).
 
 ## Versões
 
 A versão principal tem o número puro (0.23); o instalador do Windows leva um W (0.23W) e o aplicativo do celular um A
-(0.23A). O que mudou em cada uma está no
-[Histórico de versões](CHANGELOG.md).
+(0.23A). O que mudou em cada uma está no [Histórico de versões](CHANGELOG.md).
 
 ## Privacidade
 
-As anotações ficam só no seu computador (ou no celular, no aplicativo Android), e o programa só responde nele, a não ser que você ligue o acesso pelo celular,
-a sincronização ou a cópia no GitHub. O que vai para a nuvem e os arquivos exportados vão trancados (AES-256). Fora isso, a internet é usada apenas para procurar capas e informações, baixar
-capas, mostrar os links da Web e tocar trechos e podcasts. As fontes são Apple, Open Library, Deezer, Wikipédia e TVmaze. Se guardar a sua cópia no GitHub, use um repositório **privado**.
+As anotações ficam só no seu computador (ou no celular, no aplicativo Android), e o programa só responde nele, a não ser
+que você ligue o acesso pelo celular, a sincronização ou a cópia no GitHub. O que vai para a nuvem e os arquivos
+exportados vão trancados (AES-256). Fora isso, a internet é usada apenas para procurar capas e informações, baixar
+capas, mostrar os links da Web e tocar trechos e podcasts. As fontes são Apple, Open Library, Deezer, Wikipédia e
+TVmaze. Se guardar a sua cópia no GitHub, use um repositório **privado**.
 
 ## Manuais
 
