@@ -16,6 +16,12 @@ estudos, metas e links para ver depois.
 **[⬇ Baixar a versão mais nova](../../releases/latest)** (Windows e Android) · [Instalar no Linux](#instalar) ·
 [Manual de uso](docs/1-manual-de-uso.md)
 
+<a href="https://github.com/OdilonLuccas/meu-diario/releases/latest/download/MeuDiario.apk"><img src="docs/baixar-aplicativo.svg" width="140" align="right" alt="QR code para baixar o aplicativo Android"></a>
+
+**No celular Android:** aponte a câmera para o QR code ao lado (ou
+[toque aqui](https://github.com/OdilonLuccas/meu-diario/releases/latest/download/MeuDiario.apk)) para baixar o
+aplicativo mais novo. Depois, abra o arquivo e toque em **Instalar**.
+
 ## Por que usar
 
 - **Privado de verdade:** as anotações ficam no aparelho. Se você ligar a sincronização, o que vai para a nuvem sai
