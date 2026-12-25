@@ -18,6 +18,8 @@ import { copiaDoDia, restaurarCopia } from "./copia-local.js";
 import {
   apagar,
   salvar,
+  juntados,
+  juntarRepetidos,
   salvarAparencia,
   salvarAudio,
   salvarFoto,
@@ -64,6 +66,7 @@ import {
   paginaLixeira,
   paginaProcurar,
   paginaSincronia,
+  paginaOpiniao,
 } from "./telas-extras.js";
 import { importarJogos, paginaImportarJogos } from "./importar-jogos.js";
 import { importarLivros, paginaImportarLivros } from "./importar-livros.js";
@@ -106,6 +109,7 @@ const TELAS = {
   pacote: paginaPacote,
   ajustes: paginaAjustes,
   versoes: paginaVersoes,
+  opiniao: paginaOpiniao,
 };
 const MIME = {
   ".js": "text/javascript; charset=utf-8",
@@ -579,6 +583,17 @@ const responde = async (req, res) => {
         const form = await lerCorpo(req, 6e6);
         return texto(200, await salvarFoto(form));
       }
+      // juntar os itens repetidos de uma parte (o aviso na página dela)
+      if (area === "painel" && Object.hasOwn(TIPOS, tipo) && acao === "juntar") {
+        await lerCorpo(req);
+        const n = await naFila(async () => {
+          const n = await juntarRepetidos(tipo);
+          await montar();
+          return n;
+        });
+        agenda(15_000);
+        return vai(`${TIPOS[tipo].ver}?ok=${n ? "juntados" : "salvo"}`);
+      }
       const destino = await outrosPedidos(url.pathname, req);
       if (destino) {
         agenda(15_000);
@@ -609,7 +624,7 @@ const responde = async (req, res) => {
             ? `/blog/posts/${encodeURIComponent(feito.replace(/\.md$/, ""))}/?ok=salvo`
             : tipo === "aparencia"
               ? `/painel/aparencia?ok=salvo${/^[a-z]{1,12}$/.test(form.get("aba") || "") ? "#" + form.get("aba") : ""}` // fica na mesma aba
-              : `${cara ? "/blog/" : TIPOS[tipo].ver}?ok=salvo${feito && !cara ? `#c${feito}` : ""}`,
+              : `${cara ? "/blog/" : TIPOS[tipo].ver}?ok=${juntados.delete(feito) ? "junto" : "salvo"}${feito && !cara ? `#c${feito}` : ""}`,
       );
     }
     if (url.pathname === "/") return vai("/blog/");

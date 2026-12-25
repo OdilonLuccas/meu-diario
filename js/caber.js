@@ -36,16 +36,6 @@ document.addEventListener(
   },
   true,
 );
-// os submenus do menu de cima, que abrem ao passar o mouse ou com o teclado
-for (const tipo of ["pointerenter", "focusin"])
-  document.addEventListener(
-    tipo,
-    (e) => {
-      const item = e.target.closest?.(".item");
-      if (item) requestAnimationFrame(() => caixinhas(item).forEach(caber));
-    },
-    true,
-  );
 addEventListener("resize", () =>
   document.querySelectorAll("details[open]").forEach((d) => caixinhas(d).forEach(caber)),
 );

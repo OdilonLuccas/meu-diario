@@ -21,6 +21,7 @@
   align-items: center;
   flex-wrap: nowrap;
   gap: 1.25rem;
+  max-width: 72rem;
 }
 
 /* --- linha 1 --- */

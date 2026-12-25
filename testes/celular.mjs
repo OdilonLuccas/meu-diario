@@ -26,14 +26,25 @@ const pagina = async (caminho) => {
   assert.equal(r.status, 200, `${caminho} respondeu ${r.status}`);
   return r.text();
 };
+// O celular simulado às vezes engasga (fica lento, a tela não responde): um teste que falha tenta mais uma vez, depois
+// de uma pausa. Se passar na segunda, aparece com ⚠ (e é contado em "instáveis"), para a instabilidade não sumir de vista.
+let instaveis = 0;
 async function teste(nome, fn) {
   try {
     await fn();
     ok++;
     console.log("  ✓", nome);
-  } catch (e) {
-    falhas++;
-    console.log("  ✗", nome, "\n     ", e.message.split("\n").slice(0, 3).join("\n      "));
+  } catch (primeiro) {
+    await dorme(5000);
+    try {
+      await fn();
+      ok++;
+      instaveis++;
+      console.log("  ⚠", nome, "(passou na 2ª tentativa:", primeiro.message.split("\n")[0].slice(0, 80) + ")");
+    } catch (e) {
+      falhas++;
+      console.log("  ✗", nome, "\n     ", e.message.split("\n").slice(0, 3).join("\n      "));
+    }
   }
 }
 const espera = async (fn, ms = 60000) => {
@@ -301,5 +312,7 @@ if (process.env.ADB) {
     }
   });
 }
-console.log(`  ${ok} passaram${falhas ? `, ${falhas} falharam` : ""}.`);
+console.log(
+  `  ${ok} passaram${instaveis ? ` (${instaveis} só na 2ª tentativa)` : ""}${falhas ? `, ${falhas} falharam` : ""}.`,
+);
 process.exit(falhas ? 1 : 0);

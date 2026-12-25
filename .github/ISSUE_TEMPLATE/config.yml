@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problema de segurança
+    url: https://github.com/OdilonLuccas/meu-diario/security/advisories/new
+    about: Avise em particular, não em público.
+  - name: Manual de uso
+    url: https://github.com/OdilonLuccas/meu-diario/blob/main/docs/1-manual-de-uso.md
+    about: Como usar cada parte do diário.

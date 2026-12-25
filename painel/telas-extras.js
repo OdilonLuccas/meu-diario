@@ -9,6 +9,7 @@ import { procurar } from "./procurar.js";
 import qrcode from "qrcode-generator";
 import * as sincronia from "./sincronia.js";
 import * as atualizacoes from "./atualizacoes.js";
+import { REPOSITORIO } from "../config/atualizar.js";
 import * as github from "./github-versoes.js";
 import { htmlNovidade } from "../config/novidades.js";
 import { botoesNuvem } from "./telas-entrada.js";
@@ -428,6 +429,30 @@ ${nova ? `<section class="ficha cartao novidades-proxima"><h2>A versão ${esc(si
       })
       .join("")}</ul>
 <p><small>Ficam guardadas a versão em uso e as 3 mais novas. Uma versão instalada pelo arquivo também entra na lista.</small></p></section>`,
+    "ajustes",
+  );
+}
+
+// Ajuda › Contar um problema ou dar uma ideia: leva ao GitHub (issues do repositório público), com o formulário em
+// português e a versão já preenchida. Nada sai do diário sozinho: a pessoa escreve e envia lá, se quiser.
+export async function paginaOpiniao() {
+  const v = sincronia.rotulo(await sincronia.versaoInstalada()),
+    onde = ANDROID ? "Android (celular)" : LINUX ? "Linux" : "Windows",
+    novo = (modelo) =>
+      `https://github.com/${REPOSITORIO}/issues/new?template=${modelo}&versao=${encodeURIComponent(`${v} · ${onde}`)}`;
+  return casca(
+    "Contar um problema ou dar uma ideia",
+    `<h1>Contar um problema ou dar uma ideia</h1>
+<p>O diário melhora com o que as pessoas contam. Escolha abaixo: abre uma página do GitHub com um formulário curto, em
+português, já com a sua versão (<b>${esc(v)}</b>, ${esc(onde)}).</p>
+<div class="opinioes">
+<a class="opiniao" href="${novo("problema.yml")}" target="_blank" rel="noopener"><b>Algo deu errado</b><span>Um defeito, uma tela estranha, algo que não fez o que devia.</span></a>
+<a class="opiniao" href="${novo("ideia.yml")}" target="_blank" rel="noopener"><b>Tenho uma ideia</b><span>Algo que faria o diário ficar melhor para você.</span></a>
+<a class="opiniao" href="https://github.com/${REPOSITORIO}/issues" target="_blank" rel="noopener"><b>Ver o que já foi contado</b><span>Talvez alguém já tenha falado disso.</span></a>
+</div>
+<p class="nota-opiniao">Para escrever lá é preciso uma conta no GitHub (é grátis). <b>Não cole textos do seu diário nem dados
+pessoais</b>: o que vai para lá é público. Problema de segurança? Não conte em público: veja o arquivo SECURITY.md do
+projeto, que explica como avisar em particular.</p>`,
     "ajustes",
   );
 }

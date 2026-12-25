@@ -143,12 +143,6 @@ a:hover {
     system-ui,
     sans-serif;
 }
-.barra .largura {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  max-width: 72rem;
-}
 .barra a {
   color: var(--suave);
   text-decoration: none;
@@ -163,32 +157,8 @@ a:hover {
 .barra svg {
   flex: none;
 }
-.barra .nomeblog {
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--tinta);
-  white-space: normal;
-  display: block;
-}
-.barra nav {
-  display: flex;
-  margin-inline: auto;
-  gap: 0.25rem;
-}
-.barra .item {
-  position: relative;
-}
-.barra .item > a {
-  height: 4rem;
-  padding: 0 0.85rem;
-  border-bottom: 3px solid transparent;
-  border-top: 3px solid transparent;
-}
 .barra a[aria-current] {
   color: var(--link);
-}
-.barra .item > a[aria-current] {
-  border-bottom-color: var(--link);
 }
 .capa {
   background: linear-gradient(100deg, var(--capa), var(--capa2));
@@ -698,37 +668,6 @@ p > .editar:first-child {
 #leitura {
   scroll-margin-top: 1rem;
 }
-@media (max-width: 62rem) {
-  .barra {
-    position: relative;
-  }
-  .barra .largura {
-    flex-wrap: wrap;
-    gap: 0 1rem;
-  }
-  /* o nome inteiro: se não couber ao lado de Buscar e Ajustes, eles descem para a linha de baixo */
-  .barra .nomeblog {
-    flex: 1 0 auto;
-    max-width: 100%;
-    padding-top: 0.9rem;
-  }
-  .barra .ferramentaria {
-    padding-top: 0.9rem;
-  }
-  .barra nav {
-    order: 3;
-    width: 100%;
-    margin: 0;
-    justify-content: space-between;
-  }
-  .barra .item > a {
-    height: auto;
-    padding: 0.8rem 0.5rem;
-  }
-  .sub {
-    top: 0;
-  }
-}
 @media (max-width: 48rem) {
   .editor {
     grid-template-columns: minmax(0, 1fr);
@@ -739,20 +678,6 @@ p > .editar:first-child {
   }
 }
 @media (max-width: 36rem) {
-  .barra {
-    font-size: 0.8rem;
-  }
-  .barra .item {
-    flex: 1;
-  }
-  .barra .item > a {
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.6rem 0.1rem 0.5rem;
-  }
-  .barra .ferramentaria {
-    font-size: 0.95rem;
-  }
   .itens li {
     flex-wrap: wrap;
   }
@@ -803,29 +728,9 @@ p > .editar:first-child {
   background: var(--fundo);
   color: var(--link);
 }
-.item .caixinha {
-  top: calc(100% - 2px);
-  left: 0;
-  visibility: hidden;
-  opacity: 0;
-  transition:
-    opacity 0.12s,
-    visibility 0.12s;
-}
-@media (min-width: 62.01rem) {
-  .item:hover .caixinha,
-  .item:focus-within .caixinha {
-    visibility: visible;
-    opacity: 1;
-  }
-  .item.fechado .caixinha {
-    visibility: hidden;
-    opacity: 0;
-  }
-}
 .sub {
   position: sticky;
-  top: calc(4rem + 1px);
+  top: 0; /* logo abaixo do menu: a altura certa vem de css/menu.css */
   z-index: 19;
   background: var(--papel);
   border-bottom: 1px solid var(--linha);
@@ -1134,11 +1039,6 @@ main section {
     font-size: 2.4rem;
   }
 }
-@media (max-width: 62rem) {
-  .item .caixinha {
-    display: none;
-  }
-}
 .momento {
   scrollbar-width: none;
 }
@@ -1170,30 +1070,13 @@ main section {
   bottom: 6rem;
 }
 
-/* Buscar e Ajustes, no canto do menu */
-.ferramentaria {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
+/* O botão Ajustes do menu (css/menu.css): o summary sem a setinha do navegador */
 .ferramentaria summary {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--suave);
-  cursor: pointer;
   list-style: none;
+  cursor: pointer;
 }
 .ferramentaria summary::-webkit-details-marker {
   display: none;
-}
-.ferramentaria summary:hover,
-.ferramentaria [open] summary {
-  color: var(--tinta);
-}
-.ferramentaria .caixinha {
-  right: 0;
-  top: calc(100% + 1rem);
 }
 
 /* Como foi hoje? */
@@ -1480,9 +1363,6 @@ main section {
 @media (max-width: 36rem) {
   .meses > li {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .ferramentaria {
-    gap: 1rem;
   }
 }
 
@@ -3677,36 +3557,6 @@ html.leitura .botoes-leitura {
   margin-bottom: 0.6rem;
 }
 
-/* Menu com muitas partes ligadas */
-.barra.muitos .item > a {
-  padding: 0 0.6rem;
-}
-@media (max-width: 90rem) and (min-width: 62.01rem) {
-  /* o nome embaixo do ícone, em letra menor: cabem todas as partes */
-  .barra.muitos .item > a {
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.2rem;
-    padding: 0 0.5rem;
-    font-size: 0.78rem;
-  }
-}
-@media (max-width: 62rem) {
-  .barra.muitos nav {
-    overflow-x: auto;
-    justify-content: flex-start;
-    scrollbar-width: none;
-  }
-  .barra.muitos .item {
-    flex: none;
-  }
-}
-@media (max-width: 36rem) {
-  .barra.muitos .item {
-    min-width: 4.4rem;
-  }
-}
-
 /* Textos trancados com senha extra */
 .trancado:not(.aberto),
 .abrir-edicao {
@@ -3950,8 +3800,7 @@ html.leitura .botoes-leitura {
   body {
     padding-bottom: var(--baixo);
   }
-  .barra nav,
-  .barra.muitos nav {
+  .barra nav {
     position: fixed;
     inset: auto 0 0;
     z-index: 40;
@@ -3966,13 +3815,11 @@ html.leitura .botoes-leitura {
     border-top: 1px solid var(--linha);
     box-shadow: 0 -6px 20px rgb(0 0 0 / 0.08);
   }
-  .barra .item,
-  .barra.muitos .item {
+  .barra .item {
     min-width: 0;
     flex: initial;
   }
   .barra nav .item > a,
-  .barra.muitos nav .item > a,
   .mais-partes {
     flex-direction: column;
     justify-content: center;
@@ -4027,9 +3874,6 @@ html.leitura .botoes-leitura {
   .barra nav:has(> .item:nth-child(n + 5):not(.mais-item) > a[aria-current]) .mais-partes {
     color: var(--link);
     border-top-color: var(--link);
-  }
-  .barra nav .caixinha {
-    display: none !important;
   }
   aside.dica {
     margin-bottom: var(--baixo);
@@ -4804,4 +4648,93 @@ div.aviso-desfazer {
 .blocos-inicio li:first-child [data-sobe],
 .blocos-inicio li:last-child [data-desce] {
   visibility: hidden;
+}
+
+/* Primeiros passos › "O que mais você quer guardar?": cada parte é um cartão que se liga e desliga */
+.comecar #partes .chaves {
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+.comecar #partes label.chave {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--papel);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.comecar #partes label.chave:has(input:checked) {
+  border-color: var(--link);
+  box-shadow: 0 0 0 1px var(--link);
+}
+.atalhos-partes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 0.9rem;
+}
+
+/* Ajuda › Contar um problema ou dar uma ideia */
+.opinioes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 0.9rem;
+  margin: 1.5rem 0;
+}
+.opiniao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--papel);
+  color: var(--tinta);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    translate 0.15s;
+}
+.opiniao:hover {
+  border-color: var(--link);
+  translate: 0 -2px;
+}
+.opiniao b {
+  font:
+    700 1.1rem/1.25 Bricolage,
+    system-ui,
+    sans-serif;
+  color: var(--link);
+}
+.opiniao span {
+  color: var(--suave);
+}
+.nota-opiniao {
+  max-width: 46rem;
+  color: var(--suave);
+}
+
+/* O aviso de itens repetidos numa parte (o mesmo filme guardado duas vezes), com o botão Juntar */
+.aviso-repetidos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 1rem 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid color-mix(in srgb, #d97706 45%, var(--linha));
+  border-radius: 12px;
+  background: color-mix(in srgb, #f59e0b 12%, var(--papel));
+  color: var(--tinta);
+}
+.aviso-repetidos p {
+  flex: 1 1 22rem;
+  margin: 0;
+}
+.aviso-repetidos form {
+  margin: 0;
 }

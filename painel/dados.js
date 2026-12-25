@@ -1,4 +1,5 @@
 // Lê, confere, grava e apaga as anotações (pastas _data, posts e capas).
+import { PARTES_COM_REPETIDOS, juntar, mesmoItem, repetidos } from "../config/repetidos.js";
 import { lerAudio } from "../config/midia.js";
 import { ondeFica } from "../config/diario.js";
 import { randomUUID } from "node:crypto";
@@ -159,6 +160,26 @@ async function salvarTexto(id, item) {
 }
 
 // Cria um item novo ou, se vier com id, muda o que já existe.
+// Os itens que, ao adicionar, foram juntados com um que já existia (o painel avisa "Já estava na lista")
+export const juntados = new Set();
+
+// Junta os repetidos que já estão numa parte (o aviso na página da parte leva aqui). Os que saem vão para a lixeira.
+export async function juntarRepetidos(tipo) {
+  if (!PARTES_COM_REPETIDOS.includes(tipo)) throw erro(404, "Página não encontrada.");
+  let itens = await lerItens(tipo),
+    n = 0;
+  const marca = agora().replace(/[: ]/g, "-");
+  for (const grupo of repetidos(tipo, itens)) {
+    const { item, saem } = juntar(tipo, grupo);
+    for (const o of grupo.filter((g) => saem.includes(g.id)))
+      await guardarNaLixeira(`${marca}-${tipo}-${o.id}-juntado.json`, o);
+    itens = itens.filter((i) => !saem.includes(i.id)).map((i) => (i.id === item.id ? item : i));
+    n += saem.length;
+  }
+  await gravarItens(tipo, itens);
+  return n;
+}
+
 export async function salvar(tipo, form) {
   const id = form.get("id"),
     item = conferir(tipo, form);
@@ -181,8 +202,19 @@ export async function salvar(tipo, form) {
   }
   if (tipo === "metas") conferirMeta(item);
 
-  const itens = await lerItens(tipo),
-    antigo = itens.find((i) => i.id === id);
+  const itens = await lerItens(tipo);
+  let antigo = itens.find((i) => i.id === id),
+    alvo = id;
+  // Adicionar algo que já está na lista (o mesmo filme de novo, agora em "Já vi"): junta com o que existe, em vez de
+  // repetir. O que veio preenchido agora vale; o resto (notas, comentários, capa) fica como estava.
+  const igual = !id && PARTES_COM_REPETIDOS.includes(tipo) && itens.find((i) => mesmoItem(tipo, item, i));
+  if (igual) {
+    for (const [k, v] of Object.entries(igual))
+      if (k !== "id" && (item[k] === undefined || item[k] === "" || item[k] === null)) item[k] = v;
+    antigo = igual;
+    alvo = igual.id;
+    juntados.add(igual.id);
+  }
   Object.assign(item, await escolherCapa(tipo, form, antigo));
   if (tipo === "web") await completarLink(item, antigo, CAPAS);
   if (tipo === "musicas") await completarMusica(item, form, antigo);
@@ -201,7 +233,7 @@ export async function salvar(tipo, form) {
   if (antigo?.capa && antigo.capa !== item.capa)
     await fs.rm(path.join(CAPAS, path.basename(antigo.capa)), { force: true });
 
-  const pronto = { id: id || randomUUID(), ...item };
+  const pronto = { id: alvo || randomUUID(), ...item };
   if (antigo) itens[itens.indexOf(antigo)] = pronto;
   else itens.push(pronto);
   await gravarItens(tipo, itens);

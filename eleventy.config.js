@@ -10,6 +10,7 @@ import { retrospectiva } from "./config/retrospectiva.js";
 import { linhaDoTempo, progresso, sugestoes } from "./config/metas.js";
 import { horas } from "./config/tempo-redes.js";
 import { BLOCOS, linkAgendaGoogle, resumoDosEstudos } from "./config/estudos.js";
+import { repetidos } from "./config/repetidos.js";
 import { AUDIO, comAudio } from "./config/midia.js";
 import { mapaDoAno } from "./config/ano.js";
 import { habitosDoDia } from "./config/habitos.js";
@@ -212,6 +213,8 @@ export default function (cfg) {
   cfg.addFilter("estrelas", (n) => "★".repeat(+n) + "☆".repeat(5 - n));
   cfg.addFilter("dataISO", (d) => d.toISOString().slice(0, 10));
   cfg.addFilter("situacao", (livros, s) => livros.filter((l) => l.situacao === s));
+  // itens guardados duas vezes (o mesmo filme em "Quero assistir" e "Já vi"): o aviso com o botão Juntar
+  cfg.addFilter("repetidos", (itens, tipo) => repetidos(tipo, itens || []));
   cfg.addFilter("rascunhos", (l) => l.filter((p) => onde(p) === "rascunho"));
   cfg.addFilter("porMes", (l) => {
     const g = new Map(),

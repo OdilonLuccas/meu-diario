@@ -6,7 +6,7 @@ import { metaDeLeitura } from "../config/metas.js";
 import { doDiario } from "../config/personalizar.js";
 import { erro, gravarDados, lerDados } from "./comum.js";
 import { gravarItens, lerItens, salvar } from "./dados.js";
-import { TIPOS } from "./tipos.js";
+import { PARTES, TIPOS } from "./tipos.js";
 
 const linhas = (t, max, tam) =>
   [
@@ -99,5 +99,11 @@ export async function salvarComeco(form) {
   if (Object.hasOwn(MODOS, form.get("modo") || "")) site.modo = form.get("modo");
   for (const k of ["diaComeca", "noiteComeca"])
     if (/^\d{1,2}$/.test(form.get(k) || "") && +form.get(k) <= 23) site[k] = +form.get(k);
+  // as partes que a pessoa escolheu usar (o passo "O que mais você quer guardar?"); sem o passo, ficam como estão
+  if (form.has("partesEscolhidas"))
+    for (const [k, [, , , cartao]] of Object.entries(PARTES)) {
+      site[k] = form.has(k);
+      if (!site[k] && cartao) site[cartao] = false; // parte desligada: o cartão dela some do topo
+    }
   await gravarDados("site", site);
 }

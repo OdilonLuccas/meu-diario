@@ -155,6 +155,14 @@ export const GRUPOS_AJUSTES = [
     [
       ["manual", "Manual", "Como usar cada parte do diário, com imagens.", false, false, "ajuda como usar"],
       [
+        "opiniao",
+        "Contar um problema ou dar uma ideia",
+        "Um defeito ou uma sugestão: um formulário curto, em português, no GitHub.",
+        false,
+        false,
+        "problema defeito erro bug sugestão ideia opinião ajuda contato",
+      ],
+      [
         "novidades",
         "Novidades",
         "O que mudou em cada versão, com imagens e animações.",

@@ -63,12 +63,6 @@ document.addEventListener("click", (e) => {
   if (a && secoes.length && new URL(a.href).pathname === location.pathname) {
     e.preventDefault();
     vai(a.dataset.vai);
-    const i = a.closest(".item"); // a lista some depois da escolha
-    if (i) {
-      i.classList.add("fechado");
-      a.blur();
-      i.addEventListener("mouseleave", () => i.classList.remove("fechado"), { once: true });
-    }
   } else if (b && b.closest(".prateleiras, .mural") && voar(b)) {
     palco.focus({ preventScroll: true });
   } else if (b) {
@@ -83,8 +77,6 @@ document.addEventListener("keydown", (e) => {
     d.open = false;
     d.querySelector("summary").focus();
   }
-  if (document.activeElement?.closest(".item .caixinha"))
-    document.activeElement.closest(".item").querySelector("a").focus();
 });
 palco?.addEventListener("click", (e) => {
   const x = e.target.closest("[data-apagar]");

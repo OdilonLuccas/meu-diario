@@ -46,7 +46,8 @@ app/android/      o aplicativo do celular: janela (Principal.java), serviço que
 
 config/
   endereco.js     endereço e porta
-  menu.js         menu de cima e submenus, usados no blog e no painel
+  menu.js         menu de cima (2 linhas: nome, busca e Ajustes; as partes em grupos) e as abas de cada parte, no blog
+                  e no painel; também a lista dos Ajustes (GRUPOS_AJUSTES) e os atalhos da busca deles
   itens.js        as partes do menu e os nomes das seções (o navegador também lê, em Personalizar)
   aparencia.js    paletas, letras, tamanhos e o cálculo das cores
   humores.js      sentimentos que aparecem para marcar
@@ -58,6 +59,7 @@ config/
   midia.js        os áudios gravados nos textos: como aparecem (tocador ou uma linha no papel) e a conferência do arquivo
   ano.js          Meu ano: um quadradinho por dia, por palavras e por sentimento
   habitos.js      Hábitos do dia: feito hoje, dias seguidos e a semana
+  repetidos.js    decide se dois itens são o mesmo (nome sem acentos, ano, autor; no Web, o link) e como juntar
   configurar.js   os cartões de primeira vez de cada parte (as perguntas; respostas em site.configurado)
   novidades.js    as Novidades de cada versão (novidades/novidades.json) e o HTML delas
   atualizar.js    de onde vêm as versões pelo GitHub e a chave pública que confere a assinatura
@@ -73,15 +75,19 @@ _includes/
   dia.njk         a data com o número grande
 
 css/
-  estilo.css      base, menu, formulários e diário
+  estilo.css      base, formulários, diário e o menu de baixo do celular
+  menu.css        o menu de cima (some ao descer, volta ao subir) e a imagem do menu; carregado por último
   ambientes.css   estante, prateleiras e destaque de livros, filmes e metas
+  murais.css      os murais: quadro de cortiça (Metas), recortes (Web) e mesa de estudo (Estudos)
   musica.css      discoteca e a base do destaque
   web.css         página Web
 
 js/
   vistas.js       abas, troca do destaque e salvar sem recarregar
   dicas.js        as dicas discretas no canto, que levam ao manual
-  caber.js        menus que abrem ficam dentro da tela; o espaço do menu de baixo segue a altura dele
+  caber.js        menus que abrem ficam dentro da tela; o espaço do menu de baixo segue a altura dele; o menu de
+                  cima (alturas, sumir e voltar ao rolar, pontas esmaecidas) e os atalhos Ctrl+K e Ctrl+,
+  arrastar.js     arrastar um item de um nicho da estante para outro (muda a situação)
   achar.js        o campo Procurar dentro de cada parte (Biblioteca, Locadora, Discoteca, Metas e Web)
   estudos.js      o relógio de blocos de estudo (continua se a página recarregar)
   leitura.js      o botão Modo leitura nos textos
@@ -109,13 +115,14 @@ painel/
   web.js          título e imagem de um link
   github-versoes.js  versão nova pelo GitHub: procura, baixa, confere a assinatura e traz as Novidades dela
   novidades.js    a janela de Novidades depois de atualizar (uma vez por perfil)
-  configurar.js   guarda as respostas dos cartões de primeira vez e a tela curta de boas-vindas
+  configurar.js   guarda as respostas dos cartões de primeira vez e os Primeiros passos (nome, partes, cores)
+  desfazer.js     o "Salvo. Desfazer" depois de salvar um ajuste (guarda como estava antes, por 1 minuto)
   importar-jogos.js  Fliperama: acha os jogos da pasta Jogos e das listas do RetroArch
   importar-livros.js Biblioteca: lê o CSV do Goodreads ou de uma planilha
   pendente.js     guarda o texto que ainda não foi salvo
   lembrete.js     o aviso diário para escrever
   tela-manual.js  mostra a pasta docs dentro do blog
-  telas-extras.js busca, lixeira, cópia e celular
+  telas-extras.js busca, lixeira, cópia, celular, versões e "Contar um problema ou dar uma ideia"
   procurar.js     a busca geral
   lixeira.js      lista e restaura o que foi apagado
   copia.js        envia as anotações ao GitHub, só se o repositório for privado
@@ -145,6 +152,40 @@ painel/
 
 As pastas `_previa` (blog deste computador), `_site` (versão para a internet) e `node_modules` são geradas.
 Não adianta mexer nelas.
+
+## Para quem vai cuidar do projeto (pessoa ou IA)
+
+O projeto foi escrito quase todo com IA (Claude Code e Codex), com o dono decidindo o que fazer, testando e aprovando.
+Este roteiro é para quem pegar o trabalho sem ter acompanhado o começo.
+
+**Antes de mexer:** leia este arquivo, o `CHANGELOG.md` (o que mudou e quando) e `.revezar/PROGRESS.md` se existir
+(o que estava sendo feito). As decisões de produto ficam no histórico do git: cada mudança tem uma mensagem em
+português dizendo o porquê.
+
+**As regras que não se quebram:**
+
+- As anotações (`_data/*.json` de quem usa, `posts`, `capas`, `fotos`, `pessoas`) nunca vão para o git nem para testes.
+  Testes e imagens usam só o diário de exemplo (`testes/exemplo.mjs`).
+- Salvar um ajuste nunca volta para o começo do diário: fica na mesma tela, com o aviso e o "Desfazer".
+- Tudo que aparece para a pessoa é em português simples, sem palavras técnicas, e cabe em qualquer tela e tamanho de
+  letra (`npm run telas` confere).
+- Versões: melhorias grandes vão juntas na próxima dezena (0.30, 0.40...); correções pequenas somam 0.01.
+
+**Para conferir uma mudança**, nesta ordem: `npm run conferir` (erros comuns), `npm run testar` (uns 2 minutos),
+`node testes/telas.mjs <páginas>` (as telas mexidas) e, antes de lançar, `npm run telas` (todas, uns 30 minutos) e
+`./app/android/testar-apk.sh` (o celular simulado; um teste que falha tenta de novo e aparece com ⚠).
+
+**Onde costuma dar trabalho:**
+
+- O visual está em camadas: `estilo.css` é a base, e `ambientes.css`, `murais.css`, `musica.css`, `web.css` e
+  `menu.css` vêm depois e podem sobrepor. Antes de criar uma regra, procure se já existe uma para o mesmo pedaço
+  (`grep -n "nome-da-classe" css/*.css`).
+- As telas do painel são HTML escrito dentro do JavaScript (`painel/tela-*.js`); as do blog são modelos Nunjucks
+  (`paginas/`, `_includes/`). Uma mudança no menu vale para as duas, porque as duas usam `config/menu.js`.
+- O aplicativo do celular leva o Node inteiro dentro (por isso tem uns 70 MB). Mudou algo em `app/android/java`,
+  no manifesto ou em `res`? A versão sai como aplicativo inteiro; senão, como pacote leve.
+- Para lançar: `./app/lancar.sh <versão>` prepara e testa tudo; `--publicar` envia. Os detalhes estão no próprio
+  arquivo.
 
 ## Por que o som não para
 
@@ -219,6 +260,31 @@ também o endereço do texto, por isso não muda quando o título muda.
 - Se a montagem falhar, a versão anterior continua aparecendo.
 - `npm run build` gera a versão para a internet em `_site`, sem rascunhos e sem botões de edição. Os
   comentários e notas **aparecem** nela.
+
+### Revisão de segurança (24/12/2026) e limites conhecidos
+
+Revisão feita por dentro do projeto (não é uma auditoria independente; ninguém de fora conferiu ainda). Conferido: as
+cifras usam AES-256-GCM com IV aleatório e marca de autenticidade; as chaves saem do scrypt; senhas, códigos e marcas
+das entradas são comparados com `timingSafeEqual`; há limite de tentativas no entrar, no convite e no "esqueci a
+senha"; a entrada é um cookie `HttpOnly` e `SameSite=Lax` assinado com HMAC; um pedido de outro site não leva a entrada
+junto. Os limites que ficam, de propósito ou por enquanto:
+
+- **As senhas dos perfis** usam o scrypt no custo padrão do Node (N=2^14), mais leve que o da sincronização (2^15) e o
+  do arquivo levado (2^16). Subir o custo exigiria guardar o custo junto da senha e que todos os aparelhos já
+  entendessem isso, porque a conta viaja pela sincronização: um aparelho com versão antiga deixaria de aceitar a senha.
+  O arquivo `.estado/pessoas.json` só existe no aparelho (e na nuvem vai cifrado), então o ganho é pequeno. Fazer
+  quando houver uma versão "de passagem" que já leia os dois jeitos.
+- **Quem abre o computador ou o celular desbloqueado** abre o diário, a não ser que use "Sair sozinho" ou a trava com a
+  digital (Android). As anotações em `_data` e `posts` ficam em texto comum no disco: o sigilo no aparelho depende da
+  senha do próprio aparelho e da cifra do disco do sistema.
+- **O aplicativo do Android** é instalado fora da Play Store, e o Android avisa por isso. As atualizações dele são
+  conferidas pela assinatura (`.assinatura` de cada versão), mas a primeira instalação depende de baixar do endereço
+  certo (a página de Releases do GitHub).
+- **Dentro do aplicativo**, o diário conversa com a janela por `http://127.0.0.1`, sem cifra (`usesCleartextTraffic`):
+  o tráfego não sai do aparelho.
+- **O "esqueci a senha"** depende do e-mail cadastrado: quem tem acesso a esse e-mail pode trocar a senha do perfil.
+
+Achou um problema de segurança? Veja `SECURITY.md`: o aviso vai em particular, não em público.
 
 ## Internet
 

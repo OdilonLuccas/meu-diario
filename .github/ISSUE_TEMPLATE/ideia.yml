@@ -1,0 +1,23 @@
+name: Tenho uma ideia
+description: Algo que faria o diário ficar melhor para você.
+labels: ["ideia"]
+body:
+  - type: markdown
+    attributes:
+      value: "Toda ideia é bem-vinda. **Não cole textos do seu diário nem dados pessoais**: tudo aqui é público."
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Qual é a ideia?
+    validations:
+      required: true
+  - type: textarea
+    id: porque
+    attributes:
+      label: Que problema ela resolve para você?
+      description: Contar o "porquê" ajuda a achar a melhor forma de fazer.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão e onde usa
+      description: Aparece em Ajustes › Atualizações e versões.

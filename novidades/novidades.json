@@ -1,5 +1,32 @@
 [
   {
+    "versao": "0.30",
+    "data": "dezembro de 2026",
+    "titulo": "Um diário mais simples para começar, um jeito de contar problemas e o fim dos itens repetidos.",
+    "destaques": [
+      {
+        "titulo": "Nada mais em duas prateleiras",
+        "texto": "Se você adicionar de novo algo que já está na lista, eu junto com o que já existe em vez de repetir. E se já houver repetidos de antes, um aviso no alto da parte mostra quais são, com o botão Juntar os repetidos: fica um só, com a situação mais adiantada e todas as anotações.",
+        "midia": "0.30/repetidos.webp",
+        "descricao": "O aviso de item repetido na Locadora, com o botão Juntar os repetidos"
+      },
+      {
+        "titulo": "Comece só com o que vai usar",
+        "texto": "Nos Primeiros passos, escolha o que mais quer guardar além do diário (ou Só o diário). O menu já começa mais simples, e o resto se liga depois em Ajustes.",
+        "midia": "0.30/partes.webp",
+        "descricao": "Primeiros passos: as partes do diário para ligar ou desligar"
+      },
+      {
+        "titulo": "Conte um problema ou dê uma ideia",
+        "texto": "Em Ajustes › Ajuda › Contar um problema ou dar uma ideia, um formulário curto em português, já com a sua versão. Não cole textos do diário: o que vai para lá é público."
+      },
+      {
+        "titulo": "Mais seguro e mais fácil de cuidar",
+        "texto": "Uma revisão de segurança, com os limites conhecidos escritos no manual Como funciona, e um jeito de avisar problemas em particular."
+      }
+    ]
+  },
+  {
     "versao": "0.26",
     "data": "dezembro de 2026",
     "titulo": "Uma imagem sua no menu e um menu que sai do caminho ao rolar.",

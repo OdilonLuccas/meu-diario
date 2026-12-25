@@ -243,13 +243,19 @@ ${trocaVisual("aparencia")}
 export async function paginaComecar() {
   const s = comPadrao(await lerDados("site")),
     c = { ...campos(s), valores: s };
-  // Só o essencial: o nome e as cores. Cada parte pergunta o que precisa na primeira vez que for aberta
-  // (config/configurar.js); o resto fica em Ajustes › Aparência e Personalizar.
+  // Só o essencial: o nome, as partes que a pessoa vai usar e as cores. Cada parte pergunta o que precisa na primeira
+  // vez que for aberta (config/configurar.js); o resto fica em Ajustes › Aparência e Personalizar. Escolher as partes
+  // logo no começo deixa o menu com só o que importa (o diário é o centro; o resto é extra que se liga quando quiser).
   const passos = [
     [
       "Boas-vindas!",
-      "Só duas escolhas rápidas. O resto o diário pergunta aos poucos, quando você abrir cada parte, e tudo pode ser mudado depois em Ajustes.",
+      "Só três escolhas rápidas. O resto o diário pergunta aos poucos, quando você abrir cada parte, e tudo pode ser mudado depois em Ajustes.",
       c.nome,
+    ],
+    [
+      "O que mais você quer guardar?",
+      "O Diário fica sempre. Marque só o que vai usar agora: o menu fica mais simples, e dá para ligar as outras depois em Ajustes › Cores e letras › Menu e dicas.",
+      `<input type="hidden" name="partesEscolhidas" value="sim"><p class="atalhos-partes"><button type="button" class="leve" data-partes="nenhuma">Só o diário</button><button type="button" class="leve" data-partes="todas">Tudo</button></p>${c.partes.replace(/<legend>[^<]*<\/legend><p class="dica">[^<]*<\/p>/, '<legend class="sr">Partes do diário</legend>')}`,
     ],
     ["Cores", "Escolha as cores. A tela muda na hora para você ver como fica.", `${c.paletas}${c.modo}`],
   ];
@@ -272,6 +278,7 @@ ${passos
 {
   const f = document.getElementById("aparencia"),
     passos = [...f.querySelectorAll(".passo")],
+    partes = [...f.querySelectorAll("#partes input[type=checkbox]")],
     voltar = f.querySelector("[data-voltar]"),
     seguir = f.querySelector("[data-seguir]"),
     fim = f.querySelector("[data-fim]"),
@@ -285,6 +292,9 @@ ${passos
     conta.textContent = "Passo " + (n + 1) + " de " + passos.length;
     window.scrollTo(0, 0);
   };
+  // "Só o diário" e "Tudo": marcam ou desmarcam todas as partes de uma vez
+  for (const b of f.querySelectorAll("[data-partes]"))
+    b.addEventListener("click", () => partes.forEach((p) => (p.checked = b.dataset.partes === "todas")));
   voltar.addEventListener("click", () => (n--, mostra()));
   seguir.addEventListener("click", () => {
     for (const c of passos[n].querySelectorAll("input")) if (!c.reportValidity()) return;

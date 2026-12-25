@@ -77,6 +77,7 @@ try {
     "/painel/estudos?formato=mat%C3%A9ria",
     "/painel/livros/importar",
     "/painel/manual",
+    "/painel/opiniao",
   ])
     await teste(`abre ${p}`, () => pagina(p));
 
@@ -104,6 +105,35 @@ try {
   await teste("Não vou usar tira a parte", async () => {
     await enviar("/painel/configurar", { parte: "receitas", acao: "desligar" });
     assert.equal(dados("site").usarReceitas, false);
+  });
+  await teste("Primeiros passos: escolher as partes deixa só elas no menu", async () => {
+    const titulo = dados("site").titulo,
+      todas = [
+        "usarLivros",
+        "usarFilmes",
+        "usarMusicas",
+        "usarMetas",
+        "usarWeb",
+        "usarJogos",
+        "usarReceitas",
+        "usarEstudos",
+      ];
+    await enviar("/painel/comecar", { titulo, partesEscolhidas: "sim", usarLivros: "sim", usarEstudos: "sim" });
+    const s = dados("site");
+    assert.deepEqual(
+      todas.filter((k) => s[k]),
+      ["usarLivros", "usarEstudos"],
+    );
+    // sem o passo das partes (quem pula), nada muda nelas
+    await enviar("/painel/comecar", { titulo });
+    assert.equal(dados("site").usarFilmes, false);
+    // de volta como estava, para os outros testes
+    await enviar("/painel/comecar", {
+      titulo,
+      partesEscolhidas: "sim",
+      ...Object.fromEntries(todas.map((k) => [k, "sim"])),
+    });
+    assert.equal(dados("site").usarReceitas, true);
   });
 
   console.log("\nDiário");
@@ -181,6 +211,49 @@ try {
     assert.match(h, new RegExp(`<section class="livro-capa">[\\s\\S]*<h1>${ano}</h1>`));
     assert.match(h, /O ano em números/);
     assert.match(h, /Frase de teste/);
+  });
+
+  console.log("\nRepetidos");
+  await teste("adicionar um filme que já está na fila junta com ele (não fica nas duas prateleiras)", async () => {
+    const antes = dados("filmes").length;
+    await enviar("/painel/filmes", {
+      formato: "filme",
+      titulo: "Filme Repetido",
+      ano: "1999",
+      situacao: "quero assistir",
+    });
+    await enviar("/painel/filmes", { formato: "filme", titulo: "filme repetido!", situacao: "já vi", nota: "4" });
+    const iguais = dados("filmes").filter((f) => /repetido/i.test(f.titulo));
+    assert.equal(iguais.length, 1, "ficou guardado duas vezes");
+    assert.equal(iguais[0].situacao, "já vi");
+    assert.equal(iguais[0].ano, "1999");
+    assert.equal(dados("filmes").length, antes + 1);
+  });
+  await teste("repetidos que já existem: aviso na página e o botão Juntar deixa um só", async () => {
+    const p = path.join(PASTA, "_data", "filmes.json"),
+      lista = dados("filmes");
+    lista.push(
+      { id: "rep-a", formato: "filme", titulo: "Duas Vezes", situacao: "quero assistir", capa: "" },
+      { id: "rep-b", titulo: "Duas vezes", situacao: "já vi", nota: "5", visto: "2026-12-24" },
+    );
+    fs.writeFileSync(p, JSON.stringify(lista, null, 2));
+    await enviar("/painel/filmes/juntar", {});
+    await espera(async () => assert.match(await pagina("/blog/locadora/"), /Duas Vezes|Duas vezes/));
+    assert.doesNotMatch(await pagina("/blog/locadora/"), /aviso-repetidos/);
+    const iguais = dados("filmes").filter((f) => /duas vezes/i.test(f.titulo));
+    assert.equal(iguais.length, 1);
+    assert.equal(iguais[0].situacao, "já vi");
+    assert.equal(iguais[0].formato, "filme");
+    // e o aviso aparece quando há repetidos
+    fs.writeFileSync(
+      p,
+      JSON.stringify([...dados("filmes"), { id: "rep-c", titulo: "duas vezes", situacao: "quero assistir" }], null, 2),
+    );
+    await enviar("/painel/filmes", { formato: "filme", titulo: "Outro Qualquer", situacao: "quero assistir" });
+    await espera(async () =>
+      assert.match(await pagina("/blog/locadora/"), /aviso-repetidos[\s\S]*Juntar os repetidos/),
+    );
+    await enviar("/painel/filmes/juntar", {});
   });
 
   console.log("\nEstantes");

@@ -1,0 +1,33 @@
+name: Algo deu errado
+description: Um defeito, uma tela estranha, algo que não fez o que devia.
+labels: ["defeito"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por avisar! **Não cole textos do seu diário nem dados pessoais**: tudo aqui é público.
+        Problema de segurança? Não conte aqui: veja o arquivo SECURITY.md.
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu?
+      description: Conte com as suas palavras. Uma foto da tela ajuda muito (sem dados pessoais).
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: O que você fez antes?
+      description: Os passos para acontecer de novo, se lembrar.
+      placeholder: "1. Abri a Biblioteca\n2. Toquei em Adicionar\n3. ..."
+  - type: textarea
+    id: esperava
+    attributes:
+      label: O que você esperava que acontecesse?
+  - type: input
+    id: versao
+    attributes:
+      label: Versão e onde usa
+      description: Aparece em Ajustes › Atualizações e versões (por exemplo 0.30A · Android).
+    validations:
+      required: true

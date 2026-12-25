@@ -81,7 +81,12 @@ if (self !== top && /[?&]previa-estante=1/.test(location.search)) {
 <main class="{{ "" if larga else "largura" }}"{% if larga %} style="padding:0"{% endif %}>
 {%- if previa -%}
   <p class="torrada" id="salvo" role="status" hidden>Salvo.</p>
-  <script>if (location.search === "?ok=salvo") { document.getElementById("salvo").hidden = false; history.replaceState(null, "", location.pathname + location.hash); }</script>
+  {%- set listaDaParte = { livros: livros, filmes: filmes, musicas: musicas, jogos: jogos, receitas: receitas, web: web }[parte] -%}
+  {%- set rep = listaDaParte | repetidos(parte) if listaDaParte else [] -%}
+  {%- if rep.length %}
+  <div class="largura"><div class="aviso-repetidos" role="status"><p><b>{{ "1 item aparece" if rep.length == 1 else rep.length + " itens aparecem" }} duas vezes na lista:</b> {% for g in rep %}{{ g[0].titulo or g[0].link }}{{ ", " if not loop.last }}{% endfor %}. Juntar deixa um só, com a situação mais adiantada e todas as anotações.</p><form method="post" action="{{ PAINEL }}/{{ parte }}/juntar"><button>Juntar os repetidos</button></form></div></div>
+  {%- endif %}
+  <script>{ const ok = new URLSearchParams(location.search).get("ok"), t = { salvo: "Salvo.", junto: "Já estava na sua lista: juntei com o que já existia, sem repetir.", juntados: "Pronto: os repetidos viraram um só. O que saiu está na lixeira." }[ok]; if (t) { const p = document.getElementById("salvo"); p.textContent = t; p.hidden = false; history.replaceState(null, "", location.pathname + location.hash); } }</script>
 {%- endif %}
 {%- if previa and parte -%}
   {%- set daParte = {"livros": livros, "filmes": filmes, "musicas": musicas, "jogos": jogos, "receitas": receitas, "estudos": estudos, "metas": objetivos, "web": web}[parte] -%}

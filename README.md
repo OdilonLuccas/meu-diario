@@ -153,8 +153,8 @@ em **Trazer pela nuvem**. Para criar o .apk você mesmo, no Linux: `./app/androi
 
 ## Versões
 
-A versão principal tem o número puro (0.26); o instalador do Windows leva um W (0.26W) e o aplicativo do celular um A
-(0.26A). O que mudou em cada uma está no [Histórico de versões](CHANGELOG.md). As melhorias grandes saem juntas, na
+A versão principal tem o número puro (0.30); o instalador do Windows leva um W (0.30W) e o aplicativo do celular um A
+(0.30A). O que mudou em cada uma está no [Histórico de versões](CHANGELOG.md). As melhorias grandes saem juntas, na
 próxima dezena (0.30, 0.40...); as correções somam 0.01 (0.31, 0.32...).
 
 ## Privacidade

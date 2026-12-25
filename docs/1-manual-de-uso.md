@@ -417,8 +417,10 @@ cada uma dá para:
 
 ## Primeiros passos
 
-Logo depois de criar um perfil, o diário pede só duas coisas: o **nome** do diário e as **cores** (a tela muda na hora).
-**Pular** deixa como veio.
+Logo depois de criar um perfil, o diário pede só três coisas: o **nome** do diário, **o que mais você quer guardar**
+(Biblioteca, Locadora, Estudos, Metas...; o Diário fica sempre) e as **cores** (a tela muda na hora). Marque só o que
+vai usar agora: o menu fica mais simples. **Só o diário** desmarca tudo e **Tudo** marca tudo. **Pular** deixa como
+veio.
 
 O resto ele pergunta aos poucos: na **primeira vez** que você abre cada parte, aparece um cartão com uma ou duas
 perguntas daquela parte. Por exemplo, a meta de leitura na Biblioteca, onde você ouve música na Discoteca, a prova e as
@@ -631,7 +633,7 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 GitHub (veja [Atualizações e versões](#atualizações-e-versões)). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.26A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.30A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o
@@ -730,6 +732,15 @@ está pronto** (na primeira semana do mês). O **×** fecha o aviso até a
 próxima vez que você abrir o diário.
 
 ## Algo deu errado
+
+**O mesmo item em duas prateleiras?** Se você adicionar de novo algo que já está na lista (o mesmo nome e, quando os
+dois têm, o mesmo ano e autor), o diário junta com o que existe em vez de repetir e avisa "Já estava na sua lista". Se
+já houver repetidos de antes, um aviso no alto da parte mostra quais são, com o botão **Juntar os repetidos**: fica um
+só, com a situação mais adiantada (por exemplo "Já vi") e todas as anotações. O que sai vai para a lixeira.
+
+Encontrou um defeito ou teve uma ideia? **Ajustes › Contar um problema ou dar uma ideia** abre um formulário curto, em
+português, no GitHub (é preciso uma conta lá, grátis), já com a sua versão. Não cole textos do diário: o que vai para lá
+é público.
 
 | O que aconteceu                       | O que fazer                                                                                            |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------ |

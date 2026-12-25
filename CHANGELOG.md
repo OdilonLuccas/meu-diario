@@ -8,6 +8,22 @@ A partir da 0.26, as versões seguem uma regra: **as grandes atualizações de m
 (0.30, 0.40...), juntando várias novidades de uma vez; **as correções pequenas e de defeitos** somam 0.01 (0.31,
 0.32...).
 
+## 0.30 (24/12/2026)
+
+- **O diário no centro:** os Primeiros passos agora perguntam **o que mais você quer guardar** (com **Só o diário** e
+  **Tudo**), e o menu já começa com só o que a pessoa vai usar.
+- **Contar um problema ou dar uma ideia** (Ajustes › Ajuda): formulários curtos em português no GitHub, com a versão já
+  preenchida.
+- **Segurança:** revisão por dentro, com os limites conhecidos escritos em Como funciona › Segurança, e um jeito de
+  avisar problemas em particular (SECURITY.md).
+- **Para quem for cuidar do projeto:** Como funciona ganhou os arquivos novos e um roteiro (regras, como conferir, onde
+  costuma dar trabalho).
+- **Correção:** um filme (ou livro, jogo...) adicionado de novo ficava guardado duas vezes e aparecia em duas
+  prateleiras (por exemplo em "Quero assistir" e em "Já vi"). Agora ele junta com o que já existia, e os repetidos que já
+  estavam lá aparecem num aviso com o botão **Juntar os repetidos**.
+- **Por dentro:** saíram as regras e o código do menu antigo; o teste do celular tenta de novo quando o simulador
+  engasga (e marca com ⚠), e o lançamento mostra qual teste falhou.
+
 ## 0.26 (24/12/2026)
 
 - **Imagem no menu:** no lugar da letra antes do nome do diário, uma foto ou desenho seu (Ajustes › Cores e letras ›
