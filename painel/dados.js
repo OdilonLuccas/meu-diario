@@ -349,6 +349,16 @@ async function trocarFotoDoTopo(site, form) {
   site.fotoTopo = nome;
 }
 
+// A imagem do menu (Aparência > Topo): a nova entra no lugar da antiga; "Voltar para a letra" tira a imagem.
+async function trocarImagemDoMenu(site, form) {
+  const nova = form.get("imagemMenuNova") || "";
+  if (!nova && !form.has("tirarImagemMenu")) return;
+  const nome = nova ? await salvarFoto(new URLSearchParams({ foto: nova })) : "";
+  if (site.imagemMenu) await fs.rm(path.join(FOTOS, path.basename(site.imagemMenu)), { force: true });
+  if (nome) site.imagemMenu = nome;
+  else delete site.imagemMenu;
+}
+
 export async function salvarAparencia(form) {
   const site = await lerDados("site");
   for (const [k, o] of Object.entries({ tema: TEMAS, letra: LETRAS, tamanho: TAMANHOS, modo: MODOS })) {
@@ -371,6 +381,7 @@ export async function salvarAparencia(form) {
     throw erro(400, "Escreva o aniversário como dia/mês, por exemplo 10/11.");
   site.aniversario = niver ? `${niver[2].padStart(2, "0")}-${niver[1].padStart(2, "0")}` : "";
   await trocarFotoDoTopo(site, form);
+  await trocarImagemDoMenu(site, form);
   site.titulo = (form.get("titulo") || "").trim();
   if (!site.titulo) throw erro(400, "O blog precisa de um nome.");
   site.descricao = (form.get("descricao") || "").trim();

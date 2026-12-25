@@ -55,5 +55,31 @@ f.querySelector("#arquivo-topo")?.addEventListener("change", async (e) => {
   p.src = f.fotoTopoNova.value;
   f.dispatchEvent(new Event("input"));
 });
+// a imagem do menu: recortada quadrada (o meio) e diminuída para 256 px aqui mesmo
+f.querySelector("#arquivo-menu")?.addEventListener("change", async (e) => {
+  const arq = e.target.files[0];
+  if (!arq) return;
+  const img = await createImageBitmap(arq).catch(() => null);
+  if (!img) return;
+  const lado = Math.min(img.width, img.height),
+    c = document.createElement("canvas");
+  c.width = c.height = Math.min(256, lado);
+  c.getContext("2d").drawImage(
+    img,
+    (img.width - lado) / 2,
+    (img.height - lado) / 2,
+    lado,
+    lado,
+    0,
+    0,
+    c.width,
+    c.height,
+  );
+  f.imagemMenuNova.value = c.toDataURL("image/jpeg", 0.88);
+  const p = f.querySelector(".selo-previa");
+  p.replaceChildren(Object.assign(document.createElement("img"), { src: f.imagemMenuNova.value, alt: "" }));
+  if (f.tirarImagemMenu) f.tirarImagemMenu.checked = false;
+  f.dispatchEvent(new Event("input"));
+});
 f.addEventListener("input", mostra);
 mostra();

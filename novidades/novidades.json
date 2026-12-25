@@ -1,5 +1,22 @@
 [
   {
+    "versao": "0.26",
+    "data": "dezembro de 2026",
+    "titulo": "Uma imagem sua no menu e um menu que sai do caminho ao rolar.",
+    "destaques": [
+      {
+        "titulo": "Uma imagem sua no menu",
+        "texto": "No lugar da letra antes do nome do diário, ponha uma foto ou um desenho seu: Ajustes › Cores e letras › Topo › Imagem do menu. Eu recorto o meio, quadrado. “Voltar para a letra” tira a imagem.",
+        "midia": "0.26/imagem-menu.webp",
+        "descricao": "O menu com uma imagem antes do nome do diário"
+      },
+      {
+        "titulo": "O menu sai do caminho",
+        "texto": "Ao rolar para baixo, o menu e as abas somem para sobrar espaço; ao rolar para cima, voltam na hora."
+      }
+    ]
+  },
+  {
     "versao": "0.25",
     "data": "dezembro de 2026",
     "titulo": "Um menu de cima novo: a busca à mão, os Ajustes no seu canto e as partes organizadas.",

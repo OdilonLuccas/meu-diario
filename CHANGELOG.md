@@ -4,6 +4,16 @@ A versão principal tem o número puro (0.12); o instalador do Windows, de teste
 celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+A partir da 0.26, as versões seguem uma regra: **as grandes atualizações de melhorias** pulam para a próxima dezena
+(0.30, 0.40...), juntando várias novidades de uma vez; **as correções pequenas e de defeitos** somam 0.01 (0.31,
+0.32...).
+
+## 0.26 (24/12/2026)
+
+- **Imagem no menu:** no lugar da letra antes do nome do diário, uma foto ou desenho seu (Ajustes › Cores e letras ›
+  Topo › Imagem do menu). Recortada quadrada sozinha; “Voltar para a letra” tira.
+- **Menu que sai do caminho:** ao rolar para baixo, o menu e as abas somem; ao rolar para cima, voltam na hora.
+
 ## 0.25 (24/12/2026)
 
 - **Menu de cima novo:** duas linhas no lugar de uma apertada. Em cima, o nome do diário, a busca como um campo de

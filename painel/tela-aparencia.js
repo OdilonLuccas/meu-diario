@@ -116,6 +116,7 @@ ${chave("usarCor", "Usar a minha paleta no lugar da paleta pronta")}</details>`,
     ),
     nome: `<label>Nome do blog<input type="text" name="titulo" required maxlength="60" value="${esc(s.titulo)}"></label>
 <label>Frase de abertura<input type="text" name="descricao" maxlength="160" value="${esc(s.descricao)}"></label>`,
+    imagemMenu: `<fieldset class="imagem-menu" id="imagem-menu"><legend>Imagem do menu</legend><div class="linha-imagem-menu"><span class="selo-previa" aria-hidden="true">${s.imagemMenu ? `<img src="/blog/fotos/${esc(s.imagemMenu)}" alt="">` : esc((String(s.titulo || "D").trim()[0] || "D").toUpperCase())}</span><label class="botao leve">Escolher imagem<input type="file" id="arquivo-menu" accept="image/*" class="sr"></label>${s.imagemMenu ? `<label class="marca"><input type="checkbox" name="tirarImagemMenu" value="sim">Voltar para a letra</label>` : ""}</div><input type="hidden" name="imagemMenuNova"><p class="dica">Aparece no menu, antes do nome do diário, no lugar da letra. Uma foto ou um desenho quadrado fica melhor; eu recorto o meio.</p></fieldset>`,
   };
 }
 
@@ -150,7 +151,7 @@ const abas = (c) => [
     "Topo",
     ic("M3 5h18v6H3zM6 15h3v4H6zM11 15h3v4h-3zM16 15h3v4h-3z"),
     "O começo da página do diário: o nome, a frase, o fundo e o que você está fazendo no momento.",
-    `<div class="campos">${c.nome}</div>${c.f.topo}${c.fotoTopo}${c.topo}`,
+    `<div class="campos">${c.nome}${c.imagemMenu}</div>${c.f.topo}${c.fotoTopo}${c.topo}`,
   ],
   [
     "partes",

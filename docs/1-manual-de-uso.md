@@ -26,8 +26,11 @@ do blog: ele também põe o ícone na barra de favoritos do Firefox. Sem isso, u
 - **Na linha de cima**, o nome do diário, o campo **Buscar em tudo** (escreva e aperte Enter; **Ctrl + K** vai direto
   para ele) e, à direita, o botão **Ajustes**, que reúne o resto.
 - **Na linha das partes**, cada parte do diário, em três grupos: o Diário; as coleções (Biblioteca, Locadora,
-  Discoteca, Fliperama, Receitas); e Estudos, Metas e Web. A parte aberta fica destacada. Ao rolar a página, a linha de
-  cima some e as partes ficam presas no alto. Se não couberem todas, a fileira rola para o lado.
+  Discoteca, Fliperama, Receitas); e Estudos, Metas e Web. A parte aberta fica destacada. Se não couberem todas, a
+  fileira rola para o lado.
+- **Ao rolar para baixo**, o menu sai do caminho para sobrar espaço; **ao rolar para cima**, ele volta na hora.
+- **A imagem antes do nome:** no lugar da letra, dá para pôr uma foto ou um desenho seu em **Ajustes › Cores e letras ›
+  Topo › Imagem do menu** (**Escolher imagem**; eu recorto o meio, quadrado). **Voltar para a letra** tira a imagem.
 - **Logo abaixo**, ficam as listas daquela parte, o botão de adicionar e **Organizar lista**, onde dá para editar e apagar.
 - **No celular**, as partes ficam no menu de baixo, e no alto ficam a lupa (Buscar) e a engrenagem (Ajustes).
 
@@ -628,7 +631,7 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 GitHub (veja [Atualizações e versões](#atualizações-e-versões)). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.25A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.26A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o

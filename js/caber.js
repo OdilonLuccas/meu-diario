@@ -102,18 +102,38 @@ if (document.querySelector(".ferramentaria"))
     location.href = "/painel/ajustes?procurar=1";
   });
 
-// O menu de cima: a altura de cada linha (a de cima some ao rolar, a das partes fica presa) e as pontas esmaecidas
+// O menu de cima: as alturas (para as abas ficarem logo abaixo dele), sumir ao descer e voltar ao subir, e as pontas esmaecidas
 // quando as partes não cabem na largura (a roda do mouse rola a fileira para o lado)
 const barra = document.querySelector(".barra.nova");
 if (barra) {
-  const topo = barra.querySelector(".linha-topo"),
-    partes = barra.querySelector(".linha-partes"),
+  const partes = barra.querySelector(".linha-partes"),
     fila = partes?.querySelector("nav"),
     raiz = document.documentElement.style;
+  const abas = document.querySelector(".sub");
   const alturas = () => {
-    raiz.setProperty("--h-topo", topo.offsetHeight + "px");
-    raiz.setProperty("--h-partes", (partes?.offsetHeight || 0) + "px");
+    raiz.setProperty("--h-barra", barra.offsetHeight + "px");
+    raiz.setProperty("--h-sub", (abas?.offsetHeight || 0) + "px");
   };
+  // ao rolar para baixo o menu some; ao rolar para cima (ou perto do começo da página) ele volta. Não some com um
+  // menu aberto (Ajustes, Adicionar) nem com o foco do teclado dentro dele.
+  let antes = scrollY,
+    pedido = 0;
+  const html = document.documentElement;
+  const rolou = () => {
+    pedido = 0;
+    const y = scrollY,
+      d = y - antes;
+    if (Math.abs(d) < 8) return;
+    antes = y;
+    const ocupado =
+      barra.querySelector("details[open]") ||
+      abas?.querySelector("details[open]") ||
+      barra.contains(document.activeElement) ||
+      abas?.contains(document.activeElement);
+    html.classList.toggle("menu-some", d > 0 && y > barra.offsetHeight + (abas?.offsetHeight || 0) && !ocupado);
+  };
+  addEventListener("scroll", () => (pedido ||= requestAnimationFrame(rolou)), { passive: true });
+  for (const el of [barra, abas]) el?.addEventListener("focusin", () => html.classList.remove("menu-some"));
   const pontas = () => {
     if (!fila) return;
     fila.classList.toggle("mais-esq", fila.scrollLeft > 2);
@@ -124,6 +144,7 @@ if (barra) {
       alturas();
       pontas();
     }).observe(barra);
+  if (abas && "ResizeObserver" in window) new ResizeObserver(alturas).observe(abas);
   alturas();
   if (fila) {
     fila.addEventListener("scroll", pontas, { passive: true });

@@ -1,16 +1,17 @@
 /* O menu de cima (config/menu.js), em duas linhas:
    1. o nome do diário à esquerda, a busca no meio (parece um campo de verdade) e os Ajustes à direita, separados;
    2. as partes, com ícone e nome lado a lado, em três grupos (o diário | as coleções | a vida e os estudos).
-   Ao rolar a página, a linha 1 sobe e some; a linha das partes e as abas de cada parte ficam presas no alto.
+   Ao rolar para baixo, o menu inteiro (as duas linhas e as abas da parte) sai do caminho; ao rolar para cima, volta.
    No celular, as partes vão para o menu de baixo (css/estilo.css) e ficam só o nome, a lupa e a engrenagem. */
 
 :root {
-  --h-topo: 3.9rem; /* medida de verdade em js/caber.js */
-  --h-partes: 3.3rem;
+  --h-barra: 7.3rem; /* medidas de verdade em js/caber.js */
+  --h-sub: 3.6rem;
 }
 .barra.nova {
   position: sticky;
-  top: calc(-1 * var(--h-topo));
+  top: 0;
+  transition: top 0.25s ease;
   z-index: 20;
   background: var(--papel);
   border-bottom: 1px solid var(--linha);
@@ -263,7 +264,21 @@
 
 /* as abas de cada parte ficam logo abaixo da linha das partes */
 .barra.nova ~ .sub {
-  top: calc(var(--h-partes) + 1px);
+  top: var(--h-barra);
+  transition: top 0.25s ease;
+}
+/* rolando para baixo: o menu sobe e some (js/caber.js põe e tira a classe) */
+html.menu-some .barra.nova {
+  top: calc(-1 * var(--h-barra) - 2px);
+}
+html.menu-some .barra.nova ~ .sub {
+  top: calc(-1 * var(--h-sub) - 2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra.nova,
+  .barra.nova ~ .sub {
+    transition: none;
+  }
 }
 
 /* telas médias: a busca encolhe; sem espaço, os Ajustes ficam só com a engrenagem */
@@ -283,9 +298,6 @@
 
 /* celular: as partes vão para o menu de baixo; no alto ficam o nome, a lupa e a engrenagem */
 @media (max-width: 40rem) {
-  .barra.nova {
-    top: calc(-1 * var(--h-topo));
-  }
   .busca-topo {
     display: none;
   }
@@ -352,7 +364,48 @@
     width: 20px;
     height: 20px;
   }
-  .barra.nova ~ .sub {
-    top: 0;
-  }
+}
+
+/* a imagem do menu (Aparência › Topo), no lugar da letra */
+.barra.nova .selo.com-imagem {
+  background: var(--papel);
+  overflow: hidden;
+}
+.barra.nova .selo img,
+.selo-previa img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.linha-imagem-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.selo-previa {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--link), color-mix(in srgb, var(--link) 70%, #000));
+  color: #fff;
+  font:
+    700 1.5rem Bricolage,
+    system-ui,
+    sans-serif;
+}
+.linha-imagem-menu .botao {
+  cursor: pointer;
+}
+.linha-imagem-menu .botao:focus-within {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.linha-imagem-menu label.botao {
+  position: relative;
 }

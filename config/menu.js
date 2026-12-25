@@ -269,7 +269,7 @@ export function menu(site, atual, edicao, base = "") {
   );
   const titulo = esc(site.titulo),
     selo = esc((String(site.titulo || "D").trim()[0] || "D").toUpperCase());
-  return `<header class="barra nova"><div class="largura linha-topo"><a class="nomeblog" href="${base}/"><span class="selo" aria-hidden="true">${selo}</span><span class="titulo-blog">${titulo}</span></a>
+  return `<header class="barra nova"><div class="largura linha-topo"><a class="nomeblog" href="${base}/"><span class="selo${site.imagemMenu ? " com-imagem" : ""}" aria-hidden="true">${site.imagemMenu ? `<img src="${base}/fotos/${esc(site.imagemMenu)}" alt="">` : selo}</span><span class="titulo-blog">${titulo}</span></a>
 ${
   edicao
     ? `<form class="busca-topo" role="search" action="${PAINEL}/procurar">${lupa}<input type="search" name="q" placeholder="Buscar em tudo" aria-label="Buscar em tudo: textos, livros, filmes, metas, ajustes" autocomplete="off"><kbd aria-hidden="true">Ctrl K</kbd></form>
