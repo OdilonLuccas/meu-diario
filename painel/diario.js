@@ -19,7 +19,6 @@ import {
   apagar,
   salvar,
   juntados,
-  juntarRepetidos,
   salvarAparencia,
   salvarAudio,
   salvarFoto,
@@ -582,17 +581,6 @@ const responde = async (req, res) => {
       if (url.pathname === "/painel/diario/foto") {
         const form = await lerCorpo(req, 6e6);
         return texto(200, await salvarFoto(form));
-      }
-      // juntar os itens repetidos de uma parte (o aviso na página dela)
-      if (area === "painel" && Object.hasOwn(TIPOS, tipo) && acao === "juntar") {
-        await lerCorpo(req);
-        const n = await naFila(async () => {
-          const n = await juntarRepetidos(tipo);
-          await montar();
-          return n;
-        });
-        agenda(15_000);
-        return vai(`${TIPOS[tipo].ver}?ok=${n ? "juntados" : "salvo"}`);
       }
       const destino = await outrosPedidos(url.pathname, req);
       if (destino) {

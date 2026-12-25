@@ -598,7 +598,9 @@ mesmo diário, com as mesmas telas. Só para Android: o iPhone exige um Mac e um
 
 **Instalar:**
 
-1. Leve o arquivo **MeuDiario-…A.apk** para o celular (pelo OneDrive, cabo USB ou e-mail) e toque nele.
+1. O jeito mais fácil: no computador, abra **Ajustes › Celular** e aponte a câmera do celular para o **QR code** de
+   "Instalar o aplicativo no celular": ele baixa o aplicativo mais novo. Ou leve o arquivo **MeuDiario-…A.apk** para o
+   celular (pelo OneDrive, cabo USB ou e-mail) e toque nele.
 2. O Android pede para **permitir a instalação de apps desta fonte** (do OneDrive, do navegador ou dos Arquivos). Permita
    e toque em **Instalar**. Se o Play Protect avisar que não conhece o aplicativo, toque em **Mais detalhes** e
    **Instalar mesmo assim**: o aviso aparece porque o aplicativo não está na Play Store.
@@ -633,7 +635,7 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 GitHub (veja [Atualizações e versões](#atualizações-e-versões)). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.30A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.31A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o
@@ -733,10 +735,11 @@ próxima vez que você abrir o diário.
 
 ## Algo deu errado
 
-**O mesmo item em duas prateleiras?** Se você adicionar de novo algo que já está na lista (o mesmo nome e, quando os
-dois têm, o mesmo ano e autor), o diário junta com o que existe em vez de repetir e avisa "Já estava na sua lista". Se
-já houver repetidos de antes, um aviso no alto da parte mostra quais são, com o botão **Juntar os repetidos**: fica um
-só, com a situação mais adiantada (por exemplo "Já vi") e todas as anotações. O que sai vai para a lixeira.
+**Cada item é único.** Em todas as partes (Biblioteca, Locadora, Discoteca, Fliperama, Receitas, Web, Metas e Estudos) e nos hábitos do dia, nada fica guardado duas vezes: se você adicionar
+de novo algo que já está na lista (o mesmo nome e, quando os dois têm, o mesmo ano e autor), o diário junta com o que
+existe e avisa "Já estava na sua lista". Mudar de prateleira só move o item. Se um repetido chegar de outro aparelho pela
+sincronização, ou tiver ficado de uma versão antiga, ele vira um só sozinho, com a situação mais adiantada (por exemplo
+"Já vi") e todas as anotações (numa meta, fica o maior "quanto já fiz"; numa matéria, todas as horas estudadas). A cópia que sai vai para a lixeira. Os textos do Diário ficam de fora: dois textos com o mesmo título são textos diferentes. Uma prova e uma matéria com o mesmo nome também são coisas diferentes.
 
 Encontrou um defeito ou teve uma ideia? **Ajustes › Contar um problema ou dar uma ideia** abre um formulário curto, em
 português, no GitHub (é preciso uma conta lá, grátis), já com a sua versão. Não cole textos do diário: o que vai para lá

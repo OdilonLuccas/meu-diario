@@ -1,5 +1,6 @@
 // Personalizar o diário: as escolhas que valem só para os textos (papel, letra, escrita, sentimentos e como aparecem).
 // Ficam em site.json, em "diario". Cada categoria pode ganhar o seu bloco do mesmo jeito.
+import { unicos } from "./repetidos.js";
 import { LETRAS } from "./aparencia.js";
 
 // Escolhas de uma opção só: { campo: { nome, opcoes: { valor: nome } } }. A primeira opção é a padrão.
@@ -165,7 +166,7 @@ export function doDiario(site) {
   for (const k of ["listaIdeias", "sentimentos"])
     d[k] = Array.isArray(d[k]) ? d[k].filter((x) => typeof x === "string") : [];
   d.ideiasEmUso = d.listaIdeias.length ? d.listaIdeias : IDEIAS;
-  d.habitos = Array.isArray(d.habitos) ? d.habitos.filter((x) => typeof x === "string").slice(0, 12) : [];
+  d.habitos = Array.isArray(d.habitos) ? unicos(d.habitos.filter((x) => typeof x === "string")).slice(0, 12) : [];
   d.inicio = ordemDoInicio(d.inicio);
   d.modelosEmUso = Array.isArray(d.modelos)
     ? d.modelos.filter((m) => m && typeof m.nome === "string" && typeof m.texto === "string")
@@ -198,7 +199,7 @@ export function lerFormulario(form) {
   const ideias = linhas(form.get("listaIdeias"), 200, 200);
   d.listaIdeias = ideias.join("\n") === IDEIAS.join("\n") ? [] : ideias; // igual à lista pronta: segue a do programa
   d.sentimentos = linhas(form.get("sentimentos"), 80, 24);
-  d.habitos = linhas(form.get("habitos"), 12, 40);
+  d.habitos = unicos(linhas(form.get("habitos"), 40, 40)).slice(0, 12); // cada hábito uma vez só
   d.inicio = ordemDoInicio((form.get("inicio") || "").split(","));
   const modelos = modelosDoTexto(form.get("modelos"));
   d.modelos = textoDosModelos(modelos) === textoDosModelos(MODELOS) ? null : modelos; // igual ao pronto: segue o do programa

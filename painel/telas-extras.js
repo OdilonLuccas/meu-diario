@@ -9,7 +9,7 @@ import { procurar } from "./procurar.js";
 import qrcode from "qrcode-generator";
 import * as sincronia from "./sincronia.js";
 import * as atualizacoes from "./atualizacoes.js";
-import { REPOSITORIO } from "../config/atualizar.js";
+import { REPOSITORIO, APK_MAIS_NOVO } from "../config/atualizar.js";
 import * as github from "./github-versoes.js";
 import { htmlNovidade } from "../config/novidades.js";
 import { botoesNuvem } from "./telas-entrada.js";
@@ -141,18 +141,18 @@ ${lista}
 }
 
 // O QR code de um endereço, em SVG (preto no branco, para qualquer câmera ler, em qualquer tema).
-function qr(texto) {
+function qr(texto, alt = "QR code do endereço do diário") {
   const c = qrcode(0, "M");
   c.addData(texto);
   c.make();
-  return c.createSvgTag({ cellSize: 6, margin: 4, scalable: true, alt: "QR code do endereço do diário" });
+  return c.createSvgTag({ cellSize: 6, margin: 4, scalable: true, alt });
 }
 
 export async function paginaCelular(q, noCelular) {
   if (noCelular)
     return casca(
       "Celular",
-      '<h1>Celular</h1><p>Você está usando o blog pelo celular. O acesso só muda no computador.</p><form method="post" action="/sair"><button>Sair deste aparelho</button></form>',
+      `<h1>Celular</h1><p>Você está usando o blog pelo celular. O acesso só muda no computador.</p><p>Quer o diário guardado no próprio celular, mesmo com o computador desligado? <a class="botao" href="${APK_MAIS_NOVO}">Baixar o aplicativo Android</a></p><form method="post" action="/sair"><button class="leve">Sair deste aparelho</button></form>`,
       "ajustes",
     );
   const s = await situacao();
@@ -160,6 +160,7 @@ export async function paginaCelular(q, noCelular) {
     "Celular",
     `<h1>Usar no celular e em outros computadores</h1><p class="dica-ajuste">Quer o diário <b>guardado no celular</b>, mesmo com este computador desligado? Use o aplicativo Android, que se acerta pela sincronização. <a href="/painel/manual?parte=1#aplicativo-no-celular-android">Veja no manual</a>.</p><p>Por aqui, o celular, ou um computador com Windows, entra por um caminho privado do Tailscale, e cada pessoa usa o próprio nome e senha. Nada fica aberto na internet. Este computador precisa estar ligado.</p>
 ${avisos(q, { ligado: "Acesso ligado.", desligado: "Acesso desligado." })}
+<div class="cartao instalar-apk"><h2>Instalar o aplicativo no celular</h2><figure class="qr">${qr(APK_MAIS_NOVO, "QR code para baixar o aplicativo Android")}<figcaption>Aponte a câmera do celular Android para o código: ele baixa o aplicativo mais novo. Depois, abra o arquivo baixado e toque em <b>Instalar</b> (se o celular pedir, permita instalar apps desta origem).</figcaption></figure><p class="endereco"><a href="${APK_MAIS_NOVO}">Ou baixe por este link</a> · <a href="/painel/manual?parte=1#aplicativo-no-celular-android">Como usar o aplicativo</a></p></div>
 ${s.ligado ? `<div class="cartao"><h2>Acesso ligado</h2><p>No celular, com o Tailscale ligado, aponte a câmera para o código:</p><figure class="qr">${qr(s.url)}<figcaption>Ou digite o endereço:</figcaption></figure><p class="endereco"><a href="${esc(s.url)}">${esc(s.url)}</a></p><h3>Para virar aplicativo</h3><ul><li><strong>Android:</strong> no Chrome, toque nos três pontos e em <strong>Instalar app</strong>.</li><li><strong>iPhone:</strong> no Safari, toque em Compartilhar e em <strong>Adicionar à Tela de Início</strong>.</li><li><strong>Windows:</strong> no Edge ou no Chrome, clique no ícone de instalar, no fim da barra de endereço.</li></ul><form method="post" action="/painel/celular/desligar"><button>Desligar o acesso</button></form></div>` : '<div class="cartao"><h2>Ligar o acesso</h2><p>O outro aparelho precisa ter o Tailscale, com a mesma conta deste computador.</p><form method="post" action="/painel/celular/ligar"><button>Ligar o acesso</button></form></div>'}`,
     "ajustes",
   );

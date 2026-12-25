@@ -1,4 +1,5 @@
 // As respostas dos cartões de primeira vez (config/configurar.js) e a tela curta de boas-vindas.
+import { unicos } from "../config/repetidos.js";
 import { CHAVE_DA_PARTE, PERGUNTAS, anoDaMeta } from "../config/configurar.js";
 import { MODOS, TEMAS } from "../config/aparencia.js";
 import { SERVICOS } from "../config/ouvir.js";
@@ -59,7 +60,7 @@ export async function configurar(form) {
     if (parte === "diario") {
       const escolhidos = form.getAll("habito").map((h) => String(h).trim().slice(0, 40)),
         outro = (form.get("outro") || "").trim().slice(0, 40);
-      const habitos = [...new Set([...escolhidos, outro].filter(Boolean))].slice(0, 12);
+      const habitos = unicos([...escolhidos, outro]).slice(0, 12);
       site.diario = { ...doDiario(site), habitos };
     }
     if (parte === "musicas" && Object.hasOwn(SERVICOS, form.get("ouvirEm") || "")) site.ouvirEm = form.get("ouvirEm");

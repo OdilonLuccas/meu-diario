@@ -229,31 +229,68 @@ try {
     assert.equal(iguais[0].ano, "1999");
     assert.equal(dados("filmes").length, antes + 1);
   });
-  await teste("repetidos que já existem: aviso na página e o botão Juntar deixa um só", async () => {
-    const p = path.join(PASTA, "_data", "filmes.json"),
-      lista = dados("filmes");
-    lista.push(
-      { id: "rep-a", formato: "filme", titulo: "Duas Vezes", situacao: "quero assistir", capa: "" },
-      { id: "rep-b", titulo: "Duas vezes", situacao: "já vi", nota: "5", visto: "2026-12-24" },
-    );
-    fs.writeFileSync(p, JSON.stringify(lista, null, 2));
-    await enviar("/painel/filmes/juntar", {});
-    await espera(async () => assert.match(await pagina("/blog/locadora/"), /Duas Vezes|Duas vezes/));
-    assert.doesNotMatch(await pagina("/blog/locadora/"), /aviso-repetidos/);
-    const iguais = dados("filmes").filter((f) => /duas vezes/i.test(f.titulo));
-    assert.equal(iguais.length, 1);
-    assert.equal(iguais[0].situacao, "já vi");
-    assert.equal(iguais[0].formato, "filme");
-    // e o aviso aparece quando há repetidos
+  await teste("repetidos que chegam de fora (sincronia, versões antigas) viram um só sozinhos", async () => {
+    const p = path.join(PASTA, "_data", "filmes.json");
     fs.writeFileSync(
       p,
-      JSON.stringify([...dados("filmes"), { id: "rep-c", titulo: "duas vezes", situacao: "quero assistir" }], null, 2),
+      JSON.stringify(
+        [
+          ...dados("filmes"),
+          { id: "rep-a", formato: "filme", titulo: "Duas Vezes", situacao: "quero assistir" },
+          { id: "rep-b", titulo: "Duas vezes", situacao: "já vi", nota: "5", visto: "2026-12-24" },
+        ],
+        null,
+        2,
+      ),
     );
-    await enviar("/painel/filmes", { formato: "filme", titulo: "Outro Qualquer", situacao: "quero assistir" });
-    await espera(async () =>
-      assert.match(await pagina("/blog/locadora/"), /aviso-repetidos[\s\S]*Juntar os repetidos/),
+    // qualquer mudança monta as páginas de novo, e a arrumação junta antes
+    await enviar("/painel/livros", { titulo: "Livro Qualquer", situacao: "quero ler" });
+    await espera(async () => assert.equal(dados("filmes").filter((f) => /duas vezes/i.test(f.titulo)).length, 1));
+    const f = dados("filmes").find((f) => /duas vezes/i.test(f.titulo));
+    assert.equal(f.situacao, "já vi");
+    assert.equal(f.formato, "filme");
+    assert.ok(fs.readdirSync(path.join(PASTA, "lixeira")).some((n) => n.includes("rep-a-juntado")));
+    // mudar de prateleira na página também nunca deixa dois
+    const g = dados("livros").find((l) => l.titulo === "Livro Qualquer");
+    fs.writeFileSync(
+      path.join(PASTA, "_data", "livros.json"),
+      JSON.stringify([...dados("livros"), { ...g, id: "rep-l", situacao: "lido" }], null, 2),
     );
-    await enviar("/painel/filmes/juntar", {});
+    await enviar("/painel/livros/situacao", { id: g.id, situacao: "lendo" }, 303);
+    assert.equal(dados("livros").filter((l) => l.titulo === "Livro Qualquer").length, 1);
+  });
+
+  await teste("a regra vale em toda a plataforma: Metas, Estudos e hábitos também não repetem", async () => {
+    await enviar("/painel/metas", {
+      titulo: "Meta Única",
+      formato: "contador",
+      alvo: "10",
+      unidade: "vezes",
+      feito: "2",
+      situacao: "em andamento",
+    });
+    await enviar("/painel/metas", {
+      titulo: "meta única",
+      formato: "contador",
+      alvo: "10",
+      unidade: "vezes",
+      feito: "5",
+      situacao: "em andamento",
+    });
+    const m = dados("objetivos").filter((x) => /meta única/i.test(x.titulo));
+    assert.equal(m.length, 1, "a meta ficou duas vezes");
+    await enviar("/painel/estudos", { formato: "matéria", titulo: "Matéria Única" });
+    await enviar("/painel/estudos", { formato: "matéria", titulo: "Matéria única" });
+    assert.equal(
+      dados("estudos").filter((x) => /matéria única/i.test(x.titulo)).length,
+      1,
+      "a matéria ficou duas vezes",
+    );
+    // uma prova com o mesmo nome de uma matéria é outra coisa
+    await enviar("/painel/estudos", { formato: "prova", titulo: "Matéria Única", data: "2027-03-01" });
+    assert.equal(dados("estudos").filter((x) => /matéria única/i.test(x.titulo)).length, 2);
+    const { unicos } = await import("../config/repetidos.js");
+    assert.deepEqual(unicos(["Ler", "ler ", "Água", "agua", "Correr"]), ["Ler", "Água", "Correr"]);
   });
 
   console.log("\nEstantes");

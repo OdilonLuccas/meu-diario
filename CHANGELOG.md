@@ -8,6 +8,14 @@ A partir da 0.26, as versões seguem uma regra: **as grandes atualizações de m
 (0.30, 0.40...), juntando várias novidades de uma vez; **as correções pequenas e de defeitos** somam 0.01 (0.31,
 0.32...).
 
+## 0.31 (25/12/2026)
+
+- **Cada item é único, em toda a plataforma:** vale em todas as partes (também Metas e Estudos) e nos hábitos do dia. A regra que evita itens repetidos agora vale em toda gravação (adicionar, editar, mudar de
+  prateleira, importar, trazer da lixeira) e também no que chega de outro aparelho pela sincronização. Os repetidos que já
+  existiam viram um só sozinhos (a cópia vai para a lixeira); por isso o aviso com o botão "Juntar os repetidos" saiu.
+- **QR code para instalar no celular:** em Ajustes › Celular, aponte a câmera do Android para o código e ele baixa o
+  aplicativo mais novo (o link é sempre o mesmo, a cada versão). No próprio celular, um botão faz o mesmo.
+
 ## 0.30 (24/12/2026)
 
 - **O diário no centro:** os Primeiros passos agora perguntam **o que mais você quer guardar** (com **Só o diário** e

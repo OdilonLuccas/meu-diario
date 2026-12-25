@@ -4717,24 +4717,3 @@ div.aviso-desfazer {
   color: var(--suave);
 }
 
-/* O aviso de itens repetidos numa parte (o mesmo filme guardado duas vezes), com o botão Juntar */
-.aviso-repetidos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin: 1rem 0;
-  padding: 0.9rem 1.1rem;
-  border: 1px solid color-mix(in srgb, #d97706 45%, var(--linha));
-  border-radius: 12px;
-  background: color-mix(in srgb, #f59e0b 12%, var(--papel));
-  color: var(--tinta);
-}
-.aviso-repetidos p {
-  flex: 1 1 22rem;
-  margin: 0;
-}
-.aviso-repetidos form {
-  margin: 0;
-}

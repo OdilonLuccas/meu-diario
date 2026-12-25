@@ -24,7 +24,35 @@ const arquivoDe = (tipo) => TIPOS[tipo].arquivo || tipo;
 // na ordem em que foram adicionados; uma parte que ainda não tem arquivo (versão nova) está vazia
 export const lerItens = (tipo) =>
   lerDados(arquivoDe(tipo)).catch((e) => (e.code === "ENOENT" && tipo !== "diario" ? [] : Promise.reject(e)));
-export const gravarItens = (tipo, itens) => gravarDados(arquivoDe(tipo), itens);
+// Regra: cada item é único na sua parte. Toda gravação passa por aqui (formulário, mudar de prateleira, importar,
+// restaurar da lixeira...): se dois itens forem o mesmo (config/repetidos.js), viram um só antes de gravar, e o que sai
+// vai para a lixeira. A sincronia grava direto no arquivo; o montar() arruma depois (arrumarRepetidos).
+export const gravarItens = async (tipo, itens) =>
+  gravarDados(arquivoDe(tipo), Array.isArray(itens) ? (await semRepetidos(tipo, itens)).itens : itens);
+
+async function semRepetidos(tipo, itens) {
+  const grupos = repetidos(tipo, itens);
+  if (!grupos.length) return { itens, n: 0 };
+  const marca = agora().replace(/[: ]/g, "-");
+  let n = 0;
+  for (const grupo of grupos) {
+    const { item, saem } = juntar(tipo, grupo);
+    for (const o of grupo.filter((g) => saem.includes(g.id)))
+      await guardarNaLixeira(`${marca}-${tipo}-${o.id}-juntado.json`, o);
+    itens = itens.filter((i) => !saem.includes(i.id)).map((i) => (i.id === item.id ? item : i));
+    n += saem.length;
+  }
+  return { itens, n };
+}
+
+// Junta os repetidos de todas as partes (o que chegou pela sincronia ou ficou de versões antigas). Só grava se mudar.
+export async function arrumarRepetidos() {
+  for (const tipo of PARTES_COM_REPETIDOS) {
+    if (!Object.hasOwn(TIPOS, tipo)) continue;
+    const itens = await lerItens(tipo);
+    if (Array.isArray(itens) && repetidos(tipo, itens).length) await gravarItens(tipo, itens);
+  }
+}
 
 export function lerTexto(nome, bruto) {
   const m = bruto.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
@@ -162,23 +190,6 @@ async function salvarTexto(id, item) {
 // Cria um item novo ou, se vier com id, muda o que já existe.
 // Os itens que, ao adicionar, foram juntados com um que já existia (o painel avisa "Já estava na lista")
 export const juntados = new Set();
-
-// Junta os repetidos que já estão numa parte (o aviso na página da parte leva aqui). Os que saem vão para a lixeira.
-export async function juntarRepetidos(tipo) {
-  if (!PARTES_COM_REPETIDOS.includes(tipo)) throw erro(404, "Página não encontrada.");
-  let itens = await lerItens(tipo),
-    n = 0;
-  const marca = agora().replace(/[: ]/g, "-");
-  for (const grupo of repetidos(tipo, itens)) {
-    const { item, saem } = juntar(tipo, grupo);
-    for (const o of grupo.filter((g) => saem.includes(g.id)))
-      await guardarNaLixeira(`${marca}-${tipo}-${o.id}-juntado.json`, o);
-    itens = itens.filter((i) => !saem.includes(i.id)).map((i) => (i.id === item.id ? item : i));
-    n += saem.length;
-  }
-  await gravarItens(tipo, itens);
-  return n;
-}
 
 export async function salvar(tipo, form) {
   const id = form.get("id"),

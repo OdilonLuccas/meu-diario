@@ -1,5 +1,22 @@
 [
   {
+    "versao": "0.31",
+    "data": "dezembro de 2026",
+    "titulo": "Cada item é único em todo o diário, e um QR code para instalar no celular.",
+    "destaques": [
+      {
+        "titulo": "Nada repetido, em lugar nenhum",
+        "texto": "Livros, filmes, músicas, jogos, receitas, links, metas, matérias e hábitos nunca ficam guardados duas vezes. Mudar de prateleira só move o item, e se uma cópia chegar de outro aparelho, ela vira uma só sozinha, sem perder anotações. O que sai vai para a lixeira."
+      },
+      {
+        "titulo": "Instalar no celular pelo QR code",
+        "texto": "Em Ajustes › Celular, aponte a câmera do Android para o código: ele baixa o aplicativo mais novo. Depois é só abrir o arquivo e tocar em Instalar.",
+        "midia": "0.31/qr-aplicativo.webp",
+        "descricao": "O cartão Instalar o aplicativo no celular, com o QR code"
+      }
+    ]
+  },
+  {
     "versao": "0.30",
     "data": "dezembro de 2026",
     "titulo": "Um diário mais simples para começar, um jeito de contar problemas e o fim dos itens repetidos.",

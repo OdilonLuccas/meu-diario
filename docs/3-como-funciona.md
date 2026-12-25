@@ -59,7 +59,8 @@ config/
   midia.js        os áudios gravados nos textos: como aparecem (tocador ou uma linha no papel) e a conferência do arquivo
   ano.js          Meu ano: um quadradinho por dia, por palavras e por sentimento
   habitos.js      Hábitos do dia: feito hoje, dias seguidos e a semana
-  repetidos.js    decide se dois itens são o mesmo (nome sem acentos, ano, autor; no Web, o link) e como juntar
+  repetidos.js    decide se dois itens são o mesmo (nome sem acentos, ano, autor; no Web, o link) e como juntar; a regra vale
+                  em toda gravação (gravarItens em painel/dados.js) e no montar (o que chega pela sincronia)
   configurar.js   os cartões de primeira vez de cada parte (as perguntas; respostas em site.configurado)
   novidades.js    as Novidades de cada versão (novidades/novidades.json) e o HTML delas
   atualizar.js    de onde vêm as versões pelo GitHub e a chave pública que confere a assinatura
