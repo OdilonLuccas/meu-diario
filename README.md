@@ -1,8 +1,11 @@
 # Meu diário
 
-Um diário pessoal completo — textos e humor do dia, livros, filmes e séries, músicas e podcasts, estudos e metas — que
-fica **no seu computador ou no seu celular**, e não no servidor de uma empresa. Sem conta, sem anúncio e sem
-mensalidade.
+Um **diário pessoal** que fica **no seu computador ou no seu celular**, e não no servidor de uma empresa. Sem conta, sem
+anúncio e sem mensalidade.
+
+No centro, o diário: a frase do dia, como você se sentiu, os hábitos, os textos e o "neste dia" de anos atrás. Em volta,
+só se você quiser, partes extras que se ligam e desligam: livros, filmes e séries, músicas e podcasts, jogos, receitas,
+estudos, metas e links para ver depois.
 
 [![Versão](https://img.shields.io/github/v/release/OdilonLuccas/meu-diario?label=vers%C3%A3o)](../../releases/latest)
 ![Linux · Windows · Android](https://img.shields.io/badge/Linux%20%C2%B7%20Windows%20%C2%B7%20Android-3d5a80)
@@ -18,8 +21,8 @@ mensalidade.
 - **Privado de verdade:** as anotações ficam no aparelho. Se você ligar a sincronização, o que vai para a nuvem sai
   trancado com a sua senha (AES-256): nem a nuvem consegue ler.
 - **Funciona sem internet**, inclusive o aplicativo do celular.
-- **Para qualquer pessoa:** ao criar, só o nome e as cores. Cada parte pergunta o que precisa na primeira visita, e o
-  que você não usa pode ser desligado.
+- **Para qualquer pessoa:** ao criar, só o nome, as partes que você quer usar e as cores. O menu fica com só o que
+  importa, e cada parte pergunta o que precisa na primeira visita.
 - **Em português**, com manuais com imagens, e o código aberto para estudar ou mudar.
 
 ## Veja como é
@@ -151,7 +154,8 @@ em **Trazer pela nuvem**. Para criar o .apk você mesmo, no Linux: `./app/androi
 ## Versões
 
 A versão principal tem o número puro (0.26); o instalador do Windows leva um W (0.26W) e o aplicativo do celular um A
-(0.26A). O que mudou em cada uma está no [Histórico de versões](CHANGELOG.md).
+(0.26A). O que mudou em cada uma está no [Histórico de versões](CHANGELOG.md). As melhorias grandes saem juntas, na
+próxima dezena (0.30, 0.40...); as correções somam 0.01 (0.31, 0.32...).
 
 ## Privacidade
 
@@ -160,6 +164,23 @@ que você ligue o acesso pelo celular, a sincronização ou a cópia no GitHub. 
 exportados vão trancados (AES-256). Fora isso, a internet é usada apenas para procurar capas e informações, baixar
 capas, mostrar os links da Web e tocar trechos e podcasts. As fontes são Apple, Open Library, Deezer, Wikipédia e
 TVmaze. Se guardar a sua cópia no GitHub, use um repositório **privado**.
+
+O que já foi conferido na segurança, e os limites que ainda existem, estão em
+[Como funciona › Segurança](docs/3-como-funciona.md#segurança). Achou um problema de segurança? Veja
+[SECURITY.md](SECURITY.md): o aviso vai em particular.
+
+## Ajude a melhorar
+
+Achou um defeito ou teve uma ideia? Conte em [Issues](../../issues/new/choose), com um formulário curto em português
+(dentro do diário: **Ajustes › Contar um problema ou dar uma ideia**, que já preenche a sua versão). Não cole textos do
+seu diário: o que vai para lá é público.
+
+## Estado do projeto
+
+Projeto pessoal, em desenvolvimento ativo, feito por uma pessoa com a ajuda de IA (Claude Code e Codex) para escrever o
+código: as decisões, os testes e os lançamentos são do autor. Tem testes automáticos (o programa, 120 telas em 7
+tamanhos e o aplicativo num celular simulado), mas **ainda não teve uma auditoria de segurança independente** nem muitos
+usuários. Use, mas guarde a cópia de segurança.
 
 ## Manuais
 
