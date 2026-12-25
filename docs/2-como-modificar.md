@@ -167,7 +167,7 @@ celular simulado (uns 5 minutos; `SEM_CELULAR=1` pula). Antes, escreva a seção
 `## 0.20 (em preparo)` no `CHANGELOG.md` e as Novidades (passo 6).
 
 Regra das versões: a principal tem o número puro (**0.12**), a deste computador e do GitHub; o instalador do Windows é a
-versão de teste e leva um **W** no fim (**0.12W**); o aplicativo do celular leva um **A** (**0.24A**). Por dentro vale
+versão de teste e leva um **W** no fim (**0.12W**); o aplicativo do celular leva um **A** (**0.25A**). Por dentro vale
 sempre o número, que o Windows usa para saber se há atualização.
 
 1. Mude `"version"` em `package.json` (por exemplo, `0.12.0`). O `.0` do fim não aparece: a versão mostrada é `0.12`.

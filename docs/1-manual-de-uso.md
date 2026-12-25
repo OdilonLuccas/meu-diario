@@ -23,9 +23,13 @@ do blog: ele também põe o ícone na barra de favoritos do Firefox. Sem isso, u
 
 ![Página inicial](inicio.png)
 
-- **No alto**, o menu leva a cada parte.
+- **Na linha de cima**, o nome do diário, o campo **Buscar em tudo** (escreva e aperte Enter; **Ctrl + K** vai direto
+  para ele) e, à direita, o botão **Ajustes**, que reúne o resto.
+- **Na linha das partes**, cada parte do diário, em três grupos: o Diário; as coleções (Biblioteca, Locadora,
+  Discoteca, Fliperama, Receitas); e Estudos, Metas e Web. A parte aberta fica destacada. Ao rolar a página, a linha de
+  cima some e as partes ficam presas no alto. Se não couberem todas, a fileira rola para o lado.
 - **Logo abaixo**, ficam as listas daquela parte, o botão de adicionar e **Organizar lista**, onde dá para editar e apagar.
-- **No canto direito**, **Buscar** acha qualquer coisa que você guardou, e **Ajustes** reúne o resto.
+- **No celular**, as partes ficam no menu de baixo, e no alto ficam a lupa (Buscar) e a engrenagem (Ajustes).
 
 ## Como foi hoje?
 
@@ -313,7 +317,8 @@ Em **De onde veio**, escolha uma fonte, como YouTube ou Reddit, para ver só os 
 
 ## Buscar
 
-Clique em **Buscar** e escreva uma ou mais palavras, com ou sem acento. A busca olha textos, livros, filmes, músicas,
+Escreva no campo **Buscar em tudo**, no alto (ou aperte **Ctrl + K**), uma ou mais palavras, com ou sem acento, e
+aperte Enter. No celular, toque na lupa. A busca olha textos, livros, filmes, músicas,
 metas, links, comentários e episódios.
 
 ## Ajustes
@@ -322,8 +327,8 @@ metas, links, comentários e episódios.
 **Cada parte do diário**, **Lembretes** e **Cópia de segurança**); embaixo, cinco grupos: **Visual do diário**,
 **Lembretes e celular**, **Segurança e cópias**, **Relatórios e exportar** e **Ajuda**. Não achou? Escreva no campo de
 busca (por exemplo “estante”, “tema escuro” ou “senha”): além das páginas, aparece **Direto ao ponto**, que leva ao
-lugar exato do ajuste. **Enter** abre o primeiro resultado. No computador, **Ctrl + ,** (ou **Ctrl + K**) abre os
-Ajustes já na busca, de qualquer página. A busca do diário (**Buscar**) também mostra os ajustes que combinam.
+lugar exato do ajuste. **Enter** abre o primeiro resultado. No computador, **Ctrl + ,** abre os Ajustes já na busca,
+de qualquer página. A busca do diário (**Buscar**) também mostra os ajustes que combinam.
 
 **Desfazer:** depois de salvar em **Cores e letras**, **Cada parte do diário**, **Lembretes** ou **Minha rotina**,
 aparece "Salvo. **Desfazer**" no canto por um minuto. Um clique volta tudo como estava antes.
@@ -623,7 +628,7 @@ Para fechar na hora, tire o aplicativo da lista de recentes.
 GitHub (veja [Atualizações e versões](#atualizações-e-versões)). Em **Ajustes > Atualizações e versões** aparece
 **Atualizar agora**: toque e depois em **Atualizar**. Na primeira vez, o Android pede para permitir que o Meu Diário
 instale aplicativos: toque em **Configurações**, ligue a permissão e volte. Também dá para instalar o arquivo novo por
-cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.24A).
+cima, como na instalação. O diário guardado no celular continua igual. A versão do celular tem um **A** no fim (0.25A).
 
 **Segurança:** o diário fica na área particular do aplicativo, que os outros aplicativos não abrem, e o celular só o
 mostra depois do seu nome e senha. Tudo o que vai para a nuvem continua trancado com a sua senha. Desinstalar o

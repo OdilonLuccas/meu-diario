@@ -4,6 +4,17 @@ A versão principal tem o número puro (0.12); o instalador do Windows, de teste
 celular (Android), um A (0.17A).
 Os instaladores ficam na página [Releases](../../releases) de cada versão.
 
+## 0.25 (24/12/2026)
+
+- **Menu de cima novo:** duas linhas no lugar de uma apertada. Em cima, o nome do diário, a busca como um campo de
+  verdade (escreva e aperte Enter; Ctrl + K vai direto para ela) e o botão **Ajustes** separado, com a engrenagem.
+  Embaixo, as partes com ícone e nome lado a lado, em três grupos (o Diário, as coleções, e Estudos, Metas e Web), com a
+  parte aberta destacada.
+- **Ao rolar,** a linha de cima some e ficam presas só as partes e as abas: sobra mais espaço para ler.
+- **Telas menores e celular:** a busca encolhe, os Ajustes ficam só com a engrenagem e, no celular, o alto tem só o
+  nome, a lupa e a engrenagem.
+- **Imagens do manual** atualizadas com o menu novo.
+
 ## 0.24 (24/12/2026)
 
 - **Murais nas outras partes:** as Metas ganharam um **Quadro** de cortiça com cada meta num bilhete (a cor diz a

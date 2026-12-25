@@ -1,5 +1,22 @@
 [
   {
+    "versao": "0.25",
+    "data": "dezembro de 2026",
+    "titulo": "Um menu de cima novo: a busca à mão, os Ajustes no seu canto e as partes organizadas.",
+    "destaques": [
+      {
+        "titulo": "Menu de cima novo",
+        "texto": "Em cima ficam o nome do diário, a busca (escreva e aperte Enter; Ctrl + K vai direto para ela) e o botão Ajustes, separado. Embaixo, as partes em três grupos: o Diário, as coleções, e Estudos, Metas e Web. A parte aberta fica destacada.",
+        "midia": "0.25/menu.webp",
+        "descricao": "O menu novo, com a busca, os Ajustes e as partes em grupos"
+      },
+      {
+        "titulo": "Mais espaço ao rolar",
+        "texto": "Ao descer a página, a linha de cima some e ficam presas só as partes e as abas. No celular, o alto tem só o nome, a lupa e a engrenagem; as partes continuam no menu de baixo."
+      }
+    ]
+  },
+  {
     "versao": "0.24",
     "data": "dezembro de 2026",
     "titulo": "Murais nas Metas, no Web e nos Estudos, o começo do diário do seu jeito e um widget novo no celular.",

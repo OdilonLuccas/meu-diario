@@ -253,24 +253,40 @@ export function menu(site, atual, edicao, base = "") {
     visiveis.length > 5
       ? `<div class="item mais-item"><button type="button" class="mais-partes" aria-expanded="false" onclick="const a=this.closest('.barra').classList.toggle('mais-aberto');this.setAttribute('aria-expanded',a);this.lastChild.textContent=a?'Fechar':'Mais'">${ic('<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>')}<span>Mais</span></button></div>`
       : "";
-  // com muitas partes ligadas, o menu fica só com os ícones nas telas médias (o nome aparece ao parar o mouse)
-  return `<header class="barra${visiveis.length > 6 ? " muitos" : ""}"><div class="largura"><a class="nomeblog" href="${base}/">${esc(site.titulo)}</a>
-<nav aria-label="Principal">${visiveis
-    .map(
-      (i) =>
-        `<div class="item"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""} title="${nomeDe(i)}">${ic(`<path d="${i.d}"/>`)}<span>${nomeDe(i)}</span></a><div class="caixinha">${links(i).join("")}</div></div>`,
-    )
-    .join("")}${mais}</nav>
+  // Menu de cima em duas linhas: (1) o nome do diário, a busca e os Ajustes; (2) as partes, em grupos (o diário, as
+  // coleções, a vida e os estudos). Ao rolar, a linha 1 sai e a linha das partes fica presa no alto (css/menu.css).
+  const GRUPO = {
+      livros: "colecoes",
+      filmes: "colecoes",
+      musicas: "colecoes",
+      jogos: "colecoes",
+      receitas: "colecoes",
+    },
+    grupo = (i) => (i.url === "/" ? "diario" : GRUPO[i.tipo] || "vida");
+  const lupa = ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>');
+  const engrenagem = ic(
+    '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  );
+  const titulo = esc(site.titulo),
+    selo = esc((String(site.titulo || "D").trim()[0] || "D").toUpperCase());
+  return `<header class="barra nova"><div class="largura linha-topo"><a class="nomeblog" href="${base}/"><span class="selo" aria-hidden="true">${selo}</span><span class="titulo-blog">${titulo}</span></a>
 ${
   edicao
-    ? `<div class="ferramentaria"><a href="${PAINEL}/procurar">${ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')}<span>Buscar</span></a><details class="somar"><summary>${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}<span>Ajustes</span></summary><div class="caixinha ajustes">${gruposAjustes()
+    ? `<form class="busca-topo" role="search" action="${PAINEL}/procurar">${lupa}<input type="search" name="q" placeholder="Buscar em tudo" aria-label="Buscar em tudo: textos, livros, filmes, metas, ajustes" autocomplete="off"><kbd aria-hidden="true">Ctrl K</kbd></form>
+<div class="ferramentaria"><a class="botao-icone so-celular" href="${PAINEL}/procurar" aria-label="Buscar" title="Buscar">${lupa}</a><details class="somar menu-ajustes"><summary class="botao-ajustes" title="Ajustes (Ctrl + ,)">${engrenagem}<span>Ajustes</span></summary><div class="caixinha ajustes">${gruposAjustes()
         .map(
           ([g, itens]) =>
             `<div class="grupo"><p>${g}</p>${itens.map(([u, n]) => `<a href="${PAINEL}/${u}">${n}</a>`).join("")}</div>`,
         )
         .join("")}<a class="todos" href="${PAINEL}/ajustes">Todos os ajustes</a></div></details></div>`
     : ""
-}</div></header>
+}</div>
+<div class="linha-partes"><div class="largura"><nav aria-label="Partes do diário">${visiveis
+    .map(
+      (i, k) =>
+        `<div class="item${k && grupo(i) !== grupo(visiveis[k - 1]) ? " novo-grupo" : ""}"><a href="${base}${i.url}"${i === aqui ? ' aria-current="page"' : ""}>${ic(`<path d="${i.d}"/>`)}<span>${nomeDe(i)}</span></a></div>`,
+    )
+    .join("")}${mais}</nav></div></div></header>
 ${
   aqui
     ? `<div class="sub"><div class="largura"><nav aria-label="Dentro de ${nomeDe(aqui)}">${links(aqui).join("")}</nav>${

@@ -1,0 +1,358 @@
+/* O menu de cima (config/menu.js), em duas linhas:
+   1. o nome do diário à esquerda, a busca no meio (parece um campo de verdade) e os Ajustes à direita, separados;
+   2. as partes, com ícone e nome lado a lado, em três grupos (o diário | as coleções | a vida e os estudos).
+   Ao rolar a página, a linha 1 sobe e some; a linha das partes e as abas de cada parte ficam presas no alto.
+   No celular, as partes vão para o menu de baixo (css/estilo.css) e ficam só o nome, a lupa e a engrenagem. */
+
+:root {
+  --h-topo: 3.9rem; /* medida de verdade em js/caber.js */
+  --h-partes: 3.3rem;
+}
+.barra.nova {
+  position: sticky;
+  top: calc(-1 * var(--h-topo));
+  z-index: 20;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+}
+.barra.nova .largura {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 1.25rem;
+}
+
+/* --- linha 1 --- */
+.barra.nova .linha-topo {
+  min-height: 3.9rem;
+  padding-block: 0.55rem;
+}
+.barra.nova .nomeblog {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0;
+  font:
+    700 1.12rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+  color: var(--tinta);
+  white-space: normal;
+}
+.barra.nova .selo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--link), color-mix(in srgb, var(--link) 70%, #000));
+  color: #fff;
+  font-size: 1.05rem;
+  box-shadow: inset 0 -2px 0 #0000001f;
+}
+.barra.nova .titulo-blog {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* a busca: um campo de verdade, com a lupa dentro e o atalho no fim */
+.busca-topo {
+  flex: 1 1 18rem;
+  max-width: 30rem;
+  margin-inline: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.busca-topo svg {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--suave);
+  pointer-events: none;
+}
+.busca-topo input {
+  width: 100%;
+  min-height: 2.6rem;
+  margin: 0;
+  padding: 0.5rem 4.6rem 0.5rem 2.6rem;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tinta) 4%, var(--papel));
+  color: var(--tinta);
+  font:
+    400 0.98rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.busca-topo input::placeholder {
+  color: var(--suave);
+}
+.busca-topo input:hover {
+  border-color: color-mix(in srgb, var(--tinta) 25%, var(--linha));
+}
+.busca-topo input:focus {
+  outline: none;
+  border-color: var(--link);
+  background: var(--papel);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 22%, transparent);
+}
+.busca-topo kbd {
+  position: absolute;
+  right: 0.7rem;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--papel);
+  color: var(--suave);
+  font:
+    500 0.74rem/1.3 Bricolage,
+    system-ui,
+    sans-serif;
+  pointer-events: none;
+}
+.busca-topo input:focus ~ kbd,
+.busca-topo input:not(:placeholder-shown) ~ kbd {
+  display: none;
+}
+@media (hover: none) {
+  .busca-topo kbd {
+    display: none;
+  }
+  .busca-topo input {
+    padding-right: 1rem;
+  }
+}
+
+/* os Ajustes: um botão próprio, longe da busca */
+.barra.nova .ferramentaria {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+}
+.barra.nova .botao-ajustes,
+.barra.nova .botao-icone {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0 1rem 0 0.8rem;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  color: var(--tinta);
+  font:
+    500 0.98rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.barra.nova .botao-ajustes:hover,
+.barra.nova .botao-icone:hover,
+.barra.nova .menu-ajustes[open] .botao-ajustes {
+  background: color-mix(in srgb, var(--tinta) 6%, var(--papel));
+  border-color: color-mix(in srgb, var(--tinta) 22%, var(--linha));
+}
+.barra.nova .menu-ajustes[open] .botao-ajustes svg {
+  rotate: 45deg;
+}
+.barra.nova .botao-ajustes svg {
+  transition: rotate 0.3s;
+}
+.barra.nova .botao-icone {
+  justify-content: center;
+  width: 2.6rem;
+  padding: 0;
+}
+.barra.nova .so-celular {
+  display: none;
+}
+.barra.nova .ferramentaria .caixinha {
+  top: calc(100% + 0.6rem);
+  right: 0;
+}
+
+/* --- linha 2: as partes --- */
+.barra.nova .linha-partes {
+  border-top: 1px solid color-mix(in srgb, var(--linha) 60%, transparent);
+}
+.barra.nova .linha-partes .largura {
+  min-height: 3.3rem;
+}
+.barra.nova nav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  width: 100%;
+  margin: 0;
+  padding-block: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: flex-start;
+}
+.barra.nova nav::-webkit-scrollbar {
+  display: none;
+}
+/* quando há mais partes do que cabem: as pontas esmaecem e a fileira rola para o lado */
+.barra.nova nav.mais-dir {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), #0000);
+}
+.barra.nova nav.mais-esq {
+  mask-image: linear-gradient(90deg, #0000, #000 3rem);
+}
+.barra.nova nav.mais-esq.mais-dir {
+  mask-image: linear-gradient(90deg, #0000, #000 3rem, #000 calc(100% - 3rem), #0000);
+}
+.barra.nova .item {
+  flex: none;
+  position: relative;
+}
+.barra.nova .item.novo-grupo {
+  margin-left: 0.85rem;
+}
+.barra.nova .item.novo-grupo::before {
+  content: "";
+  position: absolute;
+  left: -0.55rem;
+  top: 25%;
+  height: 50%;
+  border-left: 1px solid var(--linha);
+}
+.barra.nova .item > a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: auto;
+  min-height: 2.4rem;
+  padding: 0 0.8rem 0 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--suave);
+  font:
+    500 0.95rem/1.2 Bricolage,
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.barra.nova .item > a svg {
+  width: 18px;
+  height: 18px;
+}
+.barra.nova .item > a:hover {
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--tinta) 6%, transparent);
+}
+.barra.nova .item > a[aria-current] {
+  color: var(--link);
+  background: color-mix(in srgb, var(--link) 13%, transparent);
+  font-weight: 650;
+}
+
+/* as abas de cada parte ficam logo abaixo da linha das partes */
+.barra.nova ~ .sub {
+  top: calc(var(--h-partes) + 1px);
+}
+
+/* telas médias: a busca encolhe; sem espaço, os Ajustes ficam só com a engrenagem */
+@media (max-width: 52rem) {
+  .barra.nova .linha-topo {
+    gap: 0.75rem;
+  }
+  .barra.nova .botao-ajustes {
+    justify-content: center;
+    width: 2.6rem;
+    padding: 0;
+  }
+  .barra.nova .botao-ajustes span {
+    display: none;
+  }
+}
+
+/* celular: as partes vão para o menu de baixo; no alto ficam o nome, a lupa e a engrenagem */
+@media (max-width: 40rem) {
+  .barra.nova {
+    top: calc(-1 * var(--h-topo));
+  }
+  .busca-topo {
+    display: none;
+  }
+  .barra.nova .so-celular {
+    display: flex;
+  }
+  /* o nome ocupa a linha; com letra muito grande, a lupa e a engrenagem descem em vez de espremer o nome */
+  .barra.nova .linha-topo {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+  }
+  .barra.nova .nomeblog {
+    flex: 1 1 9rem;
+    margin-right: auto;
+  }
+  .barra.nova .titulo-blog {
+    overflow-wrap: break-word;
+  }
+  .barra.nova .linha-partes {
+    border: 0;
+  }
+  .barra.nova .linha-partes .largura {
+    min-height: 0;
+    padding: 0;
+  }
+  /* o menu de baixo (css/estilo.css): a grade de 5 casas, sem os estilos da fileira do computador */
+  .barra.nova nav,
+  .barra.nova nav.mais-dir,
+  .barra.nova nav.mais-esq {
+    display: grid;
+    gap: 0;
+    width: auto;
+    mask-image: none;
+    padding: 0 0 env(safe-area-inset-bottom);
+    overflow: visible;
+  }
+  .barra.nova .item.novo-grupo {
+    margin-left: 0;
+  }
+  .barra.nova .item.novo-grupo::before {
+    display: none;
+  }
+  .barra.nova nav .item > a,
+  .barra.nova nav .item > a:hover,
+  .barra.nova nav .item > a[aria-current] {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    min-height: 0;
+    padding: 0.55rem 0.1rem 0.5rem;
+    border-radius: 0;
+    border-top: 3px solid transparent;
+    background: none;
+    white-space: normal;
+    font:
+      500 0.72rem/1.2 Bricolage,
+      system-ui,
+      sans-serif;
+  }
+  .barra.nova nav .item > a[aria-current] {
+    border-top-color: var(--link);
+  }
+  .barra.nova nav .item > a svg {
+    width: 20px;
+    height: 20px;
+  }
+  .barra.nova ~ .sub {
+    top: 0;
+  }
+}

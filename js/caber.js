@@ -90,12 +90,54 @@ if (abas) {
   medir();
 }
 
-// Atalho para os Ajustes: Ctrl+, (ou Ctrl+K) abre os Ajustes já com a busca pronta para escrever
+// Atalhos: Ctrl+K vai para a busca do alto; Ctrl+, abre os Ajustes já com a busca pronta para escrever
 if (document.querySelector(".ferramentaria"))
   document.addEventListener("keydown", (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || ![",", "k", "K"].includes(e.key)) return;
     e.preventDefault();
+    const busca = document.querySelector(".busca-topo input");
+    if (e.key !== "," && busca && busca.offsetParent) return (busca.focus(), busca.select());
     const campo = document.getElementById("procurar-ajuste");
     if (campo) return (campo.focus(), campo.select());
     location.href = "/painel/ajustes?procurar=1";
   });
+
+// O menu de cima: a altura de cada linha (a de cima some ao rolar, a das partes fica presa) e as pontas esmaecidas
+// quando as partes não cabem na largura (a roda do mouse rola a fileira para o lado)
+const barra = document.querySelector(".barra.nova");
+if (barra) {
+  const topo = barra.querySelector(".linha-topo"),
+    partes = barra.querySelector(".linha-partes"),
+    fila = partes?.querySelector("nav"),
+    raiz = document.documentElement.style;
+  const alturas = () => {
+    raiz.setProperty("--h-topo", topo.offsetHeight + "px");
+    raiz.setProperty("--h-partes", (partes?.offsetHeight || 0) + "px");
+  };
+  const pontas = () => {
+    if (!fila) return;
+    fila.classList.toggle("mais-esq", fila.scrollLeft > 2);
+    fila.classList.toggle("mais-dir", fila.scrollLeft + fila.clientWidth < fila.scrollWidth - 2);
+  };
+  if ("ResizeObserver" in window)
+    new ResizeObserver(() => {
+      alturas();
+      pontas();
+    }).observe(barra);
+  alturas();
+  if (fila) {
+    fila.addEventListener("scroll", pontas, { passive: true });
+    fila.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || fila.scrollWidth <= fila.clientWidth) return;
+        fila.scrollLeft += e.deltaY;
+        e.preventDefault();
+      },
+      { passive: false },
+    );
+    // a parte aberta sempre à vista
+    fila.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    pontas();
+  }
+}
